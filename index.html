@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>WDL Ofimática PRO</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+:root{--bg:#07111f;--panel:#101c2d;--panel2:#16253a;--line:#26364d;--txt:#f4f8ff;--muted:#9aabc0;--cyan:#38bdf8;--green:#16a34a;--red:#dc2626;--orange:#ea580c;--blue:#2563eb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(circle at top,#122844 0,#07111f 42%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}
+.app{max-width:850px;margin:auto;padding:18px 14px 40px;display:grid;gap:15px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#0284c7,#67e8f9);display:grid;place-items:center;color:#05243a;font-weight:950;box-shadow:0 0 24px #38bdf855}
+h1{font-size:19px;margin:0}.sub{font-size:11px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+button{border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--txt);padding:10px 12px;font-weight:700;cursor:pointer}
+button:active{transform:scale(.98)}button.primary{background:var(--cyan);color:#05243a;border-color:var(--cyan)}button.green{background:var(--green);border-color:var(--green)}button.orange{background:var(--orange);border-color:var(--orange)}button.red{background:var(--red);border-color:var(--red)}
+.panel{background:#101c2deF;border:1px solid var(--line);border-radius:18px;padding:15px;display:grid;gap:12px;box-shadow:0 12px 35px #0003}
+input[type=text],textarea,select{width:100%;background:#07111f;color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--cyan)}
+textarea{min-height:220px;resize:vertical;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+@media(min-width:580px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{min-height:78px;display:grid;place-items:center;text-align:center;gap:3px;padding:10px}
+.tile span{font-size:13px}.tile small{font-size:10px;font-weight:500;opacity:.85}
+.word{background:#2563eb;border-color:#2563eb}.ppt{background:#ea580c;border-color:#ea580c}.excel{background:#107c41;border-color:#107c41}.pdf{background:#dc2626;border-color:#dc2626}.wa{background:#16a34a;border-color:#16a34a}
+.tools{display:flex;flex-wrap:wrap;gap:7px}.tools button{font-size:12px;padding:9px 10px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}.stat{background:#07111f;border:1px solid var(--line);padding:7px 9px;border-radius:9px}
+#status{display:none;white-space:pre-wrap;background:#07111f;border:1px solid var(--line);border-left:3px solid var(--cyan);padding:11px;border-radius:10px;color:#bae6fd;font-size:13px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}summary{cursor:pointer;font-weight:750}.inside{display:grid;gap:10px;margin-top:12px}
+label{font-size:12px;color:var(--muted);font-weight:650}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:5px}
+#profile{display:none}#profile.open{display:grid}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">WDL</div><div><h1 id="greeting">WDL Ofimática PRO</h1><div class="sub">Tu centro de productividad digital</div></div></div>
+ <div class="actions"><button id="profileBtn">Perfil</button><button id="btBtn">Bluetooth</button></div>
+</header>
+
+<section class="panel">
+ <input id="topic" type="text" placeholder="Tema o título del documento">
+ <textarea id="editor" placeholder="Escribe, pega o dicta tu contenido aquí..."></textarea>
+ <div class="stats"><span class="stat" id="words">0 palabras</span><span class="stat" id="chars">0 caracteres</span><span class="stat" id="readtime">0 min de lectura</span><span class="stat">Autoguardado local</span></div>
+
+ <div><label>Herramientas rápidas</label><div class="tools">
+  <button id="clean">Limpiar formato</button><button id="correct">Corregir espacios</button><button id="upper">MAYÚSCULAS</button><button id="lower">minúsculas</button><button id="capitalize">Tipo oración</button><button id="copy">Copiar texto</button><button id="undo">Deshacer</button><button id="redo">Rehacer</button>
+ </div></div>
+
+ <div class="grid">
+  <button class="tile word" id="word"><span>Word APA 7</span><small>Descargar documento .doc</small></button>
+  <button class="tile ppt" id="ppt"><span>PowerPoint PRO</span><small>Presentación editable .pptx</small></button>
+  <button class="tile excel" id="excel"><span>Excel</span><small>Tabla .xls compatible</small></button>
+  <button class="tile pdf" id="makePdf"><span>Crear PDF</span><small>Imprimir o guardar PDF</small></button>
+  <button class="tile" id="uploadPdf"><span>Leer PDF</span><small>Extraer texto del documento</small></button>
+  <button class="tile" id="ocrBtn"><span>OCR de imagen</span><small>Extraer texto de una foto</small></button>
+  <button class="tile green" id="voice"><span>Dictado por voz</span><small>Hablar y escribir</small></button>
+  <button class="tile wa" id="whatsapp"><span>WhatsApp</span><small>Compartir contenido</small></button>
+ </div>
+ <div class="tools">
+  <button class="primary" id="save">Guardar borrador</button><button id="load">Recuperar borrador</button><button id="downloadTxt">Descargar TXT</button><button class="red" id="clear">Limpiar todo</button>
+ </div>
+ <input id="pdfFile" type="file" accept="application/pdf,.pdf" hidden>
+ <input id="imageFile" type="file" accept="image/*" hidden>
+ <div id="status" role="status"></div>
+</section>
+
+<details>
+ <summary>Configuración de presentación</summary>
+ <div class="inside">
+  <label for="slideCount">Cantidad de diapositivas de contenido</label>
+  <select id="slideCount"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select>
+  <label for="slideStyle">Estilo visual</label>
+  <select id="slideStyle"><option value="dark">Azul oscuro profesional</option><option value="light">Blanco minimalista</option></select>
+  <label for="fontSize">Tamaño del texto</label>
+  <select id="fontSize"><option value="12">12 puntos</option><option value="14" selected>14 puntos</option><option value="16">16 puntos</option></select>
+ </div>
+</details>
+<details>
+ <summary>Perfil del autor</summary>
+ <div class="inside" id="profile">
+  <label>Nombre / autor</label><input id="author" type="text" placeholder="Nombre del autor">
+  <label>Institución</label><input id="institution" type="text" placeholder="Institución">
+  <button class="primary" id="saveProfile">Guardar perfil</button>
+ </div>
+</details>
+<details>
+ <summary>Bluetooth y compatibilidad</summary>
+ <div class="inside"><div class="sub">La conexión Bluetooth depende del navegador y del dispositivo. Web Bluetooth funciona principalmente en Chrome o Edge con HTTPS y no permite vincular cualquier tipo de dispositivo.</div><div id="btStatus" class="sub">Sin conexión iniciada.</div></div>
+</details>
+<footer>WDL Ofimática PRO · Los borradores se guardan en este dispositivo.</footer>
+</div>
+
+<script>
+if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const $=id=>document.getElementById(id);
+const editor=$('editor'),topic=$('topic');
+let author=localStorage.getItem('wdl_author')||'WDL';
+let institution=localStorage.getItem('wdl_institution')||'Universidad Autónoma de Santo Domingo (UASD)';
+let history=[],historyIndex=-1,recognition=null;
+function status(msg){$('status').style.display='block';$('status').textContent=msg}
+function safe(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function filename(s){return (s||'documento-wdl').replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]+/g,'-').slice(0,55)||'documento-wdl'}
+function remember(){const v=editor.value;if(history[historyIndex]===v)return;history=history.slice(0,historyIndex+1);history.push(v);if(history.length>40)history.shift();historyIndex=history.length-1}
+function updateStats(){const t=editor.value.trim(),w=t?t.split(/\s+/).length:0;$('words').textContent=w+' palabras';$('chars').textContent=editor.value.length+' caracteres';$('readtime').textContent=Math.ceil(w/200)+' min de lectura'}
+function autoSave(){localStorage.setItem('wdl_draft',JSON.stringify({topic:topic.value,text:editor.value}));updateStats()}
+editor.addEventListener('input',()=>{remember();autoSave()});topic.addEventListener('input',autoSave);
+function download(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+function apaHTML(){const title=topic.value.trim()||'Trabajo académico',body=editor.value.trim()||'Contenido del documento.',date=new Date().toLocaleDateString('es-DO',{year:'numeric',month:'long'});return `<div style="page-break-after:always;text-align:center;padding-top:25%;"><b>${safe(title)}</b><p>${safe(author)}</p><p>${safe(institution)}</p><p>${safe(date)}</p></div><h2 style="text-align:center">${safe(title)}</h2>`+body.split(/\n+/).filter(p=>p.trim()).map(p=>`<p style="text-indent:1.27cm;margin:0">${safe(p)}</p>`).join('')}
+function docDownload(){const title=filename(topic.value||'trabajo-academico');const doc=`<!doctype html><html><head><meta charset="utf-8"><style>@page{size:letter;margin:2.54cm}body{font:12pt/2 'Times New Roman',serif;color:#000}</style></head><body>${apaHTML()}</body></html>`;download(new Blob(['\ufeff',doc],{type:'application/msword'}),title+'-APA7.doc');status('Documento Word compatible descargado.')}
+$('word').onclick=docDownload;
+$('makePdf').onclick=()=>{const win=window.open('','_blank');if(!win){status('Permite las ventanas emergentes para crear el PDF.');return}win.document.write(`<html><head><title>${safe(topic.value||'Documento')}</title><style>body{font:12pt/2 'Times New Roman';margin:2.54cm}</style></head><body>${apaHTML()}</body></html>`);win.document.close();win.focus();setTimeout(()=>win.print(),400);status('Se abrió la ventana de impresión. Selecciona “Guardar como PDF”.')};
+$('excel').onclick=()=>{const raw=editor.value.trim(),rows=raw?raw.split('\n').map(l=>l.split(/[|,;]/).map(c=>c.trim())):[['N.º','Concepto','Estado'],['1',topic.value||'Tema','Pendiente']];const cols=Math.max(...rows.map(r=>r.length));const table=rows.map((r,i)=>'<tr>'+Array.from({length:cols},(_,j)=>i===0?`<th style="background:#0f172a;color:white;padding:9px;border:1px solid #64748b">${safe(r[j]||'')}</th>`:`<td style="padding:8px;border:1px solid #cbd5e1">${safe(r[j]||'')}</td>`).join('')+'</tr>').join('');const x=`<html><head><meta charset="utf-8"></head><body><h2>${safe(topic.value||'Cuadro WDL')}</h2><table border="1" cellspacing="0">${table}</table></body></html>`;download(new Blob(['\ufeff',x],{type:'application/vnd.ms-excel'}),filename(topic.value)+'.xls');status('Tabla Excel compatible descargada. Usa una fila por registro y separa columnas con coma, punto y coma o |.')};
+$('ppt').onclick=async()=>{if(!window.PptxGenJS){status('No se pudo cargar PptxGenJS. Revisa tu conexión.');return}const count=+$('slideCount').value,fs=+$('fontSize').value,dark=$('slideStyle').value==='dark',title=topic.value.trim()||'Presentación WDL',parts=editor.value.split(/\n+/).map(x=>x.trim()).filter(Boolean);const ppt=new PptxGenJS();ppt.layout='LAYOUT_WIDE';ppt.author=author;ppt.subject=title;ppt.title=title;ppt.lang='es-DO';let s=ppt.addSlide();s.background={color:'0B1120'};s.addText(title,{x:.8,y:2,w:11.8,h:1.5,fontFace:'Arial',fontSize:34,bold:true,color:'FFFFFF',align:'center',valign:'mid'});s.addText(author+' · '+institution,{x:1,y:4.1,w:11.3,h:.5,fontFace:'Arial',fontSize:14,color:'38BDF8',align:'center'});const names=['Introducción','Conceptos fundamentales','Importancia','Características','Desarrollo','Clasificación','Aplicaciones','Análisis','Puntos clave','Conclusiones'];for(let i=0;i<count;i++){s=ppt.addSlide();s.background={color:dark?'0F172A':'FFFFFF'};const fg=dark?'FFFFFF':'0F172A',accent='0284C7';s.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.95,fill:{color:dark?'172033':'E0F2FE'},line:{color:dark?'172033':'E0F2FE'}});s.addText(`${i+1}. ${names[i%names.length]}`,{x:.55,y:.18,w:12,h:.55,fontFace:'Arial',fontSize:25,bold:true,color:dark?'FFFFFF':'0C4A6E'});let chunk=parts.length?parts.slice(Math.floor(i*parts.length/count),Math.max(Math.floor((i+1)*parts.length/count),Math.floor(i*parts.length/count)+1)):['Agrega el contenido de este apartado en el cuadro principal.'];if(!chunk.length)chunk=['Desarrolla este apartado con los puntos principales del tema.'];s.addText(chunk.map(t=>({text:t,options:{bullet:{indent:fs*1.2},breakLine:true}})),{x:.8,y:1.45,w:11.7,h:5.1,fontFace:'Arial',fontSize:fs,color:fg,breakLine:false,paraSpaceAfterPt:12, valign:'top',margin:.08});s.addText(`${author} · ${i+1}/${count}`,{x:.7,y:7.05,w:11.9,h:.2,fontFace:'Arial',fontSize:9,color:dark?'94A3B8':'64748B',align:'right'})}await ppt.writeFile({fileName:filename(title)+'.pptx'});status(`Presentación descargada: ${count+1} diapositivas incluida la portada.`)};
+$('uploadPdf').onclick=()=>$('pdfFile').click();
+$('pdfFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!window.pdfjsLib){status('No se pudo cargar el lector PDF.');return}try{status('Leyendo PDF...');const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let out='';for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i),tc=await p.getTextContent();out+=tc.items.map(x=>x.str).join(' ')+'\n\n'}topic.value=f.name.replace(/\.pdf$/i,'');editor.value=out.trim();remember();autoSave();status(`Texto extraído de ${f.name}: ${pdf.numPages} páginas.`)}catch(err){status('Error al leer PDF: '+err.message)}};
+$('ocrBtn').onclick=()=>$('imageFile').click();
+$('imageFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!window.Tesseract){status('No se cargó el motor OCR. Revisa tu conexión.');return}try{status('Reconociendo texto de la imagen...');const result=await Tesseract.recognize(f,'spa',{logger:m=>{if(m.status)status('OCR: '+m.status+(m.progress?' '+Math.round(m.progress*100)+'%':''))}});editor.value+=(editor.value?'\n\n':'')+result.data.text;remember();autoSave();status('Texto reconocido y añadido al documento. Revisa posibles errores del OCR.')}catch(err){status('Error OCR: '+err.message)}};
+$('voice').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){status('El dictado no está disponible en este navegador. Prueba Chrome.');return}if(recognition){recognition.stop();recognition=null;$('voice').innerHTML='<span>Dictado por voz</span><small>Hablar y escribir</small>';return}recognition=new SR();recognition.lang='es-DO';recognition.continuous=true;recognition.interimResults=false;recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)editor.value+=(editor.value?' ':'')+e.results[i][0].transcript;remember();autoSave()};recognition.onerror=e=>status('Dictado: '+e.error);recognition.onend=()=>{recognition=null;$('voice').innerHTML='<span>Dictado por voz</span><small>Hablar y escribir</small>'};recognition.start();$('voice').innerHTML='<span>Detener dictado</span><small>Escuchando...</small>';status('Dictado activado. Habla con claridad.')};
+$('whatsapp').onclick=()=>{const msg=[topic.value,editor.value].filter(Boolean).join('\n\n');if(!msg){status('Escribe un título o texto primero.');return}window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer')};
+$('clean').onclick=()=>{editor.value=editor.value.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n');autoSave();remember()};
+$('correct').onclick=()=>{editor.value=editor.value.replace(/\r/g,'').replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();autoSave();remember()};
+$('upper').onclick=()=>{editor.value=editor.value.toLocaleUpperCase('es');autoSave();remember()};
+$('lower').onclick=()=>{editor.value=editor.value.toLocaleLowerCase('es');autoSave();remember()};
+$('capitalize').onclick=()=>{editor.value=editor.value.toLocaleLowerCase('es').replace(/(^\s*[a-záéíóúñ]|[.!?]\s+[a-záéíóúñ])/g,m=>m.toLocaleUpperCase('es'));autoSave();remember()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(editor.value);status('Texto copiado.')}catch(e){editor.select();status('Selecciona y copia el texto manualmente.')}};
+$('undo').onclick=()=>{if(historyIndex>0){editor.value=history[--historyIndex];autoSave()}};
+$('redo').onclick=()=>{if(historyIndex<history.length-1){editor.value=history[++historyIndex];autoSave()}};
+$('save').onclick=()=>{autoSave();status('Borrador guardado en este dispositivo.')};
+$('load').onclick=()=>{const d=JSON.parse(localStorage.getItem('wdl_draft')||'null');if(!d){status('No hay borrador guardado.');return}topic.value=d.topic||'';editor.value=d.text||'';remember();updateStats();status('Borrador recuperado.')};
+$('downloadTxt').onclick=()=>download(new Blob([editor.value],{type:'text/plain;charset=utf-8'}),filename(topic.value)+'.txt');
+$('clear').onclick=()=>{if(!confirm('¿Limpiar el título y todo el contenido?'))return;topic.value='';editor.value='';autoSave();remember();status('Editor limpio.')};
+$('profileBtn').onclick=()=>{$('profile').style.display=$('profile').style.display==='grid'?'none':'grid';$('author').value=author;$('institution').value=institution};
+$('saveProfile').onclick=()=>{author=$('author').value.trim()||'WDL';institution=$('institution').value.trim()||'Universidad Autónoma de Santo Domingo (UASD)';localStorage.setItem('wdl_author',author);localStorage.setItem('wdl_institution',institution);$('greeting').textContent=author+' · WDL PRO';status('Perfil actualizado.')};
+$('btBtn').onclick=async()=>{if(!navigator.bluetooth){$('btStatus').textContent='Este navegador no admite Web Bluetooth. Prueba Chrome o Edge con HTTPS.';return}try{const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true});const server=await d.gatt.connect();$('btStatus').textContent='Conectado: '+(d.name||'Dispositivo Bluetooth');d.addEventListener('gattserverdisconnected',()=>$('btStatus').textContent='Dispositivo desconectado.')}catch(e){$('btStatus').textContent='Bluetooth: '+e.message}};
+const saved=JSON.parse(localStorage.getItem('wdl_draft')||'null');if(saved){topic.value=saved.topic||'';editor.value=saved.text||''} $('greeting').textContent=author+' · WDL PRO';$('author').value=author;$('institution').value=institution;remember();updateStats();
+</script>
+</body>
+</html>
