@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101a32">
+<title>WDL Academic Studio PRO</title>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --navy:#101a32;--navy2:#182744;--blue:#2563eb;--cyan:#38bdf8;
+  --ink:#172033;--muted:#64748b;--line:#dce4ef;--bg:#f1f5f9;
+  --white:#fff;--green:#16a34a;--sidebar-w:260px;--topbar-h:64px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:Inter,system-ui,-apple-system,Arial,sans-serif;
+  overflow-x:hidden;
+}
+
+/* ===== ESTRUCTURA APP SHELL ===== */
+.app-shell{display:flex;min-height:100vh;width:100%}
+
+/* ===== MENÚ LATERAL DESPLEGABLE (SIDEBAR) ===== */
+.sidebar{
+  width:var(--sidebar-w);background:linear-gradient(180deg,#0b1327 0%,#132347 100%);
+  color:#fff;position:fixed;top:0;left:0;bottom:0;z-index:1000;
+  display:flex;flex-direction:column;transition:transform .28s cubic-bezier(.4,0,.2,1),width .28s ease;
+  box-shadow:4px 0 24px rgba(11,19,39,.18);
+}
+.sidebar-header{
+  height:var(--topbar-h);padding:0 18px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(255,255,255,.1);flex-shrink:0;
+}
+.brand{font-size:17px;font-weight:900;letter-spacing:.4px;white-space:nowrap}
+.brand span{color:var(--cyan)}
+.close-menu{
+  display:none;background:rgba(255,255,255,.1);border:0;color:#fff;
+  width:34px;height:34px;border-radius:8px;font-size:18px;cursor:pointer;
+}
+.sidebar-nav{padding:16px 12px;display:flex;flex-direction:column;gap:6px;flex:1;overflow-y:auto}
+.nav-label{
+  font-size:10px;font-weight:800;letter-spacing:1.2px;color:#8ba3c7;
+  padding:8px 12px 4px;text-transform:uppercase;
+}
+.tab{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  border:0;background:transparent;color:#cbd5e1;border-radius:11px;
+  padding:12px 14px;font-size:14px;font-weight:600;cursor:pointer;
+  transition:background .18s,color .18s,transform .12s;
+}
+.tab .ico{font-size:18px;width:24px;text-align:center;flex-shrink:0}
+.tab:hover{background:rgba(255,255,255,.08);color:#fff}
+.tab.active{
+  background:linear-gradient(90deg,#2563eb,#0ea5e9);color:#fff;
+  font-weight:800;box-shadow:0 6px 16px rgba(37,99,235,.35);
+}
+.sidebar-footer{
+  padding:14px 16px;border-top:1px solid rgba(255,255,255,.1);
+  font-size:11px;color:#94a3b8;line-height:1.45;
+}
+
+/* Estado contraído en escritorio */
+.app-shell.collapsed .sidebar{transform:translateX(-100%)}
+.app-shell.collapsed .main-area{margin-left:0}
+
+/* Fondo oscuro en móviles */
+.backdrop{
+  display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);
+  backdrop-filter:blur(2px);z-index:900;
+}
+.backdrop.show{display:block}
+
+/* ===== ÁREA PRINCIPAL ===== */
+.main-area{
+  flex:1;margin-left:var(--sidebar-w);min-width:0;
+  display:flex;flex-direction:column;transition:margin-left .28s ease;
+}
+
+/* ===== BARRA SUPERIOR (APP BAR) ===== */
+.topbar{
+  height:var(--topbar-h);background:#fff;border-bottom:1px solid var(--line);
+  padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  position:sticky;top:0;z-index:500;box-shadow:0 2px 10px rgba(15,23,42,.04);
+}
+.topbar-left{display:flex;align-items:center;gap:14px;min-width:0}
+.menu-btn{
+  background:#f1f5f9;border:1px solid var(--line);color:var(--navy);
+  width:40px;height:40px;border-radius:10px;font-size:20px;cursor:pointer;
+  display:grid;place-items:center;flex-shrink:0;transition:background .15s;
+}
+.menu-btn:hover{background:#e2e8f0}
+.page-title{font-size:17px;font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page-sub{font-size:12px;color:var(--muted);display:block}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ===== CONTENIDO ===== */
+main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:22px 18px 36px}
+.panel{
+  display:none;background:#fff;border:1px solid var(--line);
+  border-radius:16px;padding:24px;box-shadow:0 8px 28px rgba(23,32,51,.05);
+  animation:fadeIn .22s ease;
+}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.panel h2{margin:0 0 18px;font-size:20px;color:var(--navy)}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-size:13px;font-weight:800;color:#34425a}
+input,textarea,select{
+  width:100%;border:1px solid #cbd5e1;border-radius:10px;
+  padding:11px 12px;font:14px Inter,Arial,sans-serif;color:#172033;background:#fff;
+}
+textarea{min-height:155px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus,select:focus{outline:2px solid #93c5fd;border-color:#2563eb}
+
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.btn{
+  border:0;border-radius:10px;padding:11px 16px;background:var(--blue);
+  color:#fff;font-weight:800;cursor:pointer;font-size:13px;
+  display:inline-flex;align-items:center;gap:6px;transition:filter .15s,transform .1s;
+}
+.btn:active{transform:scale(.97)}
+.btn.secondary{background:#e8eef8;color:#1c2c49}
+.btn.dark{background:var(--navy)}
+.btn.green{background:var(--green)}
+.btn:hover{filter:brightness(.95)}
+
+.note{
+  font-size:12px;color:var(--muted);line-height:1.55;margin-top:14px;
+  background:#f8fafc;border-left:3px solid var(--blue);padding:11px 14px;border-radius:8px;
+}
+.preview{
+  margin-top:18px;border:1px solid var(--line);border-radius:12px;
+  background:#f8fafc;padding:20px;min-height:95px;white-space:pre-wrap;line-height:1.55;
+}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.stat{background:#eef4ff;padding:11px 14px;border-radius:10px;color:#213b69;font-size:13px}
+.stat b{font-size:18px;display:block}
+
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:13px}
+th,td{border:1px solid #cbd5e1;padding:9px;text-align:left}
+th{background:#eaf0fa}
+td[contenteditable=true]{background:#fff}
+.table-wrap{overflow:auto}
+.small{font-size:12px;color:var(--muted)}
+.whatsapp{
+  background:var(--green);color:#fff;text-decoration:none;border-radius:10px;
+  padding:9px 14px;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:6px;
+}
+footer{text-align:center;color:#718096;padding:16px 20px 28px;font-size:12px}
+
+/* ===== RESPONSIVE MÓVIL ===== */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .app-shell.mobile-open .sidebar{transform:translateX(0)}
+  .close-menu{display:grid;place-items:center}
+  .main-area{margin-left:0}
+  .page-sub{display:none}
+}
+@media(max-width:650px){
+  .grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .panel{padding:16px}
+  .topbar{padding:0 12px}
+  .header-actions .btn.secondary{display:none}
+}
+@media print{
+  .sidebar,.topbar,.backdrop,footer,.actions{display:none!important}
+  .main-area{margin:0!important}
+  .panel{border:0;box-shadow:none;padding:0}
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell" id="appShell">
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- MENÚ LATERAL DESPLEGABLE -->
+  <aside class="sidebar" id="sidebar" aria-label="Menú principal">
+    <div class="sidebar-header">
+      <div class="brand">WDL <span>STUDIO</span> PRO</div>
+      <button class="close-menu" id="closeMenu" aria-label="Cerrar menú">✕</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Herramientas</div>
+      <button class="tab active" data-tab="tesis" data-title="Generador de Tesis" data-sub="Formato base académico y exportación">
+        <span class="ico">📘</span><span>Tesis</span>
+      </button>
+      <button class="tab" data-tab="ppt" data-title="PowerPoint Profesional" data-sub="Hasta 100 diapositivas editables">
+        <span class="ico">📊</span><span>PowerPoint</span>
+      </button>
+      <button class="tab" data-tab="excel" data-title="Excel y Hojas de Cálculo" data-sub="Tablas editables, XLSX y CSV">
+        <span class="ico">📗</span><span>Excel</span>
+      </button>
+      <button class="tab" data-tab="resumen" data-title="Resumen Explicativo" data-sub="Síntesis local de textos">
+        <span class="ico">📝</span><span>Resumen explicativo</span>
+      </button>
+
+      <div class="nav-label" style="margin-top:12px">Soporte</div>
+      <button class="tab" data-tab="contacto" data-title="Contacto Directo" data-sub="Configuración de acceso a WhatsApp">
+        <span class="ico">☎</span><span>Contacto</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <b>WDL Academic Studio PRO</b><br>
+      Centro de producción académica · Procesamiento 100% local en tu navegador.
+    </div>
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" id="menuToggle" aria-label="Abrir o cerrar menú" title="Menú">☰</button>
+        <div>
+          <div class="page-title" id="pageTitle">Generador de Tesis</div>
+          <span class="page-sub" id="pageSub">Formato base académico y exportación</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a class="whatsapp" id="waTop" href="https://wa.me/" target="_blank" rel="noopener">☏ WhatsApp</a>
+        <button class="btn secondary" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel active" id="tesis">
+        <h2>Generador de documento de tesis</h2>
+        <div class="grid">
+          <div class="field"><label>Título del trabajo</label><input id="thTitle" placeholder="Título de la investigación"></div>
+          <div class="field"><label>Autor / estudiante</label><input id="thAuthor" placeholder="Nombre completo"></div>
+          <div class="field"><label>Universidad</label><input id="thUni" placeholder="Nombre de la universidad"></div>
+          <div class="field"><label>Facultad / carrera</label><input id="thCareer" placeholder="Facultad y carrera"></div>
+          <div class="field"><label>Asesor</label><input id="thAdvisor" placeholder="Nombre del asesor"></div>
+          <div class="field"><label>Año</label><input id="thYear" placeholder="2026"></div>
+          <div class="field full"><label>Contenido de la tesis (capítulos, texto y referencias)</label><textarea id="thBody" placeholder="Pega aquí el contenido de tu investigación. Puedes incluir introducción, planteamiento del problema, objetivos, marco teórico, metodología, resultados, discusión, conclusiones y referencias."></textarea></div>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="makeThesis()">Crear vista de tesis</button>
+          <button class="btn dark" onclick="downloadThesis()">Descargar documento HTML</button>
+          <button class="btn secondary" onclick="window.print()">Imprimir / Guardar como PDF</button>
+        </div>
+        <div class="note">Formato base configurable: Times New Roman 12, texto justificado, interlineado 1.5 y márgenes de 2.54 cm. Verifica las normas específicas de tu universidad (APA 7 u otra) antes de entregar. La aplicación no inventa fuentes ni valida la investigación.</div>
+        <div class="preview" id="thPreview">La vista previa de tu tesis aparecerá aquí.</div>
+      </section>
+
+      <section class="panel" id="ppt">
+        <h2>Generador de PowerPoint profesional</h2>
+        <div class="grid">
+          <div class="field"><label>Tema de la presentación</label><input id="pptTitle" placeholder="Ej. Hipertensión arterial"></div>
+          <div class="field"><label>Subtítulo / asignatura</label><input id="pptSub" placeholder="Medicina interna"></div>
+          <div class="field"><label>Cantidad de diapositivas (máximo 100)</label><input id="pptCount" type="number" min="1" max="100" value="20"></div>
+          <div class="field"><label>Estilo visual</label><select id="pptStyle"><option value="navy">Azul académico</option><option value="light">Blanco minimalista</option><option value="dark">Oscuro elegante</option></select></div>
+          <div class="field full"><label>Contenido fuente (separar ideas o secciones con saltos de línea)</label><textarea id="pptBody" placeholder="Pega el contenido que debe utilizarse. Cada párrafo o línea se distribuirá en diapositivas. Para una presentación rigurosa, aporta aquí el material completo y revisado."></textarea></div>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="buildPpt()">Generar y descargar PPTX</button>
+          <button class="btn secondary" onclick="pptExample()">Cargar ejemplo de estructura</button>
+        </div>
+        <div class="note">Crea hasta 100 diapositivas editables, con portada, jerarquía tipográfica, títulos en negrita, diseños alternos, espacio visual para imágenes y máximo aproximado de cuatro líneas por diapositiva. Si el contenido es insuficiente, algunas diapositivas mostrarán secciones breves o espacios para completar; no se fabrican datos ni citas.</div>
+        <div class="stats" id="pptStats"></div>
+      </section>
+
+      <section class="panel" id="excel">
+        <h2>Tabla y hoja de cálculo</h2>
+        <div class="field"><label>Nombre del archivo / tabla</label><input id="xlsName" value="Tabla_academica"></div>
+        <div class="actions">
+          <button class="btn" onclick="addRow()">＋ Añadir fila</button>
+          <button class="btn secondary" onclick="addCol()">＋ Añadir columna</button>
+          <button class="btn green" onclick="exportExcel()">Descargar Excel (.xlsx)</button>
+          <button class="btn secondary" onclick="exportCSV()">Descargar CSV</button>
+        </div>
+        <p class="small">Haz clic en las celdas para editar. Puedes cambiar encabezados y valores directamente.</p>
+        <div class="table-wrap">
+          <table id="dataTable">
+            <thead><tr><th contenteditable="true">Variable</th><th contenteditable="true">Descripción</th><th contenteditable="true">Valor</th></tr></thead>
+            <tbody>
+              <tr><td contenteditable="true">Ejemplo 1</td><td contenteditable="true">Escribe una descripción</td><td contenteditable="true">0</td></tr>
+              <tr><td contenteditable="true">Ejemplo 2</td><td contenteditable="true">Escribe una descripción</td><td contenteditable="true">0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="resumen">
+        <h2>Resumen explicativo</h2>
+        <div class="field"><label>Texto que deseas resumir y explicar</label><textarea id="sumInput" placeholder="Pega aquí el contenido que deseas resumir..."></textarea></div>
+        <div class="grid" style="margin-top:12px">
+          <div class="field"><label>Extensión</label><select id="sumLength"><option value="short">Breve</option><option value="medium" selected>Intermedia</option><option value="long">Detallada</option></select></div>
+          <div class="field"><label>Tipo de explicación</label><select id="sumType"><option value="academic">Académica</option><option value="simple">Sencilla para estudiar</option><option value="presentation">Para exposición oral</option></select></div>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="summarize()">Generar resumen</button>
+          <button class="btn secondary" onclick="copySummary()">Copiar resumen</button>
+        </div>
+        <div class="preview" id="sumOutput">El resumen aparecerá aquí.</div>
+        <p class="note">El resumen se genera localmente mediante selección de frases y organización del texto; no sustituye una revisión académica ni una síntesis basada en fuentes que no hayas proporcionado.</p>
+      </section>
+
+      <section class="panel" id="contacto">
+        <h2>Acceso directo a WhatsApp</h2>
+        <div class="grid">
+          <div class="field"><label>Número de WhatsApp con código de país</label><input id="waNumber" placeholder="Ej. 18095551234" inputmode="tel"></div>
+          <div class="field"><label>Mensaje inicial</label><input id="waMessage" value="Hola, deseo información sobre sus servicios académicos y digitales."></div>
+        </div>
+        <div class="actions">
+          <button class="btn green" onclick="setWhatsApp()">Guardar acceso de WhatsApp</button>
+          <a class="whatsapp" id="waLink" href="https://wa.me/" target="_blank" rel="noopener">Abrir WhatsApp</a>
+        </div>
+        <p class="note">Introduce el número con código de país, sin +, espacios ni guiones. Ejemplo de República Dominicana: 1809XXXXXXX.</p>
+      </section>
+    </main>
+
+    <footer>WDL Academic Studio PRO · Herramienta de apoyo académico. Revisa siempre el contenido, las referencias y los requisitos de tu institución.</footer>
+  </div>
+</div>
+
+<script>
+const appShell=document.getElementById('appShell');
+const backdrop=document.getElementById('backdrop');
+const isMobile=()=>window.innerWidth<=900;
+
+function closeMobileMenu(){
+  appShell.classList.remove('mobile-open');
+  backdrop.classList.remove('show');
+}
+document.getElementById('menuToggle').addEventListener('click',()=>{
+  if(isMobile()){
+    appShell.classList.toggle('mobile-open');
+    backdrop.classList.toggle('show',appShell.classList.contains('mobile-open'));
+  }else{
+    appShell.classList.toggle('collapsed');
+  }
+});
+document.getElementById('closeMenu').addEventListener('click',closeMobileMenu);
+backdrop.addEventListener('click',closeMobileMenu);
+
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById(b.dataset.tab).classList.add('active');
+  document.getElementById('pageTitle').textContent=b.dataset.title||b.textContent.trim();
+  document.getElementById('pageSub').textContent=b.dataset.sub||'';
+  if(isMobile())closeMobileMenu();
+}));
+
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function makeThesis(){let title=document.getElementById('thTitle').value||'Título de la investigación',author=document.getElementById('thAuthor').value||'Autor',uni=document.getElementById('thUni').value||'Universidad',career=document.getElementById('thCareer').value||'Facultad / carrera',advisor=document.getElementById('thAdvisor').value||'Asesor',year=document.getElementById('thYear').value||'2026',body=document.getElementById('thBody').value||'Agrega el contenido de la investigación.';document.getElementById('thPreview').innerHTML=`<article id="thDocument" style="font-family:'Times New Roman',serif;font-size:12pt;line-height:1.5;text-align:justify;color:#111"><div style="text-align:center;min-height:380px;padding-top:65px"><b>${esc(uni)}</b><p>${esc(career)}</p><br><h2 style="font-size:16pt">${esc(title)}</h2><br><p>Presentado por: ${esc(author)}</p><p>Asesor: ${esc(advisor)}</p><p>${esc(year)}</p></div><h2 style="text-align:center">CONTENIDO</h2><p>Introducción · Planteamiento del problema · Objetivos · Marco teórico · Metodología · Resultados · Discusión · Conclusiones · Referencias</p><h2 style="text-align:center">DESARROLLO</h2><p>${esc(body).replace(/\n/g,'<br>')}</p></article>`}
+function downloadThesis(){makeThesis();let content=document.getElementById('thDocument').outerHTML;let full=`<!doctype html><html lang="es"><meta charset="utf-8"><title>Tesis</title><style>@page{size:A4;margin:2.54cm}body{font-family:'Times New Roman';font-size:12pt;line-height:1.5;text-align:justify}</style><body>${content}</body></html>`;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([full],{type:'text/html'}));a.download='Tesis_WDL.html';a.click();URL.revokeObjectURL(a.href)}
+function pptExample(){document.getElementById('pptTitle').value='Hipertensión arterial';document.getElementById('pptSub').value='Presentación académica';document.getElementById('pptBody').value='Concepto y definición\nEpidemiología\nFactores de riesgo\nFisiopatología\nClasificación de la presión arterial\nManifestaciones clínicas\nEvaluación diagnóstica\nTratamiento no farmacológico\nTratamiento farmacológico\nComplicaciones\nPrevención\nConclusiones';}
+async function buildPpt(){if(typeof pptxgen==='undefined'){alert('No se pudo cargar la biblioteca de PowerPoint. Verifica tu conexión a Internet.');return}let title=document.getElementById('pptTitle').value.trim()||'Presentación académica',sub=document.getElementById('pptSub').value.trim(),count=Math.max(1,Math.min(100,parseInt(document.getElementById('pptCount').value)||20)),style=document.getElementById('pptStyle').value,raw=document.getElementById('pptBody').value.trim();if(!raw){alert('Pega el contenido que deseas convertir en diapositivas.');return}let chunks=raw.split(/\n+/).map(x=>x.trim()).filter(Boolean);let pptx=new pptxgen();pptx.layout='LAYOUT_WIDE';pptx.author='WDL Academic Studio';pptx.subject=title;pptx.title=title;pptx.company='WDL Academic Studio';pptx.lang='es-ES';let themes={navy:{bg:'101A32',fg:'FFFFFF',accent:'38BDF8',muted:'C7D5EA'},light:{bg:'FFFFFF',fg:'172033',accent:'2563EB',muted:'64748B'},dark:{bg:'111827',fg:'F9FAFB',accent:'A78BFA',muted:'CBD5E1'}};let c=themes[style];function base(slide,n){slide.background={color:c.bg};slide.addText(String(n).padStart(2,'0'),{x:12.1,y:6.85,w:.55,h:.25,fontFace:'Arial',fontSize:9,color:c.muted,align:'right',margin:0});slide.addShape(pptx.ShapeType.line,{x:.65,y:6.75,w:12,h:0,line:{color:c.accent,width:1,transparency:20}})}
+let cover=pptx.addSlide();cover.background={color:c.bg};cover.addShape(pptx.ShapeType.rect,{x:0,y:0,w:.22,h:7.5,fill:{color:c.accent},line:{color:c.accent}});cover.addText(title,{x:1,y:1.35,w:10.8,h:1.65,fontFace:'Arial',fontSize:34,bold:true,color:c.fg,breakLine:false,fit:'shrink',margin:.05});cover.addText(sub,{x:1.05,y:3.15,w:9.8,h:.55,fontFace:'Arial',fontSize:19,color:c.accent,margin:0});cover.addText('Presentación académica',{x:1.05,y:5.9,w:8,h:.4,fontFace:'Arial',fontSize:12,color:c.muted,margin:0});base(cover,1);
+let total=Math.max(0,count-1);for(let i=0;i<total;i++){let slide=pptx.addSlide();base(slide,i+2);let item=chunks[i%chunks.length],parts=item.split(/[:.!?]\s+/),heading=(parts.shift()||item).slice(0,95),detail=parts.join('. ').trim();if(!detail&&item.length>100){heading=item.slice(0,85);detail=item.slice(85)}if(!detail)detail='Desarrolla este apartado con los datos, conceptos y referencias verificadas del material de investigación.';let layout=i%3;slide.addText(heading,{x:.7,y:.48,w:11.9,h:.8,fontFace:'Arial',fontSize:layout===0?27:layout===1?24:29,bold:true,color:c.fg,margin:0.03,fit:'shrink'});slide.addShape(pptx.ShapeType.line,{x:.72,y:1.42,w:2.2,h:0,line:{color:c.accent,width:3}});let lines=detail.match(/.{1,95}(?:\s|$)/g)||[detail];let body=lines.slice(0,4).map(t=>'• '+t.trim()).join('\n');slide.addText(body,{x:.85,y:1.8,w:6.3,h:3.7,fontFace:'Arial',fontSize:layout===1?19:17,color:c.fg,breakLine:false,bullet:false,paraSpaceAfterPt:15,fit:'shrink',valign:'mid',margin:.12});slide.addShape(pptx.ShapeType.roundRect,{x:7.55,y:1.75,w:4.85,h:3.85,rectRadius:.12,fill:{color:style==='light'?'F1F5F9':'243653'},line:{color:c.accent,width:1,dash:'dash'}});slide.addText('ESPACIO PARA IMAGEN / GRÁFICO',{x:7.8,y:3.38,w:4.35,h:.35,fontFace:'Arial',fontSize:12,bold:true,color:c.muted,align:'center',margin:0});slide.addText(title,{x:.75,y:6.35,w:8,h:.25,fontFace:'Arial',fontSize:9,color:c.muted,margin:0})}
+document.getElementById('pptStats').innerHTML=`<div class="stat"><b>${count}</b>diapositivas solicitadas</div><div class="stat"><b>${chunks.length}</b>bloques de contenido</div><div class="stat"><b>16:9</b>formato panorámico</div>`;await pptx.writeFile({fileName:title.replace(/[^\w\-]+/g,'_')+'.pptx'});}
+function tableData(){return [...document.querySelectorAll('#dataTable tr')].map(r=>[...r.children].map(c=>c.innerText.trim()))}
+function addRow(){let t=document.querySelector('#dataTable tbody'),n=document.querySelector('#dataTable thead tr').children.length,r=t.insertRow();for(let i=0;i<n;i++){let c=r.insertCell();c.contentEditable='true';c.innerText='';}}
+function addCol(){let t=document.getElementById('dataTable');let h=t.tHead.rows[0].insertCell();h.outerHTML='<th contenteditable="true">Nueva columna</th>';[...t.tBodies[0].rows].forEach(r=>{let c=r.insertCell();c.contentEditable='true';c.innerText='';})}
+function exportExcel(){if(typeof XLSX==='undefined'){alert('No se pudo cargar la biblioteca Excel. Verifica tu conexión.');return}let ws=XLSX.utils.aoa_to_sheet(tableData()),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Datos');XLSX.writeFile(wb,(document.getElementById('xlsName').value||'Tabla')+'.xlsx')}
+function exportCSV(){let rows=tableData().map(r=>r.map(v=>'"'+v.replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows],{type:'text/csv;charset=utf-8'}));a.download=(document.getElementById('xlsName').value||'Tabla')+'.csv';a.click();URL.revokeObjectURL(a.href)}
+function summarize(){let text=document.getElementById('sumInput').value.trim();if(!text){alert('Pega un texto para resumir.');return}let sentences=text.match(/[^.!?\n]+[.!?]?/g)||[text],len=document.getElementById('sumLength').value,n=len==='short'?Math.max(2,Math.ceil(sentences.length*.2)):len==='long'?Math.max(8,Math.ceil(sentences.length*.65)):Math.max(4,Math.ceil(sentences.length*.4));let chosen=sentences.slice(0,n).map(s=>s.trim()).filter(Boolean);let type=document.getElementById('sumType').value;let intro=type==='simple'?'Explicación sencilla: ':type==='presentation'?'Para exponer: ':'Síntesis académica: ';document.getElementById('sumOutput').innerText=intro+'\n\n'+chosen.join(' ')+'\n\nIdea central: '+(chosen[0]||'')+'\n\nNota: revisa que la síntesis conserve el sentido y los datos esenciales del texto original.'}
+function copySummary(){navigator.clipboard?.writeText(document.getElementById('sumOutput').innerText).then(()=>alert('Resumen copiado.')).catch(()=>alert('No se pudo copiar automáticamente. Selecciona el texto y cópialo.'))}
+function setWhatsApp(){let num=document.getElementById('waNumber').value.replace(/\D/g,''),msg=document.getElementById('waMessage').value;if(!num){alert('Escribe el número con código de país.');return}let url='https://wa.me/'+num+'?text='+encodeURIComponent(msg);document.getElementById('waLink').href=url;document.getElementById('waTop').href=url;alert('Acceso de WhatsApp actualizado.')}
+</script>
+</body>
+</html>
