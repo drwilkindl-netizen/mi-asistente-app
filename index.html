@@ -549,19 +549,52 @@
       if (key) {
         const name = state.profile.name || "WDL";
         const tone = state.profile.tone || "cercano";
+        const pendingList = state.tasks.filter((t) => !t.done).map((t) => `- ${t.title}${t.priority === "high" ? " [URGENTE]" : ""}`).join("\n") || "Ninguna";
+        const sysPrompt = `Eres el asistente personal de ${name}. Responde en español con un estilo ${tone}, breve y práctico.
+Meta de hoy: ${state.goal || "No definida"}
+Tareas pendientes de ${name}:
+${pendingList}
+
+Si ${name} te pide crear una tarea, responde confirmando y agrega al final una línea exacta:
+[ADD_TASK|normal|Título] (o high si es urgente).
+Si pide iniciar un temporizador de N minutos, agrega al final:
+[TIMER|25]`;
+
         try {
           const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              system_instruction: { parts: [{ text: `Eres el asistente personal de ${name}. Responde en español con un estilo ${tone}, breve y práctico.` }] },
-              contents: [{ role: "user", parts: [{ text: clean }] }]
+              system_instruction: { parts: [{ text: sysPrompt }] },
+              contents: [{ role: "user", parts: [{ text: clean }] }],
+              generationConfig: { temperature: 0.7, maxOutputTokens: 450 }
             })
           });
           const d = await r.json();
-          const ans = d?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-          if (ans) { pushMsg("bot", ans); return; }
-        } catch {}
+          if (!r.ok) {
+            const errMsg = d?.error?.message || `HTTP ${r.status}`;
+            pushMsg("bot", `No pude conectar con Gemini: ${errMsg}. Revisa tu clave en Perfil.`);
+            return;
+          }
+          let ans = d?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (ans) {
+            const tMatch = ans.match(/\[ADD_TASK\|(high|normal)\|([^\]]+)\]/i);
+            if (tMatch) {
+              addTask(tMatch[2].trim(), tMatch[1].toLowerCase());
+              ans = ans.replace(tMatch[0], "").trim();
+            }
+            const tmMatch = ans.match(/\[TIMER\|(\d+)\]/i);
+            if (tmMatch) {
+              startTimer(Number(tmMatch[1]));
+              ans = ans.replace(tmMatch[0], "").trim();
+            }
+            pushMsg("bot", ans || "Listo.");
+            return;
+          }
+        } catch (err) {
+          pushMsg("bot", "Error de red al conectar con Gemini. Verifica tu conexión a internet.");
+          return;
+        }
       }
       pushMsg("bot", "Prueba comandos como:\n• \"¿Qué hago primero?\"\n• \"Meta de hoy: terminar proyecto\"\n• \"Agrega tarea comprar pan\"\n• \"Completa comprar pan\"\n• \"Inicia enfoque de 25 minutos\"");
     }
