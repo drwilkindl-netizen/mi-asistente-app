@@ -1,6 +1,6 @@
 {
-  "name": "Mi Asistente Personal",
-  "short_name": "Asistente",
+  "name": "Asistente Personal de WDL",
+  "short_name": "Asistente WDL",
   "description": "Asistente personal para gestionar tareas, notas rápidas y sesiones de enfoque.",
   "start_url": "./index.html",
   "display": "standalone",

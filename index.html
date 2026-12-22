@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Asistente" />
-  <title>Mi Asistente Personal</title>
+  <meta name="apple-mobile-web-app-title" content="Asistente WDL" />
+  <title>Asistente de WDL</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -49,9 +49,9 @@
       border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand img { width: 34px; height: 34px; border-radius: 9px; }
-    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0; }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand p { margin: 0; font-size: 12px; color: var(--muted); }
     .btn-pill {
       padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
@@ -73,11 +73,11 @@
       border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 12px; cursor: pointer;
     }
     .chat-form { display: flex; gap: 8px; align-items: center; padding-top: 6px; }
-    input[type="text"], input[type="password"], select {
+    input[type="text"], input[type="password"], select, textarea {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
+      border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; font-family: inherit;
     }
-    input[type="text"]:focus, input[type="password"]:focus { border-color: var(--primary); }
+    input[type="text"]:focus, input[type="password"]:focus, textarea:focus { border-color: var(--primary); }
     .chat-form input { flex: 1; min-width: 0; }
     .btn-primary {
       background: var(--primary); color: var(--primary-fg); border: none; border-radius: 10px;
@@ -85,7 +85,7 @@
     }
     .btn-icon {
       width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; shrink: 0;
+      background: var(--card); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
     }
     .btn-icon.recording { background: var(--err); color: #fff; border-color: var(--err); }
 
@@ -122,7 +122,8 @@
     /* Modal */
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal.open { display: flex; }
-    .modal-card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-card { width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: 90dvh; overflow-y: auto; }
+    .field-label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
   </style>
 </head>
 <body>
@@ -130,14 +131,14 @@
     <header>
       <div class="brand">
         <img src="./icons/icon-192.png" alt="Icono" />
-        <div>
-          <h1>Mi Asistente</h1>
+        <div style="min-width:0;">
+          <h1 id="header-greeting">Hola, WDL</h1>
           <p id="header-sub">Listo para actuar</p>
         </div>
       </div>
-      <div style="display:flex;gap:6px;">
+      <div style="display:flex;gap:6px;flex-shrink:0;">
         <button id="btn-install" class="btn-pill" style="display:none;">Instalar</button>
-        <button id="btn-ai-modal" class="btn-pill">IA: Local</button>
+        <button id="btn-profile-modal" class="btn-pill">Perfil</button>
       </div>
     </header>
 
@@ -145,23 +146,23 @@
       <!-- TAB 1: Asistente -->
       <section id="tab-chat" class="tab-panel active">
         <div id="chat-box" class="chat-box"></div>
-        <div class="chips">
-          <button type="button" class="chip" data-cmd="¿Qué tengo pendiente hoy?">Resumen de hoy</button>
-          <button type="button" class="chip" data-cmd="Inicia enfoque de 25 minutos">Pomodoro 25m</button>
-          <button type="button" class="chip" data-cmd="Agrega tarea urgente ">+ Tarea urgente</button>
-          <button type="button" class="chip" data-cmd="Borra las tareas completadas">Limpiar hechas</button>
-        </div>
+        <div id="chips-bar" class="chips"></div>
         <form id="chat-form" class="chat-form">
           <button id="btn-voice" type="button" class="btn-icon" title="Dictar por voz" aria-label="Dictar por voz">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
           </button>
-          <input id="chat-input" type="text" placeholder="Escribe o dicta una acción..." autocomplete="off" />
+          <input id="chat-input" type="text" placeholder="Dime qué hacemos, WDL..." autocomplete="off" />
           <button type="submit" class="btn-primary">Enviar</button>
         </form>
       </section>
 
       <!-- TAB 2: Tareas -->
       <section id="tab-tasks" class="tab-panel">
+        <div id="goal-card" class="card" style="display:none;border-left:4px solid var(--primary);">
+          <div style="font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.5px;">Meta de hoy</div>
+          <div id="goal-text" style="font-size:14px;font-weight:600;margin-top:3px;"></div>
+        </div>
+
         <div class="card">
           <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;">
             <span>Progreso de hoy</span>
@@ -226,20 +227,38 @@
     </nav>
   </div>
 
-  <!-- Modal Gemini -->
-  <div id="modal-ai" class="modal">
-    <form id="ai-form" class="modal-card">
-      <h3 style="margin:0;font-size:16px;">Conectar IA (Gemini opcional)</h3>
-      <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.45;">
-        La app ya funciona offline en Modo Local. Si quieres conversación libre con IA, pega tu clave gratuita de Google Gemini:
-      </p>
-      <input id="ai-key" type="password" placeholder="AIza..." />
-      <div style="display:flex;justify-content:space-between;gap:8px;">
-        <button id="btn-ai-clear" type="button" class="btn-pill">Solo Local</button>
-        <div style="display:flex;gap:8px;">
-          <button id="btn-ai-close" type="button" class="btn-pill">Cerrar</button>
-          <button type="submit" class="btn-primary">Guardar</button>
-        </div>
+  <!-- Modal Perfil y Personalización -->
+  <div id="modal-profile" class="modal">
+    <form id="profile-form" class="modal-card">
+      <h3 style="margin:0;font-size:16px;">Personalizar tu Asistente</h3>
+
+      <div>
+        <label class="field-label" for="prof-name">Tu nombre o apodo</label>
+        <input id="prof-name" type="text" placeholder="WDL" style="width:100%;" />
+      </div>
+
+      <div>
+        <label class="field-label" for="prof-tone">Estilo de respuesta</label>
+        <select id="prof-tone" style="width:100%;">
+          <option value="cercano">Cercano y motivador</option>
+          <option value="directo">Directo y al grano</option>
+          <option value="formal">Formal y ejecutivo</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" for="prof-chips">Comandos rápidos (separados por coma)</label>
+        <textarea id="prof-chips" rows="2" style="width:100%;" placeholder="¿Qué tengo pendiente hoy?, ¿Qué hago primero?, Inicia enfoque de 25 minutos"></textarea>
+      </div>
+
+      <div>
+        <label class="field-label" for="ai-key">Clave de Google Gemini (opcional)</label>
+        <input id="ai-key" type="password" placeholder="AIza... (vacío = Modo Local)" style="width:100%;" />
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;">
+        <button id="btn-prof-close" type="button" class="btn-pill">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar cambios</button>
       </div>
     </form>
   </div>
@@ -264,22 +283,82 @@
       btnInstall.style.display = "none";
     });
 
-    const STORE = "asistente_pwa_v1";
+    const STORE = "asistente_pwa_v2";
     const AI_STORE = "asistente_pwa_gemini";
+    const DEFAULT_CHIPS = [
+      "¿Qué tengo pendiente hoy?",
+      "¿Qué hago primero?",
+      "Inicia enfoque de 25 minutos",
+      "Meta de hoy: ",
+      "Agrega tarea urgente ",
+      "Borra las tareas completadas"
+    ];
+
+    function timeGreeting(name) {
+      const h = new Date().getHours();
+      if (h < 12) return `Buenos días, ${name}`;
+      if (h < 19) return `Buenas tardes, ${name}`;
+      return `Buenas noches, ${name}`;
+    }
+
     let state = (() => {
       try {
-        const s = JSON.parse(localStorage.getItem(STORE));
-        if (s && Array.isArray(s.tasks)) return s;
+        const s = JSON.parse(localStorage.getItem(STORE)) || JSON.parse(localStorage.getItem("asistente_pwa_v1"));
+        if (s && Array.isArray(s.tasks)) {
+          return {
+            profile: s.profile || { name: "WDL", tone: "cercano", chips: DEFAULT_CHIPS },
+            goal: s.goal || "",
+            tasks: s.tasks,
+            notes: s.notes || [],
+            messages: s.messages && s.messages.length ? s.messages : [{ role: "bot", text: `¡${timeGreeting("WDL")}! Soy tu asistente personal. Pídeme agregar tareas, priorizar tu día o iniciar un temporizador.` }]
+          };
+        }
       } catch {}
       return {
-        tasks: [{ id: "1", title: "Probar mi nueva app en el celular", priority: "high", done: false }],
-        notes: [{ id: "n1", text: "Toca el micrófono para dictar tareas por voz." }],
-        messages: [{ role: "bot", text: "¡Hola! Soy tu asistente móvil. Pídeme agregar tareas, completarlas, guardar notas o iniciar un temporizador." }]
+        profile: { name: "WDL", tone: "cercano", chips: DEFAULT_CHIPS },
+        goal: "",
+        tasks: [{ id: "1", title: "Revisar mis prioridades de hoy", priority: "high", done: false }],
+        notes: [{ id: "n1", text: "Toca el micrófono para dictar tareas por voz o escribe 'Meta de hoy: ...'." }],
+        messages: [{ role: "bot", text: `¡${timeGreeting("WDL")}! Soy tu asistente personal. Pídeme agregar tareas, decirte qué hacer primero, guardar notas o iniciar tu enfoque.` }]
       };
     })();
 
     const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} };
     const esc = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+    function formatTone(baseMsg) {
+      const name = state.profile.name || "WDL";
+      const tone = state.profile.tone || "cercano";
+      if (tone === "directo") return baseMsg;
+      if (tone === "formal") return `${name}, ${baseMsg.charAt(0).toLowerCase()}${baseMsg.slice(1)}`;
+      return `${baseMsg} ¡Tú puedes, ${name}!`;
+    }
+
+    function renderProfileUI() {
+      const name = state.profile.name || "WDL";
+      document.getElementById("header-greeting").textContent = timeGreeting(name);
+      document.getElementById("chat-input").placeholder = `Dime qué hacemos, ${name}...`;
+      const chips = state.profile.chips && state.profile.chips.length ? state.profile.chips : DEFAULT_CHIPS;
+      document.getElementById("chips-bar").innerHTML = chips.map((c) => {
+        const label = c.trim().endsWith(":") || c.trim().endsWith("urgente") ? `${c.trim()}...` : c.trim();
+        return `<button type="button" class="chip" data-cmd="${esc(c)}">${esc(label)}</button>`;
+      }).join("");
+      document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => {
+        const cmd = c.dataset.cmd;
+        if (cmd.endsWith(" ")) {
+          const inp = document.getElementById("chat-input");
+          inp.value = cmd; inp.focus();
+        } else handleChat(cmd);
+      }));
+
+      const goalCard = document.getElementById("goal-card");
+      if (state.goal) {
+        goalCard.style.display = "block";
+        document.getElementById("goal-text").textContent = state.goal;
+      } else {
+        goalCard.style.display = "none";
+      }
+    }
 
     // Tabs
     document.querySelectorAll("nav button").forEach((btn) => {
@@ -303,7 +382,7 @@
       document.getElementById("pct-label").textContent = pct + "%";
       document.getElementById("pct-bar").style.width = pct + "%";
       document.getElementById("pct-sub").textContent = `${done} de ${total} completadas`;
-      document.getElementById("header-sub").textContent = `${total - done} pendientes`;
+      document.getElementById("header-sub").textContent = `${total - done} pendientes · ${localStorage.getItem(AI_STORE) ? "Gemini" : "Local"}`;
       document.getElementById("task-list").innerHTML = state.tasks.map((t) => `
         <li class="task-item">
           <label>
@@ -371,7 +450,7 @@
           document.getElementById("timer-msg").textContent = "¡Completado!";
           document.getElementById("btn-timer-start").textContent = "Iniciar";
           navigator.vibrate?.([200, 100, 200]);
-          pushMsg("bot", "¡Tiempo cumplido! Terminaste tu sesión de enfoque.");
+          pushMsg("bot", formatTone("¡Tiempo cumplido! Terminaste tu sesión de enfoque."));
         }
       }, 1000);
     }
@@ -402,41 +481,59 @@
 
     function runLocalAction(text) {
       const lower = text.toLowerCase();
+      const name = state.profile.name || "WDL";
+
+      if (/^(hola|buenos d[ií]as|buenas tardes|buenas noches)/.test(lower)) {
+        const pending = state.tasks.filter((t) => !t.done).length;
+        return `¡${timeGreeting(name)}! Tienes ${pending} ${pending === 1 ? "tarea pendiente" : "tareas pendientes"}. ¿Por cuál empezamos?`;
+      }
+      if (/(?:qu[eé]\s+hago\s+primero|prioriza|qu[eé]\s+sigue)/.test(lower)) {
+        const pending = state.tasks.filter((t) => !t.done);
+        if (!pending.length) return formatTone("Estás al día, no tienes tareas pendientes.");
+        const first = pending.find((t) => t.priority === "high") || pending[0];
+        return formatTone(`Empieza por: "${first.title}"${first.priority === "high" ? " (es urgente)" : ""}.`);
+      }
+      const goalM = text.match(/^(?:meta(?:\s+de\s+hoy)?|objetivo)\s*:?\s+(.+)$/i);
+      if (goalM) {
+        state.goal = goalM[1].trim();
+        save(); renderProfileUI();
+        return formatTone(`Meta de hoy fijada: "${state.goal}".`);
+      }
       if (/(?:temporizador|pomodoro|enfoque|timer)/.test(lower)) {
         const m = lower.match(/(\d+)/);
         const mins = m ? Number(m[1]) : 25;
         startTimer(mins);
-        return `Inicié un temporizador de enfoque de ${mins} minutos.`;
+        return formatTone(`Inicié un temporizador de enfoque de ${mins} minutos.`);
       }
       if (/(?:borra|elimina|limpia).*(?:completad|hech)/.test(lower)) {
         const before = state.tasks.length;
         state.tasks = state.tasks.filter((t) => !t.done);
         save(); renderTasks();
-        return `Limpié ${before - state.tasks.length} tareas completadas.`;
+        return `Limpié ${before - state.tasks.length} tareas completadas, ${name}.`;
       }
       const comp = text.match(/^(?:completa|termina|ya hice|listo)\s+(.+)$/i);
       if (comp) {
         const f = state.tasks.find((t) => !t.done && t.title.toLowerCase().includes(comp[1].trim().toLowerCase()));
-        if (f) { f.done = true; save(); renderTasks(); return `Completada: "${f.title}".`; }
+        if (f) { f.done = true; save(); renderTasks(); return formatTone(`Completada: "${f.title}".`); }
         return `No encontré ninguna tarea pendiente con "${comp[1]}".`;
       }
       const noteM = text.match(/^(?:crea|agrega|anota)?\s*nota\s*:?\s+(.+)$/i);
       if (noteM) {
         state.notes.unshift({ id: "n" + Date.now(), text: noteM[1].trim() });
         save(); renderNotes();
-        return `Nota guardada: "${noteM[1].trim()}".`;
+        return `Nota guardada, ${name}: "${noteM[1].trim()}".`;
       }
       const addM = text.match(/^(?:agrega|añade|crea|nueva|recu[eé]rdame)\s*(?:una\s+)?(?:tarea)?\s*(?:urgente)?\s*:?\s*(.+)$/i);
       if (addM) {
         const urg = /\burgente\b/i.test(text);
         const title = addM[1].replace(/\burgente\b/i, "").trim() || text;
         addTask(title, urg ? "high" : "normal");
-        return `Tarea agregada${urg ? " (URGENTE)" : ""}: "${title}".`;
+        return formatTone(`Tarea agregada${urg ? " (URGENTE)" : ""}: "${title}".`);
       }
       if (/(?:resumen|pendiente|hoy|qu[eé]\s+tengo)/.test(lower)) {
         const p = state.tasks.filter((t) => !t.done);
-        if (!p.length) return "¡No tienes tareas pendientes!";
-        return `Tienes ${p.length} pendientes:\n` + p.slice(0, 5).map((t, i) => `${i + 1}. ${t.title}`).join("\n");
+        if (!p.length) return formatTone("¡No tienes tareas pendientes!");
+        return `${name}, tienes ${p.length} pendientes:\n` + p.slice(0, 5).map((t, i) => `${i + 1}. ${t.title}`).join("\n");
       }
       return null;
     }
@@ -450,12 +547,14 @@
 
       const key = localStorage.getItem(AI_STORE);
       if (key) {
+        const name = state.profile.name || "WDL";
+        const tone = state.profile.tone || "cercano";
         try {
           const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              system_instruction: { parts: [{ text: "Eres un asistente personal breve y práctico en español." }] },
+              system_instruction: { parts: [{ text: `Eres el asistente personal de ${name}. Responde en español con un estilo ${tone}, breve y práctico.` }] },
               contents: [{ role: "user", parts: [{ text: clean }] }]
             })
           });
@@ -464,7 +563,7 @@
           if (ans) { pushMsg("bot", ans); return; }
         } catch {}
       }
-      pushMsg("bot", "Prueba comandos como:\n• \"Agrega tarea comprar pan\"\n• \"Completa comprar pan\"\n• \"¿Qué tengo pendiente hoy?\"\n• \"Inicia enfoque de 25 minutos\"\n• \"Nota: revisar correo\"");
+      pushMsg("bot", "Prueba comandos como:\n• \"¿Qué hago primero?\"\n• \"Meta de hoy: terminar proyecto\"\n• \"Agrega tarea comprar pan\"\n• \"Completa comprar pan\"\n• \"Inicia enfoque de 25 minutos\"");
     }
 
     document.getElementById("chat-form").addEventListener("submit", (e) => {
@@ -473,13 +572,6 @@
       const v = inp.value; inp.value = "";
       handleChat(v);
     });
-    document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => {
-      const cmd = c.dataset.cmd;
-      if (cmd.endsWith(" ")) {
-        const inp = document.getElementById("chat-input");
-        inp.value = cmd; inp.focus();
-      } else handleChat(cmd);
-    }));
 
     // Voice input
     const btnVoice = document.getElementById("btn-voice");
@@ -487,10 +579,7 @@
     if (SR) {
       const rec = new SR();
       rec.lang = "es-ES";
-      rec.onresult = (e) => {
-        const transcript = e.results[0][0].transcript;
-        handleChat(transcript);
-      };
+      rec.onresult = (e) => handleChat(e.results[0][0].transcript);
       rec.onend = () => btnVoice.classList.remove("recording");
       btnVoice.addEventListener("click", () => {
         btnVoice.classList.add("recording");
@@ -500,26 +589,34 @@
       btnVoice.style.display = "none";
     }
 
-    // AI Modal
-    const modal = document.getElementById("modal-ai");
-    const btnAi = document.getElementById("btn-ai-modal");
-    const syncAiBtn = () => { btnAi.textContent = localStorage.getItem(AI_STORE) ? "IA: Gemini" : "IA: Local"; };
-    btnAi.addEventListener("click", () => {
+    // Profile Modal
+    const modal = document.getElementById("modal-profile");
+    document.getElementById("btn-profile-modal").addEventListener("click", () => {
+      document.getElementById("prof-name").value = state.profile.name || "WDL";
+      document.getElementById("prof-tone").value = state.profile.tone || "cercano";
+      document.getElementById("prof-chips").value = (state.profile.chips || DEFAULT_CHIPS).join(", ");
       document.getElementById("ai-key").value = localStorage.getItem(AI_STORE) || "";
       modal.classList.add("open");
     });
-    document.getElementById("btn-ai-close").addEventListener("click", () => modal.classList.remove("open"));
-    document.getElementById("btn-ai-clear").addEventListener("click", () => {
-      localStorage.removeItem(AI_STORE); syncAiBtn(); modal.classList.remove("open");
-    });
-    document.getElementById("ai-form").addEventListener("submit", (e) => {
+    document.getElementById("btn-prof-close").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("profile-form").addEventListener("submit", (e) => {
       e.preventDefault();
+      const name = document.getElementById("prof-name").value.trim() || "WDL";
+      const tone = document.getElementById("prof-tone").value;
+      const chipsRaw = document.getElementById("prof-chips").value
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      state.profile = { name, tone, chips: chipsRaw.length ? chipsRaw : DEFAULT_CHIPS };
       const k = document.getElementById("ai-key").value.trim();
       if (k) localStorage.setItem(AI_STORE, k); else localStorage.removeItem(AI_STORE);
-      syncAiBtn(); modal.classList.remove("open");
+      save();
+      renderProfileUI();
+      renderTasks();
+      modal.classList.remove("open");
     });
 
-    syncAiBtn(); drawTimer(); renderTasks(); renderNotes(); renderChat();
+    drawTimer(); renderProfileUI(); renderTasks(); renderNotes(); renderChat();
   </script>
 </body>
 </html>
