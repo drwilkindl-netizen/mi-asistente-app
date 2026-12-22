@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>WDL Academic Studio PRO | APA 7, PDF, Word, Excel, PPT 100</title>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --bg:#0b1220;--panel:#111c2e;--panel2:#17263c;--line:#293b55;
+  --text:#edf4ff;--muted:#9aabc2;--cyan:#38bdf8;--blue:#2563eb;
+  --green:#16a34a;--orange:#ea580c;--purple:#8b5cf6;--teal:#0d9488;
+  --icon-main:#fbbf24;--icon-active:#fef08a;--icon-btn:#38bdf8;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 20% -10%,#1c4268 0,transparent 34%),radial-gradient(circle at 85% 95%,#1e1b4b 0,transparent 35%),linear-gradient(145deg,#08111f,#0b1525 55%,#0a1728);
+  color:var(--text);font:15px/1.5 system-ui,Segoe UI,sans-serif;min-height:100vh;
+}
+.app{max-width:1460px;margin:auto;padding:18px 20px 36px}
+.top{
+  display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  min-height:78px;padding:13px 18px;margin-bottom:16px;
+  background:rgba(15,27,45,.92);border:1px solid #263b56;border-radius:18px;
+  box-shadow:0 12px 35px #0004;backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{
+  width:52px;height:52px;border-radius:16px;
+  background:linear-gradient(135deg,#0284c7,#38bdf8,#6366f1);background-size:200% 200%;
+  display:grid;place-items:center;color:var(--icon-active);
+  box-shadow:0 0 22px rgba(56,189,248,.45),inset 0 1px 0 rgba(255,255,255,.4);
+  animation:floatLogo 4s ease-in-out infinite,gradShift 6s ease infinite;flex-shrink:0;
+}
+.logo svg{width:30px;height:30px}
+@keyframes floatLogo{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.brand h1{font-size:20px;margin:0;background:linear-gradient(90deg,#fff,#bae6fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.muted{color:var(--muted);font-size:12px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+button{
+  border:1px solid var(--line);background:var(--panel2);color:var(--text);
+  border-radius:11px;padding:10px 14px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  position:relative;overflow:hidden;min-height:44px;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:transform .14s ease,filter .16s ease,box-shadow .16s ease;
+}
+button svg{width:17px;height:17px;flex-shrink:0;color:var(--icon-btn)}
+button:hover{filter:brightness(1.14);transform:translateY(-1px)}
+button:active{transform:scale(.96)}
+button.primary{background:linear-gradient(135deg,#0284c7,#38bdf8);border-color:#38bdf8;color:#06243b}
+button.primary svg{color:#06243b}
+button.green{background:linear-gradient(135deg,#15803d,#22c55e);border-color:#22c55e;color:#fff}
+button.orange{background:linear-gradient(135deg,#c2410c,#f97316);border-color:#f97316;color:#fff}
+button.purple{background:linear-gradient(135deg,#6d28d9,#8b5cf6);border-color:#8b5cf6;color:#fff}
+button.teal{background:linear-gradient(135deg,#0f766e,#14b8a6);border-color:#14b8a6;color:#fff}
+button.green svg,button.orange svg,button.purple svg,button.teal svg{color:#ffffff}
+
+.workspace{display:grid;grid-template-columns:252px minmax(0,1fr);gap:16px;align-items:start}
+.tabs{
+  display:flex;flex-direction:column;gap:6px;margin:0;padding:14px 10px;
+  min-height:calc(100vh - 135px);position:sticky;top:12px;
+  background:rgba(15,27,45,.94);border:1px solid var(--line);border-radius:17px;
+  box-shadow:0 12px 30px #0003;
+}
+.tabs .tab{
+  display:flex;align-items:center;gap:11px;text-align:left;width:100%;
+  border:1px solid transparent;background:transparent;color:#b7c8dd;
+  border-radius:12px;padding:10px 12px;font-size:13px;justify-content:flex-start;
+}
+.tabs .tab:hover{background:#1a2b42;color:#fff}
+.tabs .tab.active{background:linear-gradient(100deg,#0e7490,#1d4ed8);border-color:#38bdf888;color:#fff;box-shadow:0 7px 20px #0284c744}
+.nav-icon{
+  display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:10px;
+  background:linear-gradient(145deg,#1f344d,#142336);color:var(--icon-main);border:1px solid rgba(251,191,36,.35);
+}
+.nav-icon svg{width:18px;height:18px;color:inherit}
+.tab.active .nav-icon{background:rgba(251,191,36,.2);border-color:rgba(254,240,138,.55);color:var(--icon-active)}
+.nav-label{padding:6px 12px 4px;color:#7187a3;font-size:10px;font-weight:900;letter-spacing:1.3px}
+.nav-divider{height:1px;background:#293b55;margin:7px}
+.sidebar-note{margin-top:auto;padding:12px;border:1px solid #2b405b;border-radius:12px;background:linear-gradient(145deg,#10243a,#0c1a2c)}
+.sidebar-note b{display:block;font-size:11px;color:#d9efff}
+.sidebar-note span{display:block;margin-top:4px;color:#8fa4bd;font-size:11px;line-height:1.4}
+
+.panel{min-width:0;min-height:calc(100vh - 135px);padding:24px;background:#111c2ef2;border:1px solid var(--line);border-radius:17px;box-shadow:0 15px 40px #0003}
+.section{display:none}
+.section.active{display:block;animation:fadeSlideIn .3s cubic-bezier(.16,1,.3,1)}
+@keyframes fadeSlideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.section h2{font-size:21px;margin:0 0 6px}
+.section-intro{color:var(--muted);font-size:13px;margin:0 0 18px;max-width:780px;line-height:1.6}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field{display:grid;gap:5px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;color:#b9c9dc;font-weight:700}
+input,textarea,select{
+  width:100%;background:#091525;border:1px solid #30445e;border-radius:11px;
+  padding:11px;color:var(--text);font:inherit;outline:none;
+}
+input,select{min-height:44px}
+input:focus,textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,189,248,.16)}
+textarea{min-height:155px;resize:vertical;line-height:1.6}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.divider{height:1px;background:var(--line);margin:20px 0}
+.hint{background:#0a1728;border:1px solid var(--line);border-left:3px solid var(--cyan);padding:12px;border-radius:10px;color:#c8d9ed;font-size:12px;margin-top:14px}
+
+.dropzone{
+  border:2px dashed #38bdf866;border-radius:14px;padding:24px;text-align:center;
+  background:rgba(14,116,144,.08);transition:border-color .2s,background .2s;cursor:pointer;
+}
+.dropzone:hover{border-color:var(--cyan);background:rgba(14,116,144,.16)}
+.dropzone input[type=file]{display:none}
+.status{margin-top:12px;font-size:13px;color:#bae6fd;min-height:20px}
+
+@media(max-width:900px){
+  .workspace{grid-template-columns:1fr}
+  .tabs{position:static;min-height:auto;flex-direction:row;overflow-x:auto;padding:10px}
+  .nav-label,.nav-divider,.sidebar-note{display:none}
+  .tabs .tab{width:auto;white-space:nowrap}
+  .grid,.grid.three{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div>
+        <h1>WDL Academic Studio PRO</h1>
+        <div class="muted">APA 7 · Word · PowerPoint · Excel · Lector PDF</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="teal" onclick="compartirWhatsApp()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        WhatsApp
+      </button>
+      <button type="button" onclick="window.print()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimir / PDF
+      </button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <nav class="tabs" aria-label="Menú principal">
+      <div class="nav-label">HERRAMIENTAS</div>
+      <button class="tab active" onclick="openTab('apa',this)">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+        <span>Word APA 7</span>
+      </button>
+      <button class="tab" onclick="openTab('ppt',this)">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
+        <span>PowerPoint</span>
+      </button>
+      <button class="tab" onclick="openTab('excel',this)">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg></span>
+        <span>Excel</span>
+      </button>
+      <button class="tab" onclick="openTab('pdf',this)">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3
