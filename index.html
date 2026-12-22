@@ -252,8 +252,8 @@
       </div>
 
       <div>
-        <label class="field-label" for="ai-key">Clave de Google Gemini (opcional)</label>
-        <input id="ai-key" type="password" placeholder="AIza... (vacío = Modo Local)" style="width:100%;" />
+        <label class="field-label" for="ai-key">Clave de IA: Gemini (AIza...), Groq (gsk_...) u OpenAI (sk-...)</label>
+        <input id="ai-key" type="password" placeholder="AIza... / gsk_... (vacío = Modo Local)" style="width:100%;" />
       </div>
 
       <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;">
@@ -561,22 +561,45 @@ Si pide iniciar un temporizador de N minutos, agrega al final:
 [TIMER|25]`;
 
         try {
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              system_instruction: { parts: [{ text: sysPrompt }] },
-              contents: [{ role: "user", parts: [{ text: clean }] }],
-              generationConfig: { temperature: 0.7, maxOutputTokens: 450 }
-            })
-          });
-          const d = await r.json();
-          if (!r.ok) {
-            const errMsg = d?.error?.message || `HTTP ${r.status}`;
-            pushMsg("bot", `No pude conectar con Gemini: ${errMsg}. Revisa tu clave en Perfil.`);
-            return;
+          let ans = "";
+          if (key.startsWith("gsk_") || key.startsWith("sk-")) {
+            const isGroq = key.startsWith("gsk_");
+            const url = isGroq ? "https://api.groq.com/openai/v1/chat/completions" : "https://api.openai.com/v1/chat/completions";
+            const model = isGroq ? "llama-3.3-70b-versatile" : "gpt-4o-mini";
+            const r = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+              body: JSON.stringify({
+                model,
+                messages: [{ role: "system", content: sysPrompt }, { role: "user", content: clean }],
+                temperature: 0.7,
+                max_tokens: 450
+              })
+            });
+            const d = await r.json();
+            if (!r.ok) {
+              pushMsg("bot", `No pude conectar con la IA: ${d?.error?.message || "HTTP " + r.status}. Revisa tu clave en Perfil.`);
+              return;
+            }
+            ans = d?.choices?.[0]?.message?.content?.trim() || "";
+          } else {
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                system_instruction: { parts: [{ text: sysPrompt }] },
+                contents: [{ role: "user", parts: [{ text: clean }] }],
+                generationConfig: { temperature: 0.7, maxOutputTokens: 450 }
+              })
+            });
+            const d = await r.json();
+            if (!r.ok) {
+              pushMsg("bot", `No pude conectar con Gemini: ${d?.error?.message || "HTTP " + r.status}. Revisa tu clave en Perfil.`);
+              return;
+            }
+            ans = d?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
           }
-          let ans = d?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+
           if (ans) {
             const tMatch = ans.match(/\[ADD_TASK\|(high|normal)\|([^\]]+)\]/i);
             if (tMatch) {
@@ -592,7 +615,7 @@ Si pide iniciar un temporizador de N minutos, agrega al final:
             return;
           }
         } catch (err) {
-          pushMsg("bot", "Error de red al conectar con Gemini. Verifica tu conexión a internet.");
+          pushMsg("bot", "Error de red al conectar con la IA. Verifica tu conexión a internet.");
           return;
         }
       }
