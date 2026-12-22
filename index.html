@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>WDL Academic Studio | Tesis APA 7 y PowerPoint</title>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<style>
+:root{
+  --bg:#0b1220;
+  --panel:#111c2e;
+  --panel2:#17263c;
+  --line:#293b55;
+  --text:#edf4ff;
+  --muted:#9aabc2;
+  --cyan:#38bdf8;
+  --blue:#2563eb;
+  --green:#16a34a;
+  --orange:#ea580c;
+  --purple:#8b5cf6;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 20% -10%,#1c4268 0,transparent 34%),radial-gradient(circle at 85% 95%,#1e1b4b 0,transparent 35%),linear-gradient(145deg,#08111f,#0b1525 55%,#0a1728);
+  color:var(--text);
+  font:15px/1.5 system-ui,Segoe UI,sans-serif;
+  min-height:100vh;
+}
+.app{max-width:1440px;margin:auto;padding:18px 22px 34px}
+
+/* Barra superior */
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  min-height:78px;
+  padding:13px 18px;
+  margin-bottom:16px;
+  background:rgba(15,27,45,.92);
+  border:1px solid #263b56;
+  border-radius:18px;
+  box-shadow:0 12px 35px #0004;
+  backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:14px}
+
+/* Nuevo icono principal animado */
+.logo{
+  width:52px;
+  height:52px;
+  border-radius:16px;
+  background:linear-gradient(135deg,#0284c7,#38bdf8,#6366f1);
+  background-size:200% 200%;
+  display:grid;
+  place-items:center;
+  color:#ffffff;
+  box-shadow:0 0 22px rgba(56,189,248,.45), inset 0 1px 0 rgba(255,255,255,.4);
+  animation:floatLogo 4s ease-in-out infinite, gradShift 6s ease infinite;
+  flex-shrink:0;
+}
+.logo svg{width:30px;height:30px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+@keyframes floatLogo{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+.brand h1{font-size:20px;margin:0;letter-spacing:-.2px;background:linear-gradient(90deg,#fff,#bae6fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.muted{color:var(--muted);font-size:12px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Botones */
+button{
+  border:1px solid var(--line);
+  background:var(--panel2);
+  color:var(--text);
+  border-radius:11px;
+  padding:10px 14px;
+  font-weight:700;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+}
+button svg{width:17px;height:17px;flex-shrink:0}
+button:hover{filter:brightness(1.14);transform:translateY(-1px)}
+button.primary{background:linear-gradient(135deg,#0284c7,#38bdf8);border-color:#38bdf8;color:#06243b}
+button.green{background:linear-gradient(135deg,#15803d,#22c55e);border-color:#22c55e;color:#fff}
+button.orange{background:linear-gradient(135deg,#c2410c,#f97316);border-color:#f97316;color:#fff}
+button.purple{background:linear-gradient(135deg,#6d28d9,#8b5cf6);border-color:#8b5cf6;color:#fff}
+
+/* Layout */
+.workspace{display:grid;grid-template-columns:245px minmax(0,1fr);gap:16px;align-items:start}
+.tabs{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  margin:0;
+  padding:14px 10px;
+  min-height:calc(100vh - 135px);
+  position:sticky;
+  top:12px;
+  background:rgba(15,27,45,.94);
+  border:1px solid var(--line);
+  border-radius:17px;
+  box-shadow:0 12px 30px #0003;
+}
+.tabs .tab{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-align:left;
+  width:100%;
+  border:1px solid transparent;
+  background:transparent;
+  color:#b7c8dd;
+  border-radius:12px;
+  padding:11px 12px;
+  font-size:13px;
+  justify-content:flex-start;
+}
+.tabs .tab:hover{background:#1a2b42;color:#fff}
+.tabs .tab.active{
+  background:linear-gradient(100deg,#0e7490,#1d4ed8);
+  border-color:#38bdf888;
+  color:#fff;
+  box-shadow:0 7px 20px #0284c744;
+}
+.nav-icon{
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  flex:0 0 34px;
+  border-radius:10px;
+  background:linear-gradient(145deg,#1f344d,#142336);
+  color:#7dd3fc;
+  border:1px solid #2e4868;
+  transition:transform .2s ease, background .2s ease;
+}
+.nav-icon svg{width:19px;height:19px}
+.tab:hover .nav-icon{transform:scale(1.08)}
+.tab.active .nav-icon{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.35);color:#fff}
+.nav-label{padding:6px 12px 5px;color:#7187a3;font-size:10px;font-weight:900;letter-spacing:1.3px}
+.nav-divider{height:1px;background:#293b55;margin:8px 7px}
+.sidebar-note{
+  margin-top:auto;
+  padding:13px 12px;
+  border:1px solid #2b405b;
+  border-radius:12px;
+  background:linear-gradient(145deg,#10243a,#0c1a2c);
+}
+.sidebar-note b{display:block;font-size:11px;color:#d9efff}
+.sidebar-note span{display:block;margin-top:4px;color:#8fa4bd;font-size:11px;line-height:1.45}
+
+/* Panel principal y animaciones de sección */
+.panel{
+  min-width:0;
+  min-height:calc(100vh - 135px);
+  padding:24px;
+  background:#111c2ef2;
+  border:1px solid var(--line);
+  border-radius:17px;
+  box-shadow:0 15px 40px #0003;
+}
+.section{display:none}
+.section.active{
+  display:block;
+  animation:fadeSlideIn .32s cubic-bezier(.16,1,.3,1);
+}
+@keyframes fadeSlideIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.section h2{font-size:21px;margin:0 0 6px;letter-spacing:-.25px}
+.section-intro{color:var(--muted);font-size:13px;margin:0 0 18px;max-width:760px;line-height:1.6}
+
+/* Formularios y tarjetas */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field{display:grid;gap:5px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;color:#b9c9dc;font-weight:700}
+input,textarea,select{
+  width:100%;
+  background:#091525;
+  border:1px solid #30445e;
+  border-radius:11px;
+  padding:11px;
+  color:var(--text);
+  font:inherit;
+  outline:none;
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+input,select{min-height:45px}
+input:focus,textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,189,248,.16)}
+textarea{min-height:155px;resize:vertical;line-height:1.6}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.divider{height:1px;background:var(--line);margin:20px 0}
+.hint{
+  background:#0a1728;
+  border:1px solid var(--line);
+  border-left:3px solid var(--cyan);
+  padding:12px;
+  border-radius:10px;
+  color:#c8d9ed;
+  font-size:12px;
+  margin-top:14px;
+}
+
+/* Estadísticas rápidas */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.card{
+  padding:14px;
+  background:linear-gradient(145deg,#0d1f35,#0a1626);
+  border:1px solid #2b415e;
+  border-radius:13px;
+  transition:transform .2s ease, border-color .2s ease;
+}
+.card:hover{transform:translateY(-2px);border-color:#38bdf866}
+.card b{display:block;font-size:20px;color:#7dd3fc}
+.card span{font-size:11px;color:var(--muted)}
+
+.chapter{
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:14px;
+  margin:10px 0;
+  background:#0d192a;
+  animation:fadeSlideIn .25s ease;
+}
+.chapter-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chapter h3{font-size:14px;margin:0}
+.chapter textarea{min-height:125px;margin-top:10px}
+.reference{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;border-bottom:1px solid var(--line);padding:10px 0}
+.status{
+  display:none;
+  margin-top:14px;
+  padding:12px;
+  border-radius:10px;
+  background:#08243a;
+  border:1px solid #155e75;
+  color:#bae6fd;
+  white-space:pre-wrap;
+  font-size:13px;
+  animation:fadeSlideIn .25s ease;
+}
+.preview{
+  background:white;
+  color:#111827;
+  border-radius:12px;
+  padding:30px;
+  min-height:240px;
+  font:12pt/2 "Times New Roman",serif;
+  box-shadow:inset 0 0 0 1px #cbd5e1;
+}
+.preview h3{text-align:center}
+.preview p{text-indent:1.27cm;margin:0;text-align:left}
+
+/* Controles táctiles capacitivos */
+button,.tab{
+  position:relative;
+  overflow:hidden;
+  min-height:46px;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  -webkit-user-select:none;
+  transition:transform .14s ease,filter .16s ease,box-shadow .16s ease,background .16s ease;
+}
+button:active,.tab:active{
+  transform:scale(.96);
+  filter:brightness(1.2);
+  box-shadow:0 0 0 3px #38bdf833,0 5px 16px #0004;
+}
+button:focus-visible,.tab:focus-visible{
+  outline:3px solid #7dd3fc;
+  outline-offset:3px;
+}
+.touch-ripple{
+  position:absolute;
+  border-radius:50%;
+  pointer-events:none;
+  background:rgba(255,255,255,.35);
+  transform:scale(0);
+  animation:touchRipple .48s ease-out forwards;
+}
+@keyframes touchRipple{to{transform:scale(3.2);opacity:0}}
+
+@media(max-width:850px){
+  .app{padding:12px 10px 28px}
+  .workspace{grid-template-columns:1fr;gap:10px}
+  .tabs{position:static;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:9px;gap:7px}
+  .nav-label,.nav-divider,.sidebar-note{display:none}
+  .tabs .tab{justify-content:center;flex-direction:column;gap:5px;padding:9px 5px;text-align:center;font-size:11px;min-height:70px}
+  .panel{min-height:0;padding:17px}
+}
+@media(max-width:700px){
+  .top{align-items:flex-start;flex-direction:column}
+  .grid,.grid.three,.cards{grid-template-columns:1fr}
+  .top-actions{width:100%}
+  .top-actions button{flex:1}
+  .actions button{flex:1 1 145px}
+}
+@media(max-width:520px){
+  .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .top-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .panel{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .logo,.section.active,.chapter,.status{animation:none}
+  button,.tab{transition:none}
+  .touch-ripple{animation:none;display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand">
+    <!-- Nuevo icono principal: Birrete y pluma académica estilizada -->
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+      </svg>
+    </div>
+    <div>
+      <h1>WDL Academic Studio</h1>
+      <div class="muted">Tesis universitaria APA 7 · PowerPoint PRO · Respaldo inteligente</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="saveProject">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Guardar
+    </button>
+    <button id="loadProject">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      Recuperar
+    </button>
+    <button class="purple" id="exportJson">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Respaldo .json
+    </button>
+    <button class="green" id="shareWhatsApp">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      WhatsApp
+    </button>
+  </div>
+</header>
+
+<div class="workspace">
+<nav class="tabs" aria-label="Menú principal">
+  <div class="nav-label">ESPACIO DE TRABAJO</div>
+  <button class="tab active" data-tab="thesis">
+    <span class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    </span>
+    <span>Tesis APA 7</span>
+  </button>
+  <button class="tab" data-tab="chapters">
+    <span class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </span>
+    <span>Capítulos</span>
+  </button>
+  <button class="tab" data-tab="references">
+    <span class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/><path d="M12 6h8M12 10h8"/></svg>
+    </span>
+    <span>Referencias</span>
+  </button>
+  <button class="tab" data-tab="slides">
+    <span class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    </span>
+    <span>PowerPoint PRO</span>
+  </button>
+  <div class="nav-divider"></div>
+  <div class="nav-label">DOCUMENTO</div>
+  <button class="tab" data-tab="preview">
+    <span class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    </span>
+    <span>Vista previa APA</span>
+  </button>
+  <div class="sidebar-note">
+    <b>WDL Academic Studio</b>
+    <span>Formato APA 7, PowerPoint editable, contador de páginas y respaldo instantáneo.</span>
+  </div>
+</nav>
+
+<main class="panel">
+<section class="section active" id="thesis">
+  <h2>Datos generales de la tesis</h2>
+  <p class="section-intro">Completa los datos institucionales. Se utilizarán en la portada y en el documento académico.</p>
+  <div class="grid">
+    <div class="field full"><label>Título completo de la investigación</label><input id="title" placeholder="Ej.: Factores asociados a ..."></div>
+    <div class="field"><label>Nombre del estudiante</label><input id="student" placeholder="Nombre y apellidos"></div>
+    <div class="field"><label>Matrícula (opcional)</label><input id="idnumber" placeholder="Matrícula"></div>
+    <div class="field"><label>Universidad</label><input id="university" value="Universidad Autónoma de Santo Domingo (UASD)"></div>
+    <div class="field"><label>Facultad</label><input id="faculty" placeholder="Facultad"></div>
+    <div class="field"><label>Escuela / carrera</label><input id="career" placeholder="Escuela o carrera"></div>
+    <div class="field"><label>Asesor(a)</label><input id="advisor" placeholder="Nombre del asesor"></div>
+    <div class="field"><label>Ciudad</label><input id="city" value="Santo Domingo, República Dominicana"></div>
+    <div class="field"><label>Año</label><input id="year" value="2026"></div>
+    <div class="field"><label>Tipo de trabajo</label><select id="worktype"><option>Tesis de grado</option><option>Monografía</option><option>Trabajo de investigación</option><option>Trabajo final</option></select></div>
+  </div>
+  <div class="divider"></div>
+  <h2>Configuración APA 7</h2>
+  <div class="grid three">
+    <div class="field"><label>Fuente</label><select id="font"><option>Times New Roman</option><option>Arial</option><option>Calibri</option></select></div>
+    <div class="field"><label>Tamaño</label><select id="fontSize"><option value="12">12 pt</option><option value="11">11 pt</option></select></div>
+    <div class="field"><label>Interlineado</label><select id="spacing"><option value="2">Doble (2.0)</option><option value="1.5">1.5</option><option value="1">Sencillo (1.0)</option></select></div>
+  </div>
+  <div class="hint"><b>Configuración aplicada:</b> papel Carta, márgenes de 2.54 cm, texto alineado a la izquierda, sangría de primera línea de 1.27 cm, numeración de páginas y referencias con sangría francesa.</div>
+</section>
+
+<section class="section" id="chapters">
+  <h2>Contenido de la investigación</h2>
+  <p class="section-intro">Organiza el documento por capítulos y apartados. El conteo de palabras y páginas estimadas se actualiza en tiempo real.</p>
+  <div class="cards">
+    <div class="card"><b id="statWords">0</b><span>Palabras totales</span></div>
+    <div class="card"><b id="statPages">0</b><span>Páginas estimadas (APA)</span></div>
+    <div class="card"><b id="statChapters">6</b><span>Capítulos / apartados</span></div>
+  </div>
+  <div id="chapterList"></div>
+  <div class="actions">
+    <button class="primary" id="addChapter">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Añadir capítulo
+    </button>
+    <button id="addSection">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      Añadir apartado
+    </button>
+  </div>
+  <div class="hint">Estructura sugerida: Introducción, planteamiento del problema, justificación, objetivos, marco teórico, metodología, resultados, discusión, conclusiones y recomendaciones.</div>
+</section>
+
+<section class="section" id="references">
+  <h2>Referencias bibliográficas</h2>
+  <p class="section-intro">Añade las fuentes que realmente consultaste. El sistema las ordena alfabéticamente y aplica sangría francesa al exportar.</p>
+  <div class="grid">
+    <div class="field"><label>Autor / autores</label><input id="refAuthor" placeholder="Apellido, Iniciales."></div>
+    <div class="field"><label>Año</label><input id="refYear" placeholder="2024"></div>
+    <div class="field full"><label>Título</label><input id="refTitle" placeholder="Título del libro o artículo"></div>
+    <div class="field"><label>Editorial / revista / sitio</label><input id="refSource" placeholder="Editorial o nombre de la revista"></div>
+    <div class="field"><label>DOI o URL</label><input id="refUrl" placeholder="https://..."></div>
+  </div>
+  <div class="actions">
+    <button class="primary" id="addReference">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Añadir referencia
+    </button>
+  </div>
+  <div id="referenceList"></div>
+  <div class="hint">Ejemplo de libro: García, M. (2020). <i>Metodología de la investigación</i>. McGraw-Hill.</div>
+</section>
+
+<section class="section" id="slides">
+  <h2>Generador de PowerPoint profesional</h2>
+  <p class="section-intro">Crea una presentación editable con portada, diseños alternos, títulos en negrita y espacios reservados para imágenes.</p>
+  <div class="grid">
+    <div class="field"><label>Título de la presentación</label><input id="pptTitle" placeholder="Usar el título de la tesis si queda vacío"></div>
+    <div class="field"><label>Cantidad de diapositivas de contenido</label><select id="slideCount"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>25</option><option>30</option></select></div>
+    <div class="field"><label>Estilo</label><select id="slideTheme"><option value="navy">Azul oscuro profesional</option><option value="white">Blanco minimalista</option><option value="teal">Verde azulado académico</option></select></div>
+    <div class="field"><label>Tipografía</label><select id="slideFont"><option>Times New Roman</option><option>Aptos</option><option>Arial</option></select></div>
+  </div>
+  <div class="field" style="margin-top:12px">
+    <label>Contenido para las diapositivas (un punto por línea)</label>
+    <textarea id="slideText" placeholder="Introducción&#10;Definición del problema&#10;Objetivo general&#10;Metodología&#10;Resultados principales..."></textarea>
+  </div>
+  <div class="actions">
+    <button class="orange" id="makePpt">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      Crear PowerPoint editable (.pptx)
+    </button>
+    <button id="fillSlideTemplate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      Cargar plantilla rápida
+    </button>
+  </div>
+  <div class="hint">Cada diapositiva tendrá un máximo de cuatro líneas de contenido y espacios editables para imágenes.</div>
+</section>
+
+<section class="section" id="preview">
+  <h2>Vista previa del formato académico</h2>
+  <p class="section-intro">Vista de referencia del formato. La exportación final aplica la configuración seleccionada.</p>
+  <div class="preview" id="apaPreview"></div>
+  <div class="actions">
+    <button class="primary" id="refreshPreview">Actualizar vista previa</button>
+    <button class="green" id="exportDoc">Exportar Word (.docx)</button>
+    <button class="orange" id="exportPdf">Crear PDF</button>
+    <button id="exportHtml">Exportar HTML</button>
+    <button class="green" id="shareWhatsAppPreview">Enviar por WhatsApp</button>
+  </div>
+  <input type="file" id="importJsonInput" accept=".json" style="display:none">
+  <div class="actions">
+    <button class="purple" id="importJsonBtn">Importar respaldo (.json)</button>
+  </div>
+</section>
+
+<div id="status" class="status" role="status"></div>
+</main>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let chapters=[
+  {name:"Introducción",text:""},
+  {name:"Capítulo I. Planteamiento del problema",text:""},
+  {name:"Capítulo II. Marco teórico",text:""},
+  {name:"Capítulo III. Marco metodológico",text:""},
+  {name:"Capítulo IV. Presentación y análisis de resultados",text:""},
+  {name:"Conclusiones y recomendaciones",text:""}
+],references=[];
+
+function say(m){$('status').style.display='block';$('status').textContent=m}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function slug(s){return (s||'WDL-Academic').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9_-]+/gi,'-').slice(0,55)}
+function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab,.section').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  $(b.dataset.tab).classList.add('active');
+  if(b.dataset.tab==='preview')renderPreview();
+  if(b.dataset.tab==='chapters')updateStats();
+});
+
+function updateStats(){
+  const words=chapters.reduce((acc,c)=>acc+(c.text.trim()?c.text.trim().split(/\s+/).length:0),0);
+  $('statWords').textContent=words.toLocaleString('es');
+  $('statPages').textContent=Math.max(1,Math.ceil(words/250)+(references.length?1:0)+1);
+  $('statChapters').textContent=chapters.length;
+}
+
+function renderChapters(){
+  $('chapterList').innerHTML='';
+  chapters.forEach((c,i)=>{
+    const d=document.createElement('div');
+    d.className='chapter';
+    d.innerHTML=`<div class="chapter-head"><h3>${i+1}. ${esc(c.name)}</h3><button data-del="${i}">Eliminar</button></div><input aria-label="Nombre del capítulo" data-name="${i}" value="${esc(c.name)}"><textarea aria-label="Contenido del capítulo" data-text="${i}" placeholder="Escribe aquí el contenido de este capítulo...">${esc(c.text)}</textarea>`;
+    $('chapterList').appendChild(d);
+  });
+  $('chapterList').querySelectorAll('[data-name]').forEach(x=>x.oninput=()=>{chapters[+x.dataset.name].name=x.value});
+  $('chapterList').querySelectorAll('[data-text]').forEach(x=>x.oninput=()=>{chapters[+x.dataset.text].text=x.value;updateStats()});
+  $('chapterList').querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{chapters.splice(+x.dataset.del,1);renderChapters()});
+  updateStats();
+}
+renderChapters();
+
+$('addChapter').onclick=()=>{chapters.push({name:'Nuevo capítulo',text:''});renderChapters()};
+$('addSection').onclick=()=>{chapters.push({name:'Nuevo apartado',text:''});renderChapters()};
+
+$('addReference').onclick=()=>{
+  const a=$('refAuthor').value.trim(),y=$('refYear').value.trim(),t=$('refTitle').value.trim();
+  if(!a||!t){say('Completa al menos autor y título.');return}
+  references.push({a,y,t,s:$('refSource').value.trim(),u:$('refUrl').value.trim()});
+  ['refAuthor','refYear','refTitle','refSource','refUrl'].forEach(id=>$(id).value='');
+  renderReferences();
+};
+function refText(r){return `${r.a} (${r.y||'s. f.'}). ${r.t}. ${r.s? r.s+'. ':''}${r.u||''}`.trim()}
+function renderReferences(){
+  references.sort((a,b)=>a.a.localeCompare(b.a,'es'));
+  $('referenceList').innerHTML=references.map((r,i)=>`<div class="reference"><div>${esc(refText(r))}</div><button data-rm="${i}">Quitar</button></div>`).join('');
+  $('referenceList').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{references.splice(+b.dataset.rm,1);renderReferences()});
+}
+
+function val(id){return $(id).value.trim()}
+function getData(){return {title:val('title')||'Título de la investigación',student:val('student'),idnumber:val('idnumber'),university:val('university'),faculty:val('faculty'),career:val('career'),advisor:val('advisor'),city:val('city'),year:val('year'),worktype:val('worktype'),font:val('font'),fontSize:+val('fontSize'),spacing:+val('spacing')}}
+function renderPreview(){
+  const d=getData();
+  $('apaPreview').innerHTML=`<div style="text-align:center;padding:55px 10px 35px"><b>${esc(d.title)}</b><p style="text-indent:0;text-align:center">${esc(d.student)}</p><p style="text-indent:0;text-align:center">${esc(d.university)}</p><p style="text-indent:0;text-align:center">${esc(d.faculty)} ${esc(d.career)}</p><p style="text-indent:0;text-align:center">${esc(d.worktype)}</p><p style="text-indent:0;text-align:center">Asesor(a): ${esc(d.advisor)}</p><p style="text-indent:0;text-align:center">${esc(d.city)} · ${esc(d.year)}</p></div><h3>${esc(d.title)}</h3>${chapters.map(c=>`<h3>${esc(c.name)}</h3>${c.text.split(/\n+/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}`).join('')}<h3>Referencias</h3>${references.map(r=>`<p style="padding-left:1.27cm;text-indent:-1.27cm">${esc(refText(r))}</p>`).join('')}`;
+}
+$('refreshPreview').onclick=renderPreview;
+
+function project(){return {form:Object.fromEntries(['title','student','idnumber','university','faculty','career','advisor','city','year','worktype','font','fontSize','spacing','pptTitle','slideCount','slideTheme','slideFont','slideText'].map(id=>[id,$(id).value])),chapters,references}}
+$('saveProject').onclick=()=>{localStorage.setItem('wdl_academic_project',JSON.stringify(project()));say('Proyecto guardado en este navegador.')};
+$('loadProject').onclick=()=>{
+  const p=JSON.parse(localStorage.getItem('wdl_academic_project')||'null');
+  if(!p){say('No hay proyecto guardado.');return}
+  Object.entries(p.form||{}).forEach(([k,v])=>{if($(k))$(k).value=v});
+  chapters=p.chapters||[];references=p.references||[];
+  renderChapters();renderReferences();renderPreview();
+  say('Proyecto recuperado.');
+};
+
+/* Nueva capacidad: Exportar / Importar archivo de respaldo .json */
+$('exportJson').onclick=()=>{
+  const blob=new Blob([JSON.stringify(project(),null,2)],{type:'application/json'});
+  download(blob,slug(val('title'))+'-respaldo.json');
+  say('Archivo de respaldo .json descargado.');
+};
+$('importJsonBtn').onclick=()=>$('importJsonInput').click();
+$('importJsonInput').onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const p=JSON.parse(reader.result);
+      Object.entries(p.form||{}).forEach(([k,v])=>{if($(k))$(k).value=v});
+      chapters=p.chapters||[];references=p.references||[];
+      renderChapters();renderReferences();renderPreview();
+      say('Respaldo importado correctamente.');
+    }catch(err){say('El archivo no es un respaldo JSON válido.');}
+  };
+  reader.readAsText(file);
+};
+
+/* Nueva capacidad: Plantilla rápida para PowerPoint */
+$('fillSlideTemplate').onclick=()=>{
+  $('slideText').value=[
+    'Contexto general del tema de investigación',
+    'Descripción del problema central y su impacto',
+    'Pregunta de investigación principal',
+    'Objetivo general y objetivos específicos',
+    'Justificación académica y social del estudio',
+    'Antecedentes y marco teórico fundamental',
+    'Diseño metodológico y población seleccionada',
+    'Técnicas e instrumentos de recolección de datos',
+    'Hallazgos principales y análisis estadístico',
+    'Conclusiones clave y recomendaciones prácticas'
+  ].join('\n');
+  say('Plantilla académica cargada. Puedes editarla antes de crear el PowerPoint.');
+};
+
+function htmlDoc(){
+  const d=getData();
+  const paras=chapters.map(c=>`<h1>${esc(c.name)}</h1>${c.text.split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join('')}`).join('');
+  const refs=references.map(r=>`<p class="ref">${esc(refText(r))}</p>`).join('');
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><style>@page{size:letter;margin:2.54cm}body{font-family:"${esc(d.font)}",serif;font-size:${d.fontSize}pt;line-height:${d.spacing};color:#000}p{margin:0 0 0.2em;text-align:left;text-indent:1.27cm}h1{text-align:center;font-size:${d.fontSize}pt;font-weight:bold;margin:1em 0} .cover{text-align:center;padding-top:4cm;page-break-after:always}.cover p{text-indent:0;text-align:center;margin:.5em 0}.refs-title{text-align:center;font-weight:bold;page-break-before:always}.ref{padding-left:1.27cm;text-indent:-1.27cm;margin-bottom:0}</style></head><body><div class="cover"><p><b>${esc(d.title)}</b></p><p>${esc(d.student)}</p><p>${esc(d.university)}</p><p>${esc(d.faculty)} ${esc(d.career)}</p><p>${esc(d.worktype)}</p><p>Asesor(a): ${esc(d.advisor)}</p><p>${esc(d.city)}</p><p>${esc(d.year)}</p></div>${paras}<h1 class="refs-title">Referencias</h1>${refs}</body></html>`;
+}
+$('exportHtml').onclick=()=>{download(new Blob([htmlDoc()],{type:'text/html;charset=utf-8'}),slug(val('title'))+'.html');say('Versión HTML descargada.')};
+function exportPdf(){
+  const w=window.open('','_blank');
+  if(!w){say('El navegador bloqueó la ventana. Permite ventanas emergentes para generar el PDF.');return;}
+  w.document.open();w.document.write(htmlDoc());w.document.close();
+  w.onload=()=>{w.focus();setTimeout(()=>w.print(),350);};
+  say('Documento preparado. En impresión selecciona "Guardar como PDF".');
+}
+$('exportPdf').onclick=exportPdf;
+function shareWhatsApp(){
+  const d=getData();
+  const msg=`Hola, te comparto información de mi trabajo académico: ${d.title}. Estudiante: ${d.student||'No indicado'}. Universidad: ${d.university||'No indicada'}. Año: ${d.year||''}.`;
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener');
+}
+$('shareWhatsApp').onclick=shareWhatsApp;
+$('shareWhatsAppPreview').onclick=shareWhatsApp;
+
+$('exportDoc').onclick=async()=>{
+  try{
+    if(!window.docx){say('No se pudo cargar la biblioteca Word. Comprueba tu conexión.');return}
+    const d=getData(),D=window.docx;const children=[];
+    const center=(text,bold=false,size=d.fontSize)=>new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{line:d.spacing*240},children:[new D.TextRun({text,bold,font:d.font,size})]});
+    children.push(new D.Paragraph({pageBreakBefore:false,spacing:{before:2200,after:300},alignment:D.AlignmentType.CENTER,children:[new D.TextRun({text:d.title,bold:true,font:d.font,size:d.fontSize})]}));
+    [d.student,d.university,d.faculty,d.career,d.worktype,'Asesor(a): '+d.advisor,d.city,d.year].filter(Boolean).forEach(t=>children.push(center(t)));
+    children.push(new D.Paragraph({pageBreakBefore:true,children:[new D.TextRun({text:d.title,bold:true,font:d.font,size:d.fontSize})],alignment:D.AlignmentType.CENTER}));
+    chapters.forEach(c=>{
+      children.push(new D.Paragraph({heading:D.HeadingLevel.HEADING_1,alignment:D.AlignmentType.CENTER,spacing:{before:240,after:240,line:d.spacing*240},children:[new D.TextRun({text:c.name,bold:true,font:d.font,size:d.fontSize})]}));
+      c.text.split(/\n+/).filter(x=>x.trim()).forEach(p=>children.push(new D.Paragraph({alignment:D.AlignmentType.LEFT,indent:{firstLine:720},spacing:{line:d.spacing*240,after:0},children:[new D.TextRun({text:p,font:d.font,size:d.fontSize})]})));
+    });
+    if(references.length){
+      children.push(new D.Paragraph({pageBreakBefore:true,alignment:D.AlignmentType.CENTER,spacing:{after:300},children:[new D.TextRun({text:'Referencias',bold:true,font:d.font,size:d.fontSize})]}));
+      references.forEach(r=>children.push(new D.Paragraph({alignment:D.AlignmentType.LEFT,indent:{left:720,hanging:720},spacing:{line:d.spacing*240,after:0},children:[new D.TextRun({text:refText(r),font:d.font,size:d.fontSize})]})));
+    }
+    const doc=new D.Document({sections:[{properties:{page:{size:{width:12240,height:15840},margin:{top:1440,right:1440,bottom:1440,left:1440}}},children}]});
+    download(await D.Packer.toBlob(doc),slug(d.title)+'.docx');
+    say('Documento Word .docx generado.');
+  }catch(e){say('No se pudo crear el DOCX: '+e.message)}
+};
+
+/* Efecto capacitivo/táctil con vibración opcional */
+document.addEventListener('pointerdown',event=>{
+  const button=event.target.closest('button');
+  if(!button||button.disabled)return;
+  const rect=button.getBoundingClientRect(),size=Math.max(rect.width,rect.height)*.72;
+  const ripple=document.createElement('span');ripple.className='touch-ripple';
+  ripple.style.width=size+'px';ripple.style.height=size+'px';
+  ripple.style.left=(event.clientX-rect.left-size/2)+'px';ripple.style.top=(event.clientY-rect.top-size/2)+'px';
+  button.appendChild(ripple);ripple.addEventListener('animationend',()=>ripple.remove(),{once:true});
+  if(navigator.vibrate)navigator.vibrate(12);
+});
+
+$('makePpt').onclick=async()=>{
+  try{
+    if(!window.PptxGenJS){say('No se pudo cargar PowerPoint. Comprueba tu conexión.');return}
+    const P=window.PptxGenJS,ppt=new P();ppt.layout='LAYOUT_WIDE';ppt.author=val('student')||'WDL Academic Studio';ppt.subject=val('title');ppt.title=val('pptTitle')||val('title')||'Presentación académica';
+    const theme=val('slideTheme'),font=val('slideFont');
+    const palette=theme==='white'?{bg:'FFFFFF',head:'0F172A',accent:'2563EB',text:'172033',muted:'64748B',box:'EFF6FF'}:theme==='teal'?{bg:'F0FDFA',head:'134E4A',accent:'0D9488',text:'123B39',muted:'54716E',box:'CCFBF1'}:{bg:'0B1728',head:'10243A',accent:'38BDF8',text:'172033',muted:'64748B',box:'EFF6FF'};
+    const title=val('pptTitle')||val('title')||'Presentación académica';
+    const lines=val('slideText').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    const count=+val('slideCount');
+    const total=Math.max(count,Math.ceil(lines.length/4),1);
+    const add=(s,t,x,y,w,h,o={})=>s.addText(t,{x,y,w,h,fontFace:font,fontSize:12,margin:.05,fit:'shrink',breakLine:false,...o});
+    let s=ppt.addSlide();s.background={color:palette.head};s.addShape(ppt.ShapeType.rect,{x:0,y:0,w:.22,h:7.5,fill:{color:palette.accent},line:{color:palette.accent}});
+    add(s,title,.9,1.75,11.5,1,{fontSize:28,bold:true,color:'FFFFFF',align:'center'});
+    add(s,[val('student'),val('university'),val('year')].filter(Boolean).join(' · '),1.2,3.15,10.8,.45,{fontSize:15,color:'BAE6FD',align:'center'});
+    add(s,'Presentación académica',1.2,4.15,10.8,.35,{fontSize:13,color:'CBD5E1',align:'center'});
+    const section=['Introducción','Planteamiento del problema','Objetivos','Marco teórico','Metodología','Resultados','Discusión','Conclusiones','Recomendaciones','Referencias'];
+    for(let i=0;i<total;i++){
+      s=ppt.addSlide();s.background={color:palette.bg};
+      const chunk=lines.slice(i*4,i*4+4);const mode=i%4;
+      s.addShape(ppt.ShapeType.rect,{x:0,y:0,w:13.333,h:.82,fill:{color:palette.head},line:{color:palette.head}});
+      add(s,`${i+1}. ${section[i%section.length]}`,.55,.18,12.2,.42,{fontSize:20,bold:true,color:'FFFFFF'});
+      if(mode===0){
+        s.addShape(ppt.ShapeType.roundRect,{x:2.1,y:1.15,w:9.1,h:3.8,rectRadius:.12,fill:{color:palette.box},line:{color:palette.accent,dash:'dash',width:1.2}});
+        add(s,'ESPACIO PARA IMAGEN',2.3,2.85,8.7,.3,{bold:true,color:palette.muted,align:'center'});
+        add(s,chunk.join('\n'),.9,5.25,11.5,1.1,{fontSize:12,color:palette.text,valign:'top',breakLine:false});
+      }else if(mode===1){
+        s.addShape(ppt.ShapeType.roundRect,{x:.8,y:1.25,w:7.3,h:4.9,rectRadius:.12,fill:{color:palette.box},line:{color:palette.accent,dash:'dash'}});
+        add(s,'ESPACIO PARA IMAGEN',1,3.45,6.9,.3,{bold:true,color:palette.muted,align:'center'});
+        s.addShape(ppt.ShapeType.roundRect,{x:8.45,y:1.25,w:4.0,h:4.9,rectRadius:.12,fill:{color:theme==='white'?'F8FAFC':'FFFFFF'},line:{color:'CBD5E1'}});
+        add(s,chunk.join('\n'),8.8,1.7,3.3,4,{fontSize:12,color:palette.text,valign:'top'});
+      }else if(mode===2){
+        add(s,chunk.join('\n'),1,1.35,11.3,1.2,{fontSize:12,color:palette.text,valign:'top'});
+        s.addShape(ppt.ShapeType.roundRect,{x:2.0,y:3.0,w:9.3,h:3.0,rectRadius:.12,fill:{color:palette.box},line:{color:palette.accent,dash:'dash'}});
+        add(s,'ESPACIO PARA IMAGEN / GRÁFICO',2.2,4.3,8.9,.3,{bold:true,color:palette.muted,align:'center'});
+      }else{
+        s.addShape(ppt.ShapeType.roundRect,{x:.85,y:1.3,w:5.9,h:4.9,rectRadius:.12,fill:{color:palette.box},line:{color:palette.accent,dash:'dash'}});
+        add(s,'ESPACIO PARA IMAGEN',1.05,3.5,5.5,.3,{bold:true,color:palette.muted,align:'center'});
+        s.addShape(ppt.ShapeType.roundRect,{x:7.1,y:1.3,w:5.3,h:4.9,rectRadius:.12,fill:{color:theme==='white'?'F8FAFC':'FFFFFF'},line:{color:'CBD5E1'}});
+        add(s,chunk.join('\n'),7.5,1.75,4.5,4,{fontSize:12,color:palette.text,valign:'top'});
+      }
+      add(s,`${val('student')||'WDL'} · ${i+1}/${total}`,9.5,7.1,3,.18,{fontSize:9,color:palette.muted,align:'right'});
+    }
+    await ppt.writeFile({fileName:slug(title)+'.pptx'});
+    say(`PowerPoint descargado: ${total+1} diapositivas incluida la portada.`);
+  }catch(e){say('Error al generar PowerPoint: '+e.message)}
+};
+</script>
+</body>
+</html>
