@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Asistente" />
+  <title>Mi Asistente Personal</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0284c7;
+      --primary-fg: #ffffff;
+      --secondary: #f1f5f9;
+      --warn: #d97706;
+      --err: #dc2626;
+      --ok: #16a34a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1220;
+        --card: #111b2e;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --primary: #38bdf8;
+        --primary-fg: #082f49;
+        --secondary: #1e293b;
+        --warn: #fbbf24;
+        --err: #f87171;
+        --ok: #4ade80;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .app { display: flex; flex-direction: column; height: 100dvh; max-width: 640px; margin: 0 auto; }
+    header {
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+    .btn-pill {
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--secondary); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    main { flex: 1; overflow-y: auto; padding: 14px 16px; }
+    .tab-panel { display: none; height: 100%; flex-direction: column; gap: 12px; }
+    .tab-panel.active { display: flex; }
+
+    /* Chat */
+    .chat-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 6px; }
+    .msg { max-width: 85%; padding: 10px 13px; border-radius: 14px; font-size: 14px; line-height: 1.45; white-space: pre-line; }
+    .msg.user { align-self: flex-end; background: var(--primary); color: var(--primary-fg); border-bottom-right-radius: 4px; }
+    .msg.bot { align-self: flex-start; background: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap; padding: 6px 11px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 12px; cursor: pointer;
+    }
+    .chat-form { display: flex; gap: 8px; align-items: center; padding-top: 6px; }
+    input[type="text"], input[type="password"], select {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
+    }
+    input[type="text"]:focus, input[type="password"]:focus { border-color: var(--primary); }
+    .chat-form input { flex: 1; min-width: 0; }
+    .btn-primary {
+      background: var(--primary); color: var(--primary-fg); border: none; border-radius: 10px;
+      padding: 10px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-icon {
+      width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; shrink: 0;
+    }
+    .btn-icon.recording { background: var(--err); color: #fff; border-color: var(--err); }
+
+    /* Cards & Tasks */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .progress-track { width: 100%; height: 8px; background: var(--secondary); border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s; }
+    .task-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .task-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .task-item label { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; cursor: pointer; font-size: 14px; }
+    .task-item span.done { text-decoration: line-through; color: var(--muted); }
+    .badge-high { font-size: 11px; font-weight: 700; color: var(--warn); background: rgba(245, 158, 11, 0.14); padding: 3px 8px; border-radius: 6px; }
+    .del-btn { background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 4px 6px; }
+
+    /* Timer */
+    .timer-big { font-size: 52px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; margin: 16px 0 6px; }
+
+    /* Bottom Nav */
+    nav {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: var(--card); border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    nav button {
+      background: none; border: none; color: var(--muted); padding: 10px 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    nav button.active { color: var(--primary); }
+    nav svg { width: 20px; height: 20px; }
+
+    /* Modal */
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal.open { display: flex; }
+    .modal-card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="Icono" />
+        <div>
+          <h1>Mi Asistente</h1>
+          <p id="header-sub">Listo para actuar</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button id="btn-install" class="btn-pill" style="display:none;">Instalar</button>
+        <button id="btn-ai-modal" class="btn-pill">IA: Local</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- TAB 1: Asistente -->
+      <section id="tab-chat" class="tab-panel active">
+        <div id="chat-box" class="chat-box"></div>
+        <div class="chips">
+          <button type="button" class="chip" data-cmd="¿Qué tengo pendiente hoy?">Resumen de hoy</button>
+          <button type="button" class="chip" data-cmd="Inicia enfoque de 25 minutos">Pomodoro 25m</button>
+          <button type="button" class="chip" data-cmd="Agrega tarea urgente ">+ Tarea urgente</button>
+          <button type="button" class="chip" data-cmd="Borra las tareas completadas">Limpiar hechas</button>
+        </div>
+        <form id="chat-form" class="chat-form">
+          <button id="btn-voice" type="button" class="btn-icon" title="Dictar por voz" aria-label="Dictar por voz">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+          </button>
+          <input id="chat-input" type="text" placeholder="Escribe o dicta una acción..." autocomplete="off" />
+          <button type="submit" class="btn-primary">Enviar</button>
+        </form>
+      </section>
+
+      <!-- TAB 2: Tareas -->
+      <section id="tab-tasks" class="tab-panel">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;">
+            <span>Progreso de hoy</span>
+            <span id="pct-label">0%</span>
+          </div>
+          <div class="progress-track"><div id="pct-bar" class="progress-fill" style="width:0%"></div></div>
+          <div id="pct-sub" style="font-size:12px;color:var(--muted);">0 de 0 completadas</div>
+        </div>
+
+        <form id="task-form" style="display:flex;gap:8px;">
+          <input id="task-input" type="text" placeholder="Nueva tarea..." required style="flex:1;min-width:0;" />
+          <select id="task-prio">
+            <option value="normal">Normal</option>
+            <option value="high">Urgente</option>
+          </select>
+          <button type="submit" class="btn-primary">+</button>
+        </form>
+
+        <ul id="task-list" class="task-list"></ul>
+      </section>
+
+      <!-- TAB 3: Enfoque -->
+      <section id="tab-focus" class="tab-panel">
+        <div class="card" style="text-align:center;padding:24px 16px;">
+          <p style="margin:0;font-size:13px;color:var(--muted);">Temporizador de Enfoque</p>
+          <div id="timer-display" class="timer-big">25:00</div>
+          <p id="timer-msg" style="margin:0 0 18px;font-size:13px;color:var(--muted);">Sin distracciones</p>
+          <div style="display:flex;justify-content:center;gap:10px;">
+            <button id="btn-timer-start" class="btn-primary" style="min-width:110px;">Iniciar</button>
+            <button id="btn-timer-reset" class="btn-pill" style="padding:10px 16px;">Reiniciar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Notas -->
+      <section id="tab-notes" class="tab-panel">
+        <form id="note-form" style="display:flex;gap:8px;">
+          <input id="note-input" type="text" placeholder="Escribe una nota rápida..." required style="flex:1;min-width:0;" />
+          <button type="submit" class="btn-primary">Guardar</button>
+        </form>
+        <div id="notes-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </section>
+    </main>
+
+    <nav>
+      <button type="button" data-tab="chat" class="active">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        Asistente
+      </button>
+      <button type="button" data-tab="tasks">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        Tareas
+      </button>
+      <button type="button" data-tab="focus">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Enfoque
+      </button>
+      <button type="button" data-tab="notes">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        Notas
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Gemini -->
+  <div id="modal-ai" class="modal">
+    <form id="ai-form" class="modal-card">
+      <h3 style="margin:0;font-size:16px;">Conectar IA (Gemini opcional)</h3>
+      <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.45;">
+        La app ya funciona offline en Modo Local. Si quieres conversación libre con IA, pega tu clave gratuita de Google Gemini:
+      </p>
+      <input id="ai-key" type="password" placeholder="AIza..." />
+      <div style="display:flex;justify-content:space-between;gap:8px;">
+        <button id="btn-ai-clear" type="button" class="btn-pill">Solo Local</button>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-ai-close" type="button" class="btn-pill">Cerrar</button>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    let deferredPrompt = null;
+    const btnInstall = document.getElementById("btn-install");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.style.display = "inline-block";
+    });
+    btnInstall.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btnInstall.style.display = "none";
+    });
+
+    const STORE = "asistente_pwa_v1";
+    const AI_STORE = "asistente_pwa_gemini";
+    let state = (() => {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORE));
+        if (s && Array.isArray(s.tasks)) return s;
+      } catch {}
+      return {
+        tasks: [{ id: "1", title: "Probar mi nueva app en el celular", priority: "high", done: false }],
+        notes: [{ id: "n1", text: "Toca el micrófono para dictar tareas por voz." }],
+        messages: [{ role: "bot", text: "¡Hola! Soy tu asistente móvil. Pídeme agregar tareas, completarlas, guardar notas o iniciar un temporizador." }]
+      };
+    })();
+
+    const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} };
+    const esc = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+    // Tabs
+    document.querySelectorAll("nav button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + btn.dataset.tab));
+      });
+    });
+
+    // Tasks
+    function addTask(title, priority = "normal") {
+      const t = { id: "t" + Date.now(), title: title.trim(), priority, done: false };
+      state.tasks.unshift(t);
+      save(); renderTasks();
+      return t;
+    }
+    function renderTasks() {
+      const total = state.tasks.length;
+      const done = state.tasks.filter((t) => t.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("pct-label").textContent = pct + "%";
+      document.getElementById("pct-bar").style.width = pct + "%";
+      document.getElementById("pct-sub").textContent = `${done} de ${total} completadas`;
+      document.getElementById("header-sub").textContent = `${total - done} pendientes`;
+      document.getElementById("task-list").innerHTML = state.tasks.map((t) => `
+        <li class="task-item">
+          <label>
+            <input type="checkbox" data-toggle="${t.id}" ${t.done ? "checked" : ""} />
+            <span class="${t.done ? "done" : ""}">${esc(t.title)}</span>
+          </label>
+          ${t.priority === "high" && !t.done ? '<span class="badge-high">Urgente</span>' : ""}
+          <button class="del-btn" data-del="${t.id}" aria-label="Eliminar">✕</button>
+        </li>
+      `).join("");
+    }
+    document.getElementById("task-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("task-input");
+      if (!inp.value.trim()) return;
+      addTask(inp.value, document.getElementById("task-prio").value);
+      inp.value = "";
+    });
+    document.getElementById("task-list").addEventListener("change", (e) => {
+      const t = state.tasks.find((x) => x.id === e.target.dataset.toggle);
+      if (t) { t.done = !t.done; save(); renderTasks(); }
+    });
+    document.getElementById("task-list").addEventListener("click", (e) => {
+      const id = e.target.dataset.del;
+      if (id) { state.tasks = state.tasks.filter((x) => x.id !== id); save(); renderTasks(); }
+    });
+
+    // Notes
+    function renderNotes() {
+      document.getElementById("notes-list").innerHTML = state.notes.map((n) => `
+        <div class="card" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <span style="font-size:14px;">${esc(n.text)}</span>
+          <button class="del-btn" data-del-note="${n.id}">✕</button>
+        </div>
+      `).join("");
+    }
+    document.getElementById("note-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("note-input");
+      if (!inp.value.trim()) return;
+      state.notes.unshift({ id: "n" + Date.now(), text: inp.value.trim() });
+      inp.value = ""; save(); renderNotes();
+    });
+    document.getElementById("notes-list").addEventListener("click", (e) => {
+      const id = e.target.dataset.delNote;
+      if (id) { state.notes = state.notes.filter((x) => x.id !== id); save(); renderNotes(); }
+    });
+
+    // Timer
+    let secs = 1500, timer = null;
+    function drawTimer() {
+      document.getElementById("timer-display").textContent =
+        String(Math.floor(secs / 60)).padStart(2, "0") + ":" + String(secs % 60).padStart(2, "0");
+    }
+    function startTimer(mins = null) {
+      if (mins) { clearInterval(timer); timer = null; secs = mins * 60; }
+      if (timer) return;
+      document.getElementById("timer-msg").textContent = "Enfocado...";
+      document.getElementById("btn-timer-start").textContent = "Pausar";
+      drawTimer();
+      timer = setInterval(() => {
+        if (secs > 0) { secs--; drawTimer(); }
+        else {
+          clearInterval(timer); timer = null;
+          document.getElementById("timer-msg").textContent = "¡Completado!";
+          document.getElementById("btn-timer-start").textContent = "Iniciar";
+          navigator.vibrate?.([200, 100, 200]);
+          pushMsg("bot", "¡Tiempo cumplido! Terminaste tu sesión de enfoque.");
+        }
+      }, 1000);
+    }
+    document.getElementById("btn-timer-start").addEventListener("click", () => {
+      if (timer) {
+        clearInterval(timer); timer = null;
+        document.getElementById("timer-msg").textContent = "En pausa";
+        document.getElementById("btn-timer-start").textContent = "Reanudar";
+      } else startTimer();
+    });
+    document.getElementById("btn-timer-reset").addEventListener("click", () => {
+      clearInterval(timer); timer = null; secs = 1500; drawTimer();
+      document.getElementById("timer-msg").textContent = "Sin distracciones";
+      document.getElementById("btn-timer-start").textContent = "Iniciar";
+    });
+
+    // Chat & Actions
+    const chatBox = document.getElementById("chat-box");
+    function pushMsg(role, text) {
+      state.messages.push({ role, text });
+      if (state.messages.length > 40) state.messages.shift();
+      save(); renderChat();
+    }
+    function renderChat() {
+      chatBox.innerHTML = state.messages.map((m) => `<div class="msg ${m.role}">${esc(m.text)}</div>`).join("");
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function runLocalAction(text) {
+      const lower = text.toLowerCase();
+      if (/(?:temporizador|pomodoro|enfoque|timer)/.test(lower)) {
+        const m = lower.match(/(\d+)/);
+        const mins = m ? Number(m[1]) : 25;
+        startTimer(mins);
+        return `Inicié un temporizador de enfoque de ${mins} minutos.`;
+      }
+      if (/(?:borra|elimina|limpia).*(?:completad|hech)/.test(lower)) {
+        const before = state.tasks.length;
+        state.tasks = state.tasks.filter((t) => !t.done);
+        save(); renderTasks();
+        return `Limpié ${before - state.tasks.length} tareas completadas.`;
+      }
+      const comp = text.match(/^(?:completa|termina|ya hice|listo)\s+(.+)$/i);
+      if (comp) {
+        const f = state.tasks.find((t) => !t.done && t.title.toLowerCase().includes(comp[1].trim().toLowerCase()));
+        if (f) { f.done = true; save(); renderTasks(); return `Completada: "${f.title}".`; }
+        return `No encontré ninguna tarea pendiente con "${comp[1]}".`;
+      }
+      const noteM = text.match(/^(?:crea|agrega|anota)?\s*nota\s*:?\s+(.+)$/i);
+      if (noteM) {
+        state.notes.unshift({ id: "n" + Date.now(), text: noteM[1].trim() });
+        save(); renderNotes();
+        return `Nota guardada: "${noteM[1].trim()}".`;
+      }
+      const addM = text.match(/^(?:agrega|añade|crea|nueva|recu[eé]rdame)\s*(?:una\s+)?(?:tarea)?\s*(?:urgente)?\s*:?\s*(.+)$/i);
+      if (addM) {
+        const urg = /\burgente\b/i.test(text);
+        const title = addM[1].replace(/\burgente\b/i, "").trim() || text;
+        addTask(title, urg ? "high" : "normal");
+        return `Tarea agregada${urg ? " (URGENTE)" : ""}: "${title}".`;
+      }
+      if (/(?:resumen|pendiente|hoy|qu[eé]\s+tengo)/.test(lower)) {
+        const p = state.tasks.filter((t) => !t.done);
+        if (!p.length) return "¡No tienes tareas pendientes!";
+        return `Tienes ${p.length} pendientes:\n` + p.slice(0, 5).map((t, i) => `${i + 1}. ${t.title}`).join("\n");
+      }
+      return null;
+    }
+
+    async function handleChat(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      pushMsg("user", clean);
+      const local = runLocalAction(clean);
+      if (local) { pushMsg("bot", local); return; }
+
+      const key = localStorage.getItem(AI_STORE);
+      if (key) {
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: "Eres un asistente personal breve y práctico en español." }] },
+              contents: [{ role: "user", parts: [{ text: clean }] }]
+            })
+          });
+          const d = await r.json();
+          const ans = d?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (ans) { pushMsg("bot", ans); return; }
+        } catch {}
+      }
+      pushMsg("bot", "Prueba comandos como:\n• \"Agrega tarea comprar pan\"\n• \"Completa comprar pan\"\n• \"¿Qué tengo pendiente hoy?\"\n• \"Inicia enfoque de 25 minutos\"\n• \"Nota: revisar correo\"");
+    }
+
+    document.getElementById("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("chat-input");
+      const v = inp.value; inp.value = "";
+      handleChat(v);
+    });
+    document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => {
+      const cmd = c.dataset.cmd;
+      if (cmd.endsWith(" ")) {
+        const inp = document.getElementById("chat-input");
+        inp.value = cmd; inp.focus();
+      } else handleChat(cmd);
+    }));
+
+    // Voice input
+    const btnVoice = document.getElementById("btn-voice");
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) {
+      const rec = new SR();
+      rec.lang = "es-ES";
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        handleChat(transcript);
+      };
+      rec.onend = () => btnVoice.classList.remove("recording");
+      btnVoice.addEventListener("click", () => {
+        btnVoice.classList.add("recording");
+        rec.start();
+      });
+    } else {
+      btnVoice.style.display = "none";
+    }
+
+    // AI Modal
+    const modal = document.getElementById("modal-ai");
+    const btnAi = document.getElementById("btn-ai-modal");
+    const syncAiBtn = () => { btnAi.textContent = localStorage.getItem(AI_STORE) ? "IA: Gemini" : "IA: Local"; };
+    btnAi.addEventListener("click", () => {
+      document.getElementById("ai-key").value = localStorage.getItem(AI_STORE) || "";
+      modal.classList.add("open");
+    });
+    document.getElementById("btn-ai-close").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("btn-ai-clear").addEventListener("click", () => {
+      localStorage.removeItem(AI_STORE); syncAiBtn(); modal.classList.remove("open");
+    });
+    document.getElementById("ai-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const k = document.getElementById("ai-key").value.trim();
+      if (k) localStorage.setItem(AI_STORE, k); else localStorage.removeItem(AI_STORE);
+      syncAiBtn(); modal.classList.remove("open");
+    });
+
+    syncAiBtn(); drawTimer(); renderTasks(); renderNotes(); renderChat();
+  </script>
+</body>
+</html>
