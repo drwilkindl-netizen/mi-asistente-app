@@ -1,4 +1,4 @@
-const CACHE_NAME = "asistente-personal-v4";
+const CACHE_NAME = "asistente-personal-v5";
 const ASSETS = [
   "./",
   "./index.html",
@@ -25,7 +25,17 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Network-first para que la app siempre obtenga la versión más reciente cuando hay internet
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
