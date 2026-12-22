@@ -1,0 +1,136 @@
+    // ---- Generador de imagen visual (PNG) para cada diapositiva ----
+    function crearImagenSlide(titulo, subtitulo, numero, colorA, colorB) {
+      const c = document.createElement('canvas');
+      c.width = 640;
+      c.height = 720;
+      const ctx = c.getContext('2d');
+
+      // Fondo con degradado moderno
+      const g = ctx.createLinearGradient(0, 0, c.width, c.height);
+      g.addColorStop(0, colorA);
+      g.addColorStop(1, colorB);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Figuras geométricas decorativas
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.beginPath(); ctx.arc(540, 120, 150, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(100, 620, 190, 0, Math.PI * 2); ctx.fill();
+
+      // Barra superior de acento
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(0, 0, c.width, 16);
+
+      // Círculo con número de diapositiva
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.beginPath(); ctx.arc(c.width / 2, 230, 88, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 72px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(numero), c.width / 2, 255);
+
+      // Título corto en la imagen
+      ctx.font = 'bold 34px Arial, sans-serif';
+      const palabras = titulo.split(/\s+/);
+      let linea = '', y = 395, lineas = [];
+      for (const p of palabras) {
+        const test = linea ? linea + ' ' + p : p;
+        if (ctx.measureText(test).width > 540 && linea) { lineas.push(linea); linea = p; }
+        else linea = test;
+      }
+      if (linea) lineas.push(linea);
+      lineas.slice(0, 3).forEach(l => { ctx.fillText(l, c.width / 2, y); y += 44; });
+
+      // Subtítulo inferior
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '22px Arial, sans-serif';
+      ctx.fillText(subtitulo.slice(0, 38), c.width / 2, 640);
+
+      return c.toDataURL('image/png');
+    }
+
+    // ---- Presentación PowerPoint (.pptx) con Imágenes + Arial 12 + Títulos Grandes ----
+    $('btn-ppt').onclick = async () => {
+      if (!window.PptxGenJS) return alert('PptxGenJS no cargó.');
+      const topic = $('main-topic').value.trim() || 'WDL';
+      const count = parseInt($('ppt-count').value, 10) || 10;
+      const raw = $('main-text').value.trim();
+      const lines = raw ? raw.split(/[\n.]+/).map(s => s.trim()).filter(Boolean) : [];
+
+      const pptx = new PptxGenJS();
+      pptx.layout = 'LAYOUT_WIDE';
+      pptx.author = state.name;
+      pptx.title = topic;
+
+      // Portada
+      const cover = pptx.addSlide();
+      cover.background = { color: '0F172A' };
+      cover.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 0.35, h: 7.5, fill: { color: '38BDF8' } });
+      cover.addText(topic, {
+        x: 0.85, y: 2.0, w: 7.4, h: 2.2,
+        fontFace: 'Arial', fontSize: 38, bold: true, color: 'FFFFFF'
+      });
+      cover.addText(`${state.name} · ${new Date().toLocaleDateString('es-DO')}`, {
+        x: 0.85, y: 4.5, w: 7.4, h: 0.6,
+        fontFace: 'Arial', fontSize: 16, color: '38BDF8'
+      });
+      // Imagen generada en portada
+      const coverImg = crearImagenSlide(topic, state.name, '★', '#0284c7', '#0f172a');
+      cover.addImage({ data: coverImg, x: 8.5, y: 1.25, w: 4.2, h: 4.8 });
+
+      // Diapositivas de contenido
+      const titulos = [
+        'Introducción', 'Concepto clave', 'Importancia', 'Desarrollo',
+        'Análisis', 'Características', 'Aplicaciones', 'Conclusiones'
+      ];
+      const paletas = [
+        ['#0f172a', '#0284c7'], ['#064e3b', '#059669'],
+        ['#1e1b4b', '#4f46e5'], ['#3b0764', '#9333ea']
+      ];
+
+      for (let i = 0; i < count; i++) {
+        const s = pptx.addSlide();
+        s.background = { color: 'F8FAFC' };
+
+        // Franja superior con título más grande (Arial 28 pt bold)
+        const tituloSlide = `${i + 1}. ${titulos[i % titulos.length]}`;
+        s.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 1.15, fill: { color: '0F172A' } });
+        s.addShape(pptx.ShapeType.rect, { x: 0, y: 1.15, w: 13.33, h: 0.07, fill: { color: '38BDF8' } });
+        s.addText(tituloSlide, {
+          x: 0.6, y: 0.18, w: 12.1, h: 0.8,
+          fontFace: 'Arial', fontSize: 28, bold: true, color: 'FFFFFF', valign: 'middle'
+        });
+
+        // Texto del cuerpo en Arial 12 pt (lado izquierdo)
+        const chunk = lines.length
+          ? lines.slice((i * 3) % lines.length, ((i * 3) % lines.length) + 4)
+          : [
+              `Aspecto principal sobre ${topic} (punto ${i + 1}).`,
+              'Análisis detallado y explicación clave.',
+              'Ejemplo práctico o aplicación recomendada.'
+            ];
+        s.addText(
+          chunk.map(t => ({ text: t, options: { bullet: true, breakLine: true } })),
+          {
+            x: 0.7, y: 1.6, w: 7.4, h: 4.9,
+            fontFace: 'Arial', fontSize: 12, color: '1E293B',
+            lineSpacing: 22, valign: 'top'
+          }
+        );
+
+        // Imagen generada automáticamente (lado derecho)
+        const pal = paletas[i % paletas.length];
+        const slideImg = crearImagenSlide(titulos[i % titulos.length], topic, i + 1, pal[0], pal[1]);
+        s.addImage({ data: slideImg, x: 8.5, y: 1.6, w: 4.2, h: 4.8 });
+
+        // Pie de página en Arial 10 pt
+        s.addText(`${state.name} · ${i + 1} / ${count}`, {
+          x: 0.7, y: 6.9, w: 12.0, h: 0.35,
+          fontFace: 'Arial', fontSize: 10, color: '64748B', align: 'right'
+        });
+      }
+
+      const fname = topic.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]+/g, '-').slice(0, 40) || 'presentacion';
+      await pptx.writeFile({ fileName: `${fname}.pptx` });
+      setResult(`Presentación de ${count} diapositivas con imágenes (Arial 12 y títulos grandes) lista.`);
+    };
