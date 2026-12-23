@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7c3aed">
+<title>W Tesis Studio — Editor visual</title>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<style>
+:root{--purple:#7c3aed;--purple2:#6d28d9;--teal:#06b6d4;--ink:#202124;--muted:#667085;--line:#e5e7eb;--panel:#fff;--bg:#f1f2f6}
+*{box-sizing:border-box}body{margin:0;font:14px Inter,system-ui,Arial;color:var(--ink);background:var(--bg);height:100vh;overflow:hidden}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.top{height:58px;background:linear-gradient(100deg,#00b7c7,#4775e8 55%,#7c3aed);color:white;display:flex;align-items:center;gap:12px;padding:0 16px}
+.brand{font-size:18px;font-weight:900;white-space:nowrap}.brand small{font-size:10px;background:#ffffff30;padding:4px 7px;border-radius:20px;margin-left:5px}
+.docname{background:#ffffff22;border:1px solid #ffffff55;color:white;border-radius:8px;padding:8px 10px;width:min(260px,30vw);font-weight:700}.docname::placeholder{color:#eee}
+.top button{border:0;border-radius:8px;padding:9px 12px;font-weight:800}.top .spacer{flex:1}.white{background:#fff;color:#25212d}.ghost{background:#ffffff24;color:white}.green{background:#25d366;color:#073b20}
+.layout{display:grid;grid-template-columns:72px 290px minmax(0,1fr);height:calc(100vh - 58px)}
+.rail{background:#24232a;color:#d6d3df;display:flex;flex-direction:column;align-items:center;padding:10px 5px;gap:5px}
+.rail button{width:62px;border:0;background:transparent;color:inherit;border-radius:10px;padding:10px 2px;font-size:10px;font-weight:800;display:grid;gap:5px;justify-items:center}
+.rail button span{font-size:21px}.rail button.active,.rail button:hover{background:#393544;color:#fff}
+.panel{background:#fff;border-right:1px solid var(--line);padding:16px;overflow:auto}
+.panel h2{font-size:17px;margin:0 0 14px}.panel h3{font-size:13px;margin:18px 0 9px}
+.panel label{display:block;font-size:11px;font-weight:800;color:#667085;margin:10px 0 5px}
+.panel input[type=text],.panel input[type=number],.panel select,.panel textarea{width:100%;border:1px solid #d7dbe3;border-radius:8px;padding:9px;background:#fff}
+.panel textarea{min-height:120px;resize:vertical;line-height:1.45}
+.action{width:100%;border:0;border-radius:9px;padding:10px 12px;color:#fff;font-weight:800;margin:5px 0;background:var(--purple)}
+.action.secondary{background:#eef2ff;color:#4338ca}.action.dark{background:#30313a}.action.teal{background:#0e7490}.action.red{background:#dc2626}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{border:1px solid var(--line);border-radius:9px;background:#fafafa;padding:12px 7px;font-weight:800;color:#344054}
+.template{height:70px;border-radius:8px;border:1px solid #ddd;padding:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
+.workspace{min-width:0;display:flex;flex-direction:column}
+.toolbar{height:48px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 10px;overflow-x:auto}
+.toolbar select,.toolbar input{height:32px;border:1px solid #d8dce4;border-radius:7px;padding:4px 7px;background:#fff}
+.toolbar input[type=color]{width:36px;padding:2px}.toolbtn{height:32px;min-width:32px;border:1px solid #d8dce4;background:#fff;border-radius:7px;padding:0 9px;font-weight:800}
+.toolbtn.active{background:#ede9fe;color:#6d28d9;border-color:#a78bfa}
+.canvas-area{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px}
+.canvas{width:min( min(100%, 960px), calc((100vh - 250px)*1.7778));aspect-ratio:16/9;background:#fff;position:relative;overflow:hidden;box-shadow:0 12px 36px #10182824;border-radius:4px;flex-shrink:0}
+.object{position:absolute;min-width:20px;min-height:18px;cursor:move;user-select:none;border:1px solid transparent;white-space:pre-wrap;overflow-wrap:anywhere}
+.object.selected{outline:2px solid #7c3aed;outline-offset:1px}
+.object.text{padding:5px 8px;line-height:1.2}
+.object img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.resize{position:absolute;width:10px;height:10px;right:-6px;bottom:-6px;background:#fff;border:2px solid #7c3aed;border-radius:50%;cursor:nwse-resize;display:none}
+.object.selected .resize{display:block}
+.pages{height:112px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:12px;overflow-x:auto}
+.page{height:82px;width:138px;flex:0 0 138px;border:2px solid #e5e7eb;border-radius:8px;background:#fff;position:relative;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;overflow:hidden}
+.page.active{border-color:#7c3aed;box-shadow:0 0 0 2px #7c3aed22}.page b{position:absolute;top:3px;left:5px;background:#2229;color:white;border-radius:4px;padding:1px 5px;font-size:10px}
+.page span{font-size:10px;font-weight:800;max-height:48px;overflow:hidden}.addpage{height:82px;width:70px;flex:0 0 70px;border:2px dashed #aab2c0;border-radius:8px;background:#f9fafb;font-size:25px;color:#667085}
+.hidden{display:none!important}.hint{font-size:11px;color:#667085;line-height:1.5}.colorrow{display:flex;gap:7px;flex-wrap:wrap}.swatch{width:28px;height:28px;border-radius:7px;border:1px solid #bbb}
+@media(max-width:850px){.layout{grid-template-columns:58px 230px minmax(0,1fr)}.rail button{width:50px}.brand{font-size:15px}.top{padding:0 8px;gap:7px}.docname{width:125px}}
+@media(max-width:650px){body{overflow:auto;height:auto;min-height:100vh}.top{height:auto;min-height:58px;flex-wrap:wrap;padding:8px}.layout{height:auto;min-height:calc(100vh - 58px);grid-template-columns:1fr;grid-template-rows:58px auto minmax(540px,1fr)}.rail{grid-row:1;flex-direction:row;justify-content:space-around;padding:3px}.rail button{width:auto;padding:5px 9px}.panel{max-height:260px;border-bottom:1px solid var(--line)}.workspace{min-height:600px}.canvas-area{padding:12px;min-height:300px}.canvas{width:100%}.pages{height:100px}.toolbar{height:44px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">🎓 W TESIS <small>STUDIO</small></div>
+  <input class="docname" id="docName" value="Mi diseño sin título" aria-label="Nombre del diseño">
+  <button class="ghost" id="undo">↶</button><button class="ghost" id="redo">↷</button>
+  <div class="spacer"></div><button class="green" id="whatsapp">WhatsApp</button><button class="white" id="export">⬇ Exportar PPTX</button>
+</header>
+<div class="layout">
+<nav class="rail">
+  <button class="active" data-panel="design"><span>🎨</span>Diseño</button>
+  <button data-panel="text"><span>Ｔ</span>Texto</button>
+  <button data-panel="elements"><span>◇</span>Elementos</button>
+  <button data-panel="uploads"><span>☁</span>Subidos</button>
+  <button data-panel="background"><span>◐</span>Fondo</button>
+  <button data-panel="pages"><span>▤</span>Páginas</button>
+</nav>
+<aside class="panel">
+<section id="p-design">
+<h2>Diseños y plantillas</h2>
+<p class="hint">Selecciona una composición y personaliza el contenido.</p>
+<div class="twocol">
+<button class="tile" data-template="cover"><div class="template" style="background:#111827;color:white">PORTADA</div>Portada elegante</button>
+<button class="tile" data-template="medical"><div class="template" style="background:#ecfeff;color:#155e75">CLÍNICA</div>Estilo médico</button>
+<button class="tile" data-template="minimal"><div class="template" style="background:#fff;color:#1d4ed8;border-left:6px solid #2563eb">TÍTULO</div>Minimalista</button>
+<button class="tile" data-template="creative"><div class="template" style="background:linear-gradient(130deg,#7c3aed,#06b6d4);color:white">CREATIVO</div>Degradado</button>
+</div>
+<h3>Generar presentación</h3>
+<label>Contenido (una diapositiva por línea; Título | texto)</label>
+<textarea id="bulk" placeholder="Introducción | Presentación del tema&#10;Anatomía | Estructuras principales&#10;Fisiología | Funciones esenciales"></textarea>
+<label>Cantidad máxima de páginas</label><input type="number" id="maxPages" min="1" max="100" value="30">
+<button class="action" id="generate">⚡ Crear diapositivas</button>
+<p class="hint">El generador organiza el texto que proporciones. No inventa referencias ni datos clínicos.</p>
+</section>
+<section id="p-text" class="hidden">
+<h2>Texto</h2><button class="action" id="newTitle">＋ Agregar título</button><button class="action secondary" id="newSubtitle">＋ Agregar subtítulo</button><button class="action secondary" id="newBody">＋ Agregar cuerpo de texto</button>
+<p class="hint">Selecciona el texto en el lienzo y edítalo desde la barra superior. Doble clic para escribir directamente.</p>
+</section>
+<section id="p-elements" class="hidden">
+<h2>Elementos</h2><div class="twocol">
+<button class="tile" data-shape="rect">▭ Rectángulo</button><button class="tile" data-shape="round">▢ Tarjeta</button><button class="tile" data-shape="circle">● Círculo</button><button class="tile" data-shape="line">━ Línea</button>
+</div><h3>Iconos rápidos</h3><div class="twocol">
+<button class="tile" data-icon="✓">✓ Verificación</button><button class="tile" data-icon="⚕">⚕ Medicina</button><button class="tile" data-icon="★">★ Estrella</button><button class="tile" data-icon="➜">➜ Flecha</button>
+</div>
+</section>
+<section id="p-uploads" class="hidden">
+<h2>Subidos</h2><label>Subir imágenes desde el dispositivo</label><input type="file" id="files" accept="image/*" multiple>
+<p class="hint">Las imágenes se insertan en la diapositiva actual. Para evitar problemas de permisos, las imágenes se mantienen dentro de este diseño.</p><div id="library" class="twocol"></div>
+</section>
+<section id="p-background" class="hidden">
+<h2>Fondo</h2><label>Color de la página actual</label><input type="color" id="bgColor" value="#ffffff">
+<h3>Colores rápidos</h3><div class="colorrow" id="swatches"></div><button class="action secondary" id="allBg">Aplicar a todas las páginas</button>
+</section>
+<section id="p-pages" class="hidden">
+<h2>Administrar páginas</h2><button class="action" id="addPage">＋ Nueva página</button><button class="action secondary" id="duplicatePage">Duplicar página</button><button class="action red" id="deletePage">Eliminar página</button>
+</section>
+<h3>Propiedades del elemento</h3>
+<label>Texto</label><textarea id="propText" rows="3" placeholder="Selecciona un elemento de texto"></textarea>
+<label>Tamaño de fuente</label><input type="number" id="propSize" min="8" max="120" value="28">
+<label>Color</label><input type="color" id="propColor" value="#202124">
+<label>Fuente</label><select id="propFont"><option>Arial</option><option>Georgia</option><option>Times New Roman</option><option>Verdana</option><option>Trebuchet MS</option></select>
+<div class="twocol"><button class="action secondary" id="bold">Negrita B</button><button class="action secondary" id="italic">Cursiva I</button></div>
+<button class="action red" id="deleteElement">Eliminar elemento seleccionado</button>
+</aside>
+<main class="workspace">
+<div class="toolbar">
+<select id="font"><option>Arial</option><option>Georgia</option><option>Times New Roman</option><option>Verdana</option><option>Trebuchet MS</option></select>
+<input id="size" type="number" min="8" max="120" value="28" style="width:62px">
+<input id="color" type="color" value="#202124">
+<button class="toolbtn" id="tbBold"><b>B</b></button><button class="toolbtn" id="tbItalic"><i>I</i></button>
+<button class="toolbtn" id="align">≡ Alinear</button><button class="toolbtn" id="front">↑ Frente</button><button class="toolbtn" id="back">↓ Fondo</button>
+<span style="color:#667085;font-size:11px;white-space:nowrap" id="counter">Página 1 de 1</span>
+</div>
+<div class="canvas-area"><div class="canvas" id="canvas"></div></div>
+<footer class="pages" id="pages"></footer>
+</main>
+</div>
+<script>
+(()=> {
+const $=id=>document.getElementById(id), W=960,H=540,MAX=100;
+let idSeq=1, pages=[{bg:'#ffffff',items:[
+ {id:idSeq++,type:'text',x:100,y:145,w:760,h:100,text:'Tu próxima gran idea',size:48,color:'#202124',font:'Arial',bold:true,align:'center'},
+ {id:idSeq++,type:'text',x:160,y:260,w:640,h:70,text:'Selecciona este texto para comenzar a editar',size:23,color:'#667085',font:'Arial',align:'center'}
+]}],current=0,selected=null,undoStack=[],redoStack=[],drag=null,library=[];
+const uid=()=>idSeq++;
+const page=()=>pages[current], item=()=>page().items.find(x=>x.id===selected);
+function save(){undoStack.push(JSON.stringify({pages,current}));if(undoStack.length>40)undoStack.shift();redoStack=[]}
+function notify(msg){$('counter').textContent=msg;setTimeout(()=>updateCounter(),1800)}
+function updateCounter(){$('counter').textContent=`Página ${current+1} de ${pages.length}`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const c=$('canvas');c.innerHTML='';c.style.background=page().bg;
+ page().items.forEach(o=>{
+  const n=document.createElement('div');n.className='object '+o.type+(o.id===selected?' selected':'');n.dataset.id=o.id;
+  n.style.left=o.x/W*100+'%';n.style.top=o.y/H*100+'%';n.style.width=o.w/W*100+'%';n.style.height=o.h/H*100+'%';
+  if(o.type==='text'){n.textContent=o.text;n.style.fontFamily=o.font||'Arial';n.style.fontSize=`${o.size*100/W}cqw`;n.style.color=o.color;n.style.fontWeight=o.bold?'800':'400';n.style.fontStyle=o.italic?'italic':'normal';n.style.textAlign=o.align||'left';n.style.lineHeight='1.2';}
+  if(o.type==='shape'){n.style.background=o.color||'#7c3aed';n.style.borderRadius=o.shape==='circle'?'50%':o.shape==='round'?'18px':'0';if(o.shape==='line')n.style.height='1.2%';}
+  if(o.type==='img'){const im=document.createElement('img');im.src=o.src;n.appendChild(im)}
+  const h=document.createElement('i');h.className='resize';n.appendChild(h);
+  n.addEventListener('pointerdown',e=>{if(e.target===h){e.stopPropagation();selected=o.id;drag={mode:'resize',o,x:e.clientX,y:e.clientY,w:o.w,h:o.h};render();return}
+    if(e.target.isContentEditable)return;e.stopPropagation();selected=o.id;drag={mode:'move',o,x:e.clientX,y:e.clientY,ox:o.x,oy:o.y};sync();render();});
+  n.addEventListener('dblclick',e=>{if(o.type!=='text')return;e.stopPropagation();n.contentEditable='true';n.focus();const done=()=>{save();o.text=n.innerText;n.contentEditable='false';render()};n.addEventListener('blur',done,{once:true})});
+  c.appendChild(n);
+ });
+ c.onclick=()=>{selected=null;sync();render()};
+ renderPages();sync();updateCounter();
+}
+window.addEventListener('pointermove',e=>{if(!drag)return;const r=$('canvas').getBoundingClientRect(),dx=(e.clientX-drag.x)*W/r.width,dy=(e.clientY-drag.y)*H/r.height;
+ if(drag.mode==='move'){drag.o.x=Math.max(0,Math.min(W-drag.o.w,drag.ox+dx));drag.o.y=Math.max(0,Math.min(H-drag.o.h,drag.oy+dy))}
+ else{drag.o.w=Math.max(25,Math.min(W-drag.o.x,drag.w+dx));drag.o.h=Math.max(20,Math.min(H-drag.o.y,drag.h+dy))}
+ const n=document.querySelector(`.object[data-id="${drag.o.id}"]`);if(n){n.style.left=drag.o.x/W*100+'%';n.style.top=drag.o.y/H*100+'%';n.style.width=drag.o.w/W*100+'%';n.style.height=drag.o.h/H*100+'%'}
+});
+window.addEventListener('pointerup',()=>{if(drag){save();drag=null;render()}});
+function sync(){const o=item();$('propText').value=o?.type==='text'?o.text:'';$('propSize').value=o?.size||28;$('propColor').value=o?.color||'#202124';$('propFont').value=o?.font||'Arial';$('font').value=o?.font||'Arial';$('size').value=o?.size||28;$('color').value=o?.color||'#202124';$('bgColor').value=page().bg.startsWith('#')?page().bg:'#ffffff';$('tbBold').classList.toggle('active',!!o?.bold);$('tbItalic').classList.toggle('active',!!o?.italic)}
+function renderPages(){const box=$('pages');box.innerHTML='';pages.forEach((p,i)=>{const b=document.createElement('button');b.className='page'+(i===current?' active':'');b.style.background=p.bg;const t=p.items.find(x=>x.type==='text')?.text||'Página vacía';b.innerHTML=`<b>${i+1}</b><span>${esc(t.slice(0,65))}</span>`;b.onclick=()=>{current=i;selected=null;render()};box.appendChild(b)});if(pages.length<MAX){const a=document.createElement('button');a.className='addpage';a.textContent='＋';a.onclick=addPage;box.appendChild(a)}}
+function addPage(){if(pages.length>=MAX)return notify('Máximo 100 páginas');save();pages.push({bg:'#fff',items:[{id:uid(),type:'text',x:90,y:65,w:780,h:75,text:'Título de la diapositiva',size:34,color:'#202124',font:'Arial',bold:true},{id:uid(),type:'text',x:90,y:165,w:780,h:250,text:'Escribe aquí el contenido principal.',size:22,color:'#475467',font:'Arial'}]});current=pages.length-1;selected=null;render()}
+function addText(text,size,bold,y){save();const o={id:uid(),type:'text',x:100,y,w:760,h:size*2.2,text,size,color:'#202124',font:'Arial',bold,align:'left'};page().items.push(o);selected=o.id;render()}
+function addShape(shape){save();const o={id:uid(),type:'shape',shape,x:350,y:180,w:shape==='line'?260:180,h:shape==='line'?8:130,color:'#7c3aed'};page().items.push(o);selected=o.id;render()}
+function updateSelected(fn){const o=item();if(!o)return;save();fn(o);render()}
+$('newTitle').onclick=()=>addText('Título principal',42,true,90);$('newSubtitle').onclick=()=>addText('Subtítulo',28,true,180);$('newBody').onclick=()=>addText('Escribe tu contenido aquí.',22,false,250);
+document.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>addShape(b.dataset.shape));
+document.querySelectorAll('[data-icon]').forEach(b=>b.onclick=()=>addText(b.dataset.icon,58,true,180));
+$('propText').oninput=()=>{const o=item();if(o?.type==='text'){o.text=$('propText').value;const n=document.querySelector(`.object[data-id="${o.id}"]`);if(n)n.textContent=o.text;renderPages()}};
+$('propSize').onchange=()=>updateSelected(o=>{if(o.type==='text')o.size=+ $('propSize').value});
+$('propColor').oninput=()=>{const o=item();if(o){o.color=$('propColor').value;render()}};
+$('propColor').onchange=()=>save();
+$('propFont').onchange=()=>updateSelected(o=>{if(o.type==='text')o.font=$('propFont').value});
+$('font').onchange=()=>updateSelected(o=>{if(o.type==='text')o.font=$('font').value});
+$('size').onchange=()=>updateSelected(o=>{if(o.type==='text')o.size=Math.max(8,Math.min(120,+$('size').value))});
+$('color').oninput=()=>{const o=item();if(o){o.color=$('color').value;render()}};
+$('color').onchange=()=>save();
+$('bold').onclick=$('tbBold').onclick=()=>updateSelected(o=>{if(o.type==='text')o.bold=!o.bold});
+$('italic').onclick=$('tbItalic').onclick=()=>updateSelected(o=>{if(o.type==='text')o.italic=!o.italic});
+$('align').onclick=()=>updateSelected(o=>{if(o.type==='text')o.align=o.align==='left'?'center':o.align==='center'?'right':'left'});
+$('deleteElement').onclick=()=>{if(!item())return;save();page().items=page().items.filter(o=>o.id!==selected);selected=null;render()};
+$('front').onclick=()=>updateSelected(o=>{page().items=page().items.filter(x=>x.id!==o.id);page().items.push(o)});
+$('back').onclick=()=>updateSelected(o=>{page().items=page().items.filter(x=>x.id!==o.id);page().items.unshift(o)});
+$('addPage').onclick=addPage;$('duplicatePage').onclick=()=>{save();const cp=JSON.parse(JSON.stringify(page()));cp.items.forEach(o=>o.id=uid());pages.splice(current+1,0,cp);current++;render()};
+$('deletePage').onclick=()=>{if(pages.length===1)return notify('Debe quedar una página');save();pages.splice(current,1);current=Math.max(0,current-1);selected=null;render()};
+$('bgColor').oninput=()=>{page().bg=$('bgColor').value;$('canvas').style.background=page().bg};$('bgColor').onchange=()=>save();
+const colors=['#ffffff','#f8fafc','#ecfeff','#eff6ff','#faf5ff','#fef3c7','#fee2e2','#111827','#0f766e','#1e3a8a','#7c3aed'];
+$('swatches').innerHTML=colors.map(c=>`<button class="swatch" style="background:${c}" data-bg="${c}"></button>`).join('');
+$('swatches').onclick=e=>{const c=e.target.dataset.bg;if(c){save();page().bg=c;render()}};
+$('allBg').onclick=()=>{save();pages.forEach(p=>p.bg=page().bg);render()};
+document.querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>{save();const t=b.dataset.template;const cfg={cover:['#111827','#fff'],medical:['#ecfeff','#155e75'],minimal:['#fff','#1d4ed8'],creative:['#7c3aed','#fff']}[t];page().bg=cfg[0];page().items.filter(o=>o.type==='text').forEach(o=>o.color=cfg[1]);render()});
+document.querySelectorAll('.rail button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.rail button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.panel section').forEach(s=>s.classList.add('hidden'));$('p-'+b.dataset.panel).classList.remove('hidden')});
+$('files').onchange=async e=>{for(const f of e.target.files){const src=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});library.push(src);const b=document.createElement('button');b.className='tile';b.innerHTML='<img style="width:100%;height:70px;object-fit:contain" src="'+src+'">';b.onclick=()=>{save();const o={id:uid(),type:'img',src,x:560,y:110,w:300,h:260};page().items.push(o);selected=o.id;render()};$('library').appendChild(b)}e.target.value=''};
+$('generate').onclick=()=>{const lines=$('bulk').value.split(/\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return notify('Pega el contenido primero');const limit=Math.max(1,Math.min(MAX,+$('maxPages').value||30));save();pages=[{bg:'#111827',items:[{id:uid(),type:'text',x:80,y:150,w:800,h:100,text:$('docName').value||'Presentación',size:48,color:'#fff',font:'Arial',bold:true,align:'center'},{id:uid(),type:'text',x:100,y:270,w:760,h:60,text:'Presentación académica',size:24,color:'#d1d5db',font:'Arial',align:'center'}]}];lines.slice(0,limit-1).forEach((line,i)=>{const p=line.split('|'),title=p.length>1?p.shift().trim():`Tema ${i+1}`,body=p.join('|').trim()||line;pages.push({bg:'#fff',items:[{id:uid(),type:'text',x:65,y:55,w:830,h:80,text:title,size:36,color:'#1e293b',font:'Georgia',bold:true},{id:uid(),type:'text',x:75,y:165,w:810,h:280,text:body,size:24,color:'#334155',font:'Arial'}]})});current=0;selected=null;render();notify(`${pages.length} páginas creadas`)};
+$('undo').onclick=()=>{if(!undoStack.length)return;redoStack.push(JSON.stringify({pages,current}));({pages,current}=JSON.parse(undoStack.pop()));selected=null;render()};
+$('redo').onclick=()=>{if(!redoStack.length)return;undoStack.push(JSON.stringify({pages,current}));({pages,current}=JSON.parse(redoStack.pop()));selected=null;render()};
+function safeName(s){return (s||'presentacion').replace(/[^\w-]+/g,'_').slice(0,45)}
+$('export').onclick=async()=>{if(typeof PptxGenJS==='undefined')return notify('Conecta a internet para exportar PPTX');try{const ppt=new PptxGenJS();ppt.layout='LAYOUT_WIDE';for(const p of pages){const s=ppt.addSlide();s.background={color:p.bg.replace('#','').slice(0,6)};for(const o of p.items){const x=o.x/W*13.333,y=o.y/H*7.5,w=o.w/W*13.333,h=o.h/H*7.5;if(o.type==='text')s.addText(o.text,{x,y,w,h,fontFace:o.font||'Arial',fontSize:o.size*.72,bold:!!o.bold,italic:!!o.italic,color:(o.color||'#202124').replace('#',''),align:o.align||'left',valign:'mid',breakLine:false,margin:0.06});else if(o.type==='shape')s.addShape(o.shape==='circle'?ppt.ShapeType.ellipse:o.shape==='round'?ppt.ShapeType.roundRect:ppt.ShapeType.rect,{x,y,w,h,fill:{color:o.color.replace('#','')},line:{color:o.color.replace('#','')}});else if(o.type==='img')s.addImage({data:o.src,x,y,w,h})}}await ppt.writeFile({fileName:safeName($('docName').value)+'.pptx'});notify('Presentación exportada')}catch(e){console.error(e);notify('No se pudo exportar: revisa las imágenes') }};
+$('whatsapp').onclick=()=>{const text=`Estoy trabajando en: ${$('docName').value}. Total de páginas: ${pages.length}.`;window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')};
+render();
+})();
+</script>
+</body>
+</html>
