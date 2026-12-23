@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<title>W(tesis) - PowerPoint Ilimitado</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23ffffff%27/%3E%3Cpath%20d%3D%27M32%2013%204%2025l28%2012%2028-12z%27%20fill%3D%27%230f766e%27/%3E%3Cpath%20d%3D%27M17%2034v11c8%208%2022%208%2030%200V34l-15%207z%27%20fill%3D%27%2314b8a6%27/%3E%3Cpath%20d%3D%27M54%2028v17%27%20stroke%3D%27%23f59e0b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27/%3E%3Ccircle%20cx%3D%2754%27%20cy%3D%2748%27%20r%3D%275%27%20fill%3D%27%23f59e0b%27/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<style>
+:root{
+  --navy:#0f172a;--blue:#2563eb;--green:#16a34a;--orange:#ea580c;
+  --purple:#7c3aed;--rose:#e11d48;--teal:#0d9488;--bg:#e6ecf5;
+  --card:#ffffff;--text:#0f172a;--muted:#64748b;--line:#cbd5e1;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding-bottom:32px}
+button,.wa-btn{cursor:pointer;font-weight:800;border:0;transition:transform .08s ease,filter .12s ease}
+button:active,.wa-btn:active{transform:translateY(2px);filter:brightness(.94)}
+.topbar{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,#1e293b,#0f172a);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(15,23,42,.3)}
+.brand{font-size:19px;font-weight:900;display:flex;align-items:center;gap:8px}
+.brand-icon{width:38px;height:38px;border-radius:10px;background:#fff;display:inline-flex;align-items:center;justify-content:center;padding:3px}
+.brand-icon img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.brand span.tesis{color:#5eead4}
+.badge{background:rgba(34,197,94,.22);color:#86efac;border:1px solid rgba(134,239,172,.5);font-size:11px;padding:3px 9px;border-radius:99px}
+.wrap{max-width:860px;margin:16px auto;padding:0 12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.08)}
+h2{margin:0 0 12px;font-size:18px;color:var(--navy);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tag{font-size:11px;background:#e0f2fe;color:#0369a1;padding:4px 10px;border-radius:999px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.full{grid-column:1/-1}
+label{display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px}
+input,textarea,select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;font:14px system-ui,Arial,sans-serif;background:#fff;color:var(--text)}
+textarea{min-height:170px;resize:vertical;line-height:1.5}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.count-bar{background:#f0fdfa;border:1.5px solid #5eead4;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.count-bar strong{color:#0f766e;font-size:14px}
+.img-box{background:#eff6ff;border:1.5px solid #93c5fd;border-radius:12px;padding:12px}
+.img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px;max-height:220px;overflow:auto}
+.img-card{border:2.5px solid transparent;border-radius:10px;background:#fff;padding:0;text-align:left;color:#475569;font-size:10px;overflow:hidden}
+.img-card img{display:block;width:100%;height:74px;object-fit:cover}
+.img-card span{display:block;padding:4px}
+.img-card.sel{border-color:#0d9488}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border-radius:11px;padding:11px 14px;font-size:13px;color:#fff;flex:1 1 130px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.blue{background:linear-gradient(180deg,#3b82f6,#1d4ed8)}
+.btn.green{background:linear-gradient(180deg,#25D366,#128C7E)}
+.btn.teal{background:linear-gradient(180deg,#14b8a6,#0f766e)}
+.btn.orange{background:linear-gradient(180deg,#f97316,#c2410c)}
+.btn.purple{background:linear-gradient(180deg,#a855f7,#6d28d9)}
+.btn.rose{background:linear-gradient(180deg,#fb7185,#be123c)}
+.btn.dark{background:linear-gradient(180deg,#334155,#0f172a)}
+.slide-box{margin-top:14px;border-radius:14px;padding:24px;min-height:220px;background:#fff;border:4px solid #1d4ed8;color:#1e293b;display:flex;flex-direction:column;justify-content:center}
+.slide-box h3{margin:0 0 8px;font-size:22px;color:#0f172a}
+.slide-box p{margin:0;font-size:15px;line-height:1.5;white-space:pre-line}
+.slide-box img{max-width:100%;max-height:190px;object-fit:contain;align-self:center;margin-top:10px;border-radius:8px}
+.slide-box small{font-size:11px;color:#64748b;margin-top:6px}
+.status{display:none;position:fixed;left:14px;right:14px;bottom:14px;z-index:120;padding:12px 16px;border-radius:12px;background:#dcfce7;border:1.5px solid #86efac;color:#166534;font-size:13px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.18);text-align:center}
+.status.err{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+@media(max-width:680px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-icon"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23ffffff%27/%3E%3Cpath%20d%3D%27M32%2013%204%2025l28%2012%2028-12z%27%20fill%3D%27%230f766e%27/%3E%3Cpath%20d%3D%27M17%2034v11c8%208%2022%208%2030%200V34l-15%207z%27%20fill%3D%27%2314b8a6%27/%3E%3Cpath%20d%3D%27M54%2028v17%27%20stroke%3D%27%23f59e0b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27/%3E%3Ccircle%20cx%3D%2754%27%20cy%3D%2748%27%20r%3D%275%27%20fill%3D%27%23f59e0b%27/%3E%3C/svg%3E" alt="W(tesis)"></span>
+    <span>W<span class="tesis">(tesis)</span></span>
+    <span class="badge">POWERPOINT ILIMITADO</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="panel">
+    <h2>Generador de PowerPoint (.pptx) <span class="tag">SIN LÍMITE</span></h2>
+    <div class="grid">
+      <div>
+        <label for="pTitle">Título de la portada</label>
+        <input id="pTitle" value="Presentación Académica">
+      </div>
+      <div>
+        <label for="pSub">Subtítulo / Autor</label>
+        <input id="pSub" value="W(tesis)">
+      </div>
+      <div>
+        <label for="pTheme">Diseño / Color</label>
+        <select id="pTheme">
+          <option value="blue">Azul Académico</option>
+          <option value="teal">Verde Médico</option>
+          <option value="wine">Vino Elegante</option>
+          <option value="min">Minimal Blanco</option>
+          <option value="dark">Oscuro Moderno</option>
+          <option value="gold">Azul & Dorado</option>
+        </select>
+      </div>
+      <div>
+        <label for="pExtra">Cantidad exacta (opcional, sin límite)</label>
+        <input id="pExtra" type="number" min="1" placeholder="Ej.: 20, 150, 300...">
+      </div>
+
+      <div class="full count-bar">
+        <strong id="countLabel">Total estimado: 6 diapositivas (portada + 5 ideas)</strong>
+        <label style="display:flex;gap:6px;align-items:center;margin:0;color:#0f766e">
+          <input type="checkbox" id="pThanks" checked style="width:auto"> Incluir diapositiva de cierre
+        </label>
+      </div>
+
+      <div class="full">
+        <label for="pBody">Contenido (1 idea por línea = 1 diapositiva; puedes pegar cientos)</label>
+        <textarea id="pBody">Introducción al tema
+Objetivos generales y específicos
+Marco teórico principal
+Metodología utilizada
+Resultados y conclusiones</textarea>
+        <div class="hint">Puedes usar el formato <b>Título | Contenido</b> en una línea si quieres personalizar el título de cada diapositiva.</div>
+      </div>
+
+      <div class="full img-box">
+        <label for="imgQuery">Imágenes opcionales de Wikimedia (mejor en inglés, ej.: heart anatomy)</label>
+        <input id="imgQuery" type="search" placeholder="Escribe un tema para buscar imágenes...">
+        <div class="actions">
+          <button class="btn blue" type="button" id="imgSearch">🖼 Buscar imágenes</button>
+          <button class="btn teal" type="button" id="imgAll">✓ Usar todas</button>
+          <button class="btn rose" type="button" id="imgNone">✕ Quitar</button>
+        </div>
+        <div class="img-grid" id="imgGrid"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn blue" type="button" id="buildSlides">👁 Vista previa</button>
+      <button class="btn green" type="button" id="dlPptx">⬇ Descargar PPTX</button>
+      <button class="btn teal" type="button" id="dlPptxImg">⚡ Descargar PPTX + Imágenes</button>
+      <button class="btn orange" type="button" id="prevSlide">◀</button>
+      <button class="btn orange" type="button" id="nextSlide">▶</button>
+      <button class="btn purple" type="button" id="playSlides">⏯ Reproducir</button>
+      <button class="btn dark" type="button" id="addSample">+50 diapositivas de ejemplo</button>
+      <button class="btn rose" type="button" id="clearPpt">🗑 Limpiar</button>
+    </div>
+
+    <div class="slide-box" id="slideBox">
+      <h3 id="sTitle">Presentación Académica</h3>
+      <p id="sText">Pulsa "Vista previa" o "Descargar PPTX".</p>
+      <img id="sImg" alt="" style="display:none">
+      <small id="sCredit"></small>
+    </div>
+  </section>
+
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const KEY='w_tesis_ppt_unlimited_v1';
+  let slides=[],idx=0,found=[],picked=[],timer=null;
+
+  const DESIGNS={
+    blue:{bg:'FFFFFF',cover:'0F172A',main:'1D4ED8',title:'0F172A',text:'1E293B'},
+    teal:{bg:'F8FFFD',cover:'134E4A',main:'0F766E',title:'134E4A',text:'1F2937'},
+    wine:{bg:'FFFCF8',cover:'581C24',main:'7F1D2D',title:'581C24',text:'292524'},
+    min:{bg:'FFFFFF',cover:'FFFFFF',main:'111827',title:'111827',text:'374151'},
+    dark:{bg:'111827',cover:'030712',main:'7C3AED',title:'FFFFFF',text:'E5E7EB'},
+    gold:{bg:'FFFFFF',cover:'0B1F3A',main:'C9A227',title:'0B1F3A',text:'1F2937'}
+  };
+
+  function say(m,err=false){
+    const s=$('status');
+    s.className=err?'status err':'status';
+    s.style.display='block';
+    s.textContent=m;
+    clearTimeout(say._t);
+    say._t=setTimeout(()=>{s.style.display='none';},3600);
+  }
+  const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const safeName=s=>(s||'Presentacion').trim().replace(/[^\w\-]+/g,'_').slice(0,60)||'Presentacion';
+
+  function save(){
+    try{
+      localStorage.setItem(KEY,JSON.stringify({
+        pTitle:$('pTitle').value,
+        pSub:$('pSub').value,
+        pTheme:$('pTheme').value,
+        pExtra:$('pExtra').value,
+        pBody:$('pBody').value,
+        imgQuery:$('imgQuery').value,
+        pThanks:$('pThanks').checked
+      }));
+    }catch(_){}
+  }
+  function load(){
+    try{
+      const d=JSON.parse(localStorage.getItem(KEY)||'null');
+      if(!d)return;
+      ['pTitle','pSub','pTheme','pExtra','pBody','imgQuery'].forEach(id=>{if(typeof d[id]==='string')$(id).value=d[id];});
+      if(typeof d.pThanks==='boolean')$('pThanks').checked=d.pThanks;
+    }catch(_){}
+  }
+
+  function getSlidesArray(){
+    const title=$('pTitle').value.trim()||'Presentación';
+    const sub=$('pSub').value.trim()||'';
+    const lines=$('pBody').value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    const wanted=parseInt($('pExtra').value,10);
+    const res=[{t:title,b:sub,isCover:true}];
+
+    const totalBody=(!isNaN(wanted)&&wanted>0)?wanted:lines.length;
+    for(let i=0;i<totalBody;i++){
+      const raw=lines[i]||'';
+      if(raw.includes('|')){
+        const parts=raw.split('|');
+        res.push({t:parts[0].trim()||`Diapositiva ${i+2}`,b:parts.slice(1).join('|').trim()});
+      }else{
+        res.push({t:`Diapositiva ${i+2}`,b:raw||'Contenido editable'});
+      }
+    }
+    if($('pThanks').checked){
+      res.push({t:'Gracias por su atención',b:sub||title,isCover:true});
+    }
+    return res;
+  }
+
+  function updateCount(){
+    const list=getSlidesArray();
+    $('countLabel').textContent=`Total: ${list.length} diapositivas (sin límite)`;
+    save();
+  }
+
+  const imgFor=i=>i>0&&picked.length?picked[(i-1)%picked.length]:null;
+
+  function showSlide(){
+    if(!slides.length)return;
+    const d=DESIGNS[$('pTheme').value]||DESIGNS.blue;
+    const s=slides[idx];
+    const bx=$('slideBox');
+    bx.style.background='#'+(s.isCover?d.cover:d.bg);
+    bx.style.borderColor='#'+d.main;
+    bx.style.color='#'+(s.isCover&&d.cover!=='FFFFFF'?'FFFFFF':d.text);
+    $('sTitle').style.color='#'+(s.isCover&&d.cover!=='FFFFFF'?'FFFFFF':d.title);
+    $('sTitle').textContent=s.t;
+    $('sText').textContent=`${s.b}\n\n(${idx+1} / ${slides.length})`;
+    const m=!s.isCover?imgFor(idx):null;
+    $('sImg').style.display=m?'block':'none';
+    if(m)$('sImg').src=m.url;
+    $('sCredit').textContent=m?m.credit:'';
+  }
+
+  $('buildSlides').addEventListener('click',()=>{
+    slides=getSlidesArray();idx=0;showSlide();
+    say(`${slides.length} diapositivas listas.`);
+  });
+  $('prevSlide').addEventListener('click',()=>{if(slides.length){idx=(idx-1+slides.length)%slides.length;showSlide();}});
+  $('nextSlide').addEventListener('click',()=>{if(slides.length){idx=(idx+1)%slides.length;showSlide();}});
+  $('playSlides').addEventListener('click',()=>{
+    if(timer){clearInterval(timer);timer=null;say('Reproducción pausada.');return;}
+    slides=getSlidesArray();idx=0;showSlide();
+    timer=setInterval(()=>{
+      if(idx>=slides.length-1){clearInterval(timer);timer=null;return;}
+      idx++;showSlide();
+    },2500);
+  });
+  $('addSample').addEventListener('click',()=>{
+    const cur=$('pBody').value.trim();
+    const start=cur?cur.split(/\n+/).filter(Boolean).length:0;
+    const extra=Array.from({length:50},(_,i)=>`Tema ${start+i+1} | Contenido editable para la diapositiva ${start+i+1}`).join('\n');
+    $('pBody').value=(cur?cur+'\n':'')+extra;
+    updateCount();
+    slides=getSlidesArray();idx=0;showSlide();
+    say('Se añadieron 50 diapositivas.');
+  });
+  $('clearPpt').addEventListener('click',()=>{
+    clearInterval(timer);timer=null;
+    $('pBody').value='';$('pExtra').value='';
+    slides=[];idx=0;updateCount();
+    $('sTitle').textContent=$('pTitle').value||'Presentación';
+    $('sText').textContent='Contenido limpiado.';
+    $('sImg').style.display='none';$('sCredit').textContent='';
+  });
+
+  ['pTitle','pSub','pTheme','pExtra','pBody','imgQuery'].forEach(id=>$(id).addEventListener('input',updateCount));
+  $('pThanks').addEventListener('change',updateCount);
+
+  /* IMÁGENES WIKIMEDIA */
+  const plain=h=>(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').trim();
+  async function toData(url){
+    const r=await fetch(url);if(!r.ok)throw new Error(r.status);
+    const bl=await r.blob();
+    return new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(bl);});
+  }
+  function paintImgs(){
+    $('imgGrid').innerHTML=found.map((m,i)=>`<button type="button" class="img-card${picked.includes(m)?' sel':''}" data-i="${i}"><img src="${esc(m.url)}" loading="lazy"><span>${esc(m.title.slice(0,22))}</span></button>`).join('');
+    if(slides.length)showSlide();
+  }
+  $('imgGrid').addEventListener('click',e=>{
+    const b=e.target.closest('.img-card');if(!b)return;
+    const m=found[Number(b.dataset.i)];if(!m)return;
+    const n=picked.indexOf(m);n>-1?picked.splice(n,1):picked.push(m);
+    paintImgs();
+  });
+  async function searchImgs(){
+    const q=$('imgQuery').value.trim()||$('pTitle').value.trim();
+    if(!q){say('Escribe un tema para buscar imágenes.',true);return;}
+    try{
+      const p=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrsearch:'filetype:bitmap '+q,gsrnamespace:'6',gsrlimit:'16',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'800'});
+      const r=await fetch('https://commons.wikimedia.org/w/api.php?'+p);
+      if(!r.ok)throw new Error(r.status);
+      const d=await r.json();
+      found=Object.values(d.query?.pages||{}).map(x=>{
+        const f=x.imageinfo?.[0];if(!f?.thumburl)return null;
+        const md=f.extmetadata||{};
+        if(!/^(CC0|CC[ -]BY|Public domain|PD)/i.test(md.LicenseShortName?.value||''))return null;
+        return {title:x.title.replace(/^File:/,''),url:f.thumburl,credit:`${plain(md.Artist?.value).slice(0,40)||'Wikimedia'} · ${md.LicenseShortName?.value||''}`};
+      }).filter(Boolean);
+      paintImgs();
+      say(found.length?`${found.length} imágenes encontradas.`:'No se encontraron imágenes.',!found.length);
+    }catch(_){say('No se pudieron cargar imágenes.',true);}
+  }
+  $('imgSearch').addEventListener('click',searchImgs);
+  $('imgAll').addEventListener('click',()=>{picked=[...found];paintImgs();say('Todas las imágenes seleccionadas.');});
+  $('imgNone').addEventListener('click',()=>{picked=[];paintImgs();});
+
+  /* EXPORTAR PPTX ILIMITADO */
+  async function exportPptx(withImgs=false){
+    if(typeof PptxGenJS==='undefined'){say('Necesitas conexión a internet para descargar .pptx.',true);return;}
+    const list=getSlidesArray();
+    const d=DESIGNS[$('pTheme').value]||DESIGNS.blue;
+    if(withImgs&&!picked.length){
+      await searchImgs();
+      picked=found.slice(0,list.length);
+      paintImgs();
+    }
+    say(`Generando ${list.length} diapositivas...`);
+    const pptx=new PptxGenJS();
+    pptx.layout='LAYOUT_WIDE';
+
+    const cache=new Map();
+    for(const [i,s] of list.entries()){
+      const sl=pptx.addSlide();
+      if(s.isCover){
+        sl.background={color:d.cover};
+        sl.addText(s.t,{x:1,y:2.1,w:11.3,h:1.6,fontSize:40,bold:true,align:'center',color:d.cover==='FFFFFF'?d.title:'FFFFFF'});
+        if(s.b)sl.addText(s.b,{x:1.5,y:3.9,w:10.3,h:1,fontSize:20,align:'center',color:d.cover==='FFFFFF'?d.text:'E2E8F0'});
+      }else{
+        sl.background={color:d.bg};
+        sl.addText(s.t,{x:.7,y:.5,w:11.9,h:.9,fontSize:28,bold:true,color:d.title});
+        const m=withImgs?imgFor(i):null;
+        let data=null;
+        if(m){
+          if(cache.has(m.url))data=cache.get(m.url);
+          else{try{data=await toData(m.url);cache.set(m.url,data);}catch(_){}}
+        }
+        sl.addText(s.b,{x:.7,y:1.6,w:data?6.8:11.9,h:4.8,fontSize:18,color:d.text,valign:'top'});
+        if(data)sl.addImage({data,x:7.8,y:1.6,w:4.8,h:3.6});
+      }
+    }
+    await pptx.writeFile({fileName:safeName(list[0].t)+'.pptx'});
+    say(`PPTX descargado (${list.length} diapositivas).`);
+  }
+  $('dlPptx').addEventListener('click',()=>exportPptx(false));
+  $('dlPptxImg').addEventListener('click',()=>exportPptx(true));
+
+  load();
+  updateCount();
+  slides=getSlidesArray();
+  showSlide();
+})();
+</script>
+</body>
+</html>
