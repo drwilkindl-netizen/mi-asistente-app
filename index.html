@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#00c4cc">
+<title>W(tesis) - Estudio Canva PPTX</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23ffffff%27/%3E%3Cpath%20d%3D%27M32%2013%204%2025l28%2012%2028-12z%27%20fill%3D%27%230f766e%27/%3E%3Cpath%20d%3D%27M17%2034v11c8%208%2022%208%2030%200V34l-15%207z%27%20fill%3D%27%2314b8a6%27/%3E%3Cpath%20d%3D%27M54%2028v17%27%20stroke%3D%27%23f59e0b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27/%3E%3Ccircle%20cx%3D%2754%27%20cy%3D%2748%27%20r%3D%275%27%20fill%3D%27%23f59e0b%27/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<style>
+:root{
+  --canva-teal:#00c4cc;--canva-violet:#7d2ae8;--canva-ink:#0e1318;
+  --muted:#5d6874;--line:#e3e8ef;--bg:#f4f6f9;--card:#ffffff;
+  --blue:#2563eb;--green:#16a34a;--orange:#ea580c;--rose:#e11d48;--teal:#0d9488;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;color:var(--canva-ink);
+  font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+  background-color:var(--bg);
+  background-image:radial-gradient(#cfd7e3 1px,transparent 1px);
+  background-size:18px 18px;
+  padding-bottom:142px;
+}
+button{cursor:pointer;font-weight:700;border:0;transition:transform .12s ease,box-shadow .15s ease,filter .12s ease}
+button:active{transform:translateY(1px) scale(.99);filter:brightness(.96)}
+
+/* BARRA ESTILO ESTUDIO CANVA */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  padding:10px 16px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 4px 20px rgba(14,19,24,.06);
+}
+.brand{font-size:18px;font-weight:900;display:flex;align-items:center;gap:9px;color:var(--canva-ink)}
+.brand-icon{width:36px;height:36px;border-radius:11px;background:#fff;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;padding:3px}
+.brand-icon img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.brand span.tesis{background:linear-gradient(90deg,var(--canva-teal),var(--canva-violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.pill{
+  margin-left:auto;font-size:11px;font-weight:800;padding:5px 11px;border-radius:999px;
+  background:linear-gradient(90deg,rgba(0,196,204,.14),rgba(125,42,232,.14));
+  color:var(--canva-violet);border:1px solid rgba(125,42,232,.22);
+}
+
+.wrap{max-width:940px;margin:18px auto;padding:0 12px}
+.panel{
+  background:var(--card);border:1px solid var(--line);border-radius:24px;
+  padding:20px;box-shadow:0 14px 36px rgba(14,19,24,.08);
+}
+h2{margin:0 0 14px;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tag{font-size:11px;background:#eef2ff;color:var(--canva-violet);padding:5px 11px;border-radius:999px;font-weight:800}
+
+/* PLANTILLAS RÁPIDAS TIPO CANVA */
+.preset-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.preset{
+  background:#f8fafc;color:var(--canva-ink);border:1.5px solid var(--line);
+  border-radius:999px;padding:7px 13px;font-size:12px;display:inline-flex;align-items:center;gap:6px;
+}
+.preset .dot{width:10px;height:10px;border-radius:50%}
+.preset.active{border-color:var(--canva-violet);background:#f3e8ff;color:var(--canva-violet);box-shadow:0 4px 12px rgba(125,42,232,.14)}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.full{grid-column:1/-1}
+label{display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:5px}
+input,textarea,select{
+  width:100%;border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;
+  font:14px system-ui,Arial,sans-serif;background:#fbfcfd;color:var(--canva-ink);
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--canva-teal);background:#fff;box-shadow:0 0 0 4px rgba(0,196,204,.16)}
+textarea{min-height:92px;resize:vertical;line-height:1.5}
+
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.btn{border-radius:14px;padding:10px 14px;font-size:12.5px;color:#fff;flex:1 1 122px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 12px rgba(14,19,24,.1)}
+.btn.canva{background:linear-gradient(90deg,var(--canva-teal),var(--canva-violet))}
+.btn.blue{background:linear-gradient(180deg,#3b82f6,#1d4ed8)}
+.btn.green{background:linear-gradient(180deg,#22c55e,#15803d)}
+.btn.teal{background:linear-gradient(180deg,#14b8a6,#0f766e)}
+.btn.orange{background:linear-gradient(180deg,#f97316,#c2410c)}
+.btn.purple{background:linear-gradient(180deg,#8b5cf6,#6d28d9)}
+.btn.rose{background:linear-gradient(180deg,#fb7185,#be123c)}
+.btn.dark{background:linear-gradient(180deg,#334155,#0f172a)}
+
+.bar{
+  margin-top:14px;background:#f8fafc;border:1.5px solid var(--line);
+  border-radius:16px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+}
+.bar strong{color:var(--canva-ink);font-size:14px}
+
+.slide-editor{
+  margin-top:12px;background:#f9fafb;border:1.5px dashed #cbd5e1;
+  border-radius:18px;padding:14px;
+}
+
+/* LIENZO 16:9 ESTILO CANVA */
+.slide-box{
+  position:relative;margin-top:14px;border-radius:22px;padding:30px 26px;
+  aspect-ratio:16/9;min-height:240px;background:#fff;border:3px solid var(--canva-teal);
+  color:#1e293b;display:flex;flex-direction:column;justify-content:center;
+  box-shadow:0 18px 40px rgba(14,19,24,.14);overflow:hidden;
+}
+.slide-badge{
+  position:absolute;top:14px;right:14px;font-size:10.5px;font-weight:800;
+  padding:4px 10px;border-radius:999px;background:rgba(15,23,42,.12);color:inherit;
+}
+.slide-box h3{margin:0 0 10px;font-size:clamp(20px,3vw,30px);font-weight:900;letter-spacing:-.02em}
+.slide-box p{margin:0;font-size:clamp(14px,1.8vw,18px);line-height:1.55;white-space:pre-line}
+.slide-box img{max-width:100%;max-height:52%;object-fit:contain;align-self:center;margin-top:12px;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.14)}
+.slide-box small{font-size:11px;opacity:.78;margin-top:8px}
+
+.img-box{
+  background:linear-gradient(180deg,#f5f3ff,#eef2ff);border:1.5px solid #c7d2fe;
+  border-radius:18px;padding:14px;margin-top:14px;
+}
+.img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:10px;max-height:190px;overflow:auto}
+.img-card{border:2.5px solid transparent;border-radius:12px;background:#fff;padding:0;text-align:left;color:#475569;font-size:10px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.05)}
+.img-card img{display:block;width:100%;height:72px;object-fit:cover}
+.img-card span{display:block;padding:5px}
+.img-card.sel{border-color:var(--canva-violet);box-shadow:0 0 0 3px rgba(125,42,232,.18)}
+
+/* MANDO FLOTANTE ESTILO ESTUDIO */
+.pad{
+  position:fixed;left:12px;right:12px;bottom:12px;z-index:110;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(14px);
+  border:1.5px solid var(--line);border-radius:24px;
+  padding:9px 12px;box-shadow:0 16px 38px rgba(14,19,24,.18);
+  display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;
+}
+.dpad{display:grid;grid-template-columns:repeat(3,38px);gap:4px;align-items:center;justify-items:center}
+.pad-btn{border-radius:12px;min-height:38px;padding:6px 9px;font-size:11.5px;color:#fff;background:#1e293b;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.pad-center{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.pad-right{display:flex;flex-direction:column;gap:5px}
+.pad-btn.canva{background:linear-gradient(90deg,var(--canva-teal),var(--canva-violet))}
+.pad-btn.blue{background:#2563eb}.pad-btn.teal{background:#0d9488}.pad-btn.purple{background:#7d2ae8}
+.pad-btn.orange{background:#ea580c}.pad-btn.green{background:#16a34a}.pad-btn.rose{background:#e11d48}
+
+.status{display:none;position:fixed;left:14px;right:14px;bottom:126px;z-index:120;padding:10px 16px;border-radius:14px;background:#ecfdf5;border:1.5px solid #6ee7b7;color:#065f46;font-size:12.5px;font-weight:800;box-shadow:0 10px 24px rgba(0,0,0,.14);text-align:center}
+.status.err{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.pad{grid-template-columns:1fr;gap:8px}.dpad{justify-self:center}.slide-box{aspect-ratio:auto}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-icon"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23ffffff%27/%3E%3Cpath%20d%3D%27M32%2013%204%2025l28%2012%2028-12z%27%20fill%3D%27%230f766e%27/%3E%3Cpath%20d%3D%27M17%2034v11c8%208%2022%208%2030%200V34l-15%207z%27%20fill%3D%27%2314b8a6%27/%3E%3Cpath%20d%3D%27M54%2028v17%27%20stroke%3D%27%23f59e0b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27/%3E%3Ccircle%20cx%3D%2754%27%20cy%3D%2748%27%20r%3D%275%27%20fill%3D%27%23f59e0b%27/%3E%3C/svg%3E" alt="W(tesis)"></span>
+    <span>W<span class="tesis">(tesis)</span></span>
+  </div>
+  <span class="pill">ESTILO CANVA · PPTX</span>
+</header>
+
+<div class="wrap">
+  <section class="panel">
+    <h2>Lienzo de Presentaciones <span class="tag">ILIMITADO LOCAL</span></h2>
+
+    <div class="preset-row" id="presetRow" role="group" aria-label="Estilos rápidos tipo Canva">
+      <button type="button" class="preset active" data-theme="canva"><span class="dot" style="background:#7d2ae8"></span>Canva Pro</button>
+      <button type="button" class="preset" data-theme="blue"><span class="dot" style="background:#1d4ed8"></span>Azul Académico</button>
+      <button type="button" class="preset" data-theme="teal"><span class="dot" style="background:#0f766e"></span>Médico Verde</button>
+      <button type="button" class="preset" data-theme="wine"><span class="dot" style="background:#7f1d2d"></span>Editorial Vino</button>
+      <button type="button" class="preset" data-theme="dark"><span class="dot" style="background:#0f172a"></span>Oscuro Estudio</button>
+      <button type="button" class="preset" data-theme="gold"><span class="dot" style="background:#c9a227"></span>Dorado</button>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label for="pTitle">Título del proyecto</label>
+        <input id="pTitle" value="Presentación Académica">
+      </div>
+      <div>
+        <label for="pTheme">Plantilla de color</label>
+        <select id="pTheme">
+          <option value="canva" selected>Canva Turquesa & Violeta</option>
+          <option value="blue">Azul Académico</option>
+          <option value="teal">Verde Médico</option>
+          <option value="wine">Vino Editorial</option>
+          <option value="min">Minimal Blanco</option>
+          <option value="dark">Oscuro Estudio</option>
+          <option value="gold">Azul & Dorado</option>
+        </select>
+      </div>
+      <div class="full">
+        <label for="pSource">Texto o ideas para generar en lote (opcional: Título | Contenido)</label>
+        <textarea id="pSource" placeholder="Pega aquí tus notas o un guion y pulsa «✂ Auto-dividir»..."></textarea>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn dark" type="button" id="btnCover">＋ Portada</button>
+      <button class="btn blue" type="button" id="btnAdd">＋ Diapositiva</button>
+      <button class="btn purple" type="button" id="btnDup">⧉ Duplicar</button>
+      <button class="btn teal" type="button" id="btnBatch25">＋ Lote 25</button>
+      <button class="btn canva" type="button" id="btnSplit">✂ Auto-dividir</button>
+      <button class="btn orange" type="button" id="btnThanks">＋ Cierre</button>
+      <button class="btn rose" type="button" id="btnDel">🗑 Borrar</button>
+    </div>
+
+    <div class="bar">
+      <strong id="counter">Diapositiva 1 de 1</strong>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn dark" style="flex:none;padding:7px 10px" type="button" id="btnFirst">|◀</button>
+        <button class="btn orange" style="flex:none;padding:7px 10px" type="button" id="btnPrev">◀</button>
+        <button class="btn orange" style="flex:none;padding:7px 10px" type="button" id="btnNext">▶</button>
+        <button class="btn dark" style="flex:none;padding:7px 10px" type="button" id="btnLast">▶|</button>
+        <button class="btn purple" style="flex:none;padding:7px 10px" type="button" id="btnPlay">⏯</button>
+      </div>
+    </div>
+
+    <div class="slide-editor">
+      <div class="grid">
+        <div>
+          <label for="eTitle">Título de esta diapositiva</label>
+          <input id="eTitle">
+        </div>
+        <div style="display:flex;align-items:end">
+          <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="eCover" style="width:auto"> Estilo portada / cierre</label>
+        </div>
+        <div class="full">
+          <label for="eBody">Contenido de esta diapositiva</label>
+          <textarea id="eBody" style="min-height:78px"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-box" id="slideBox">
+      <span class="slide-badge" id="sBadge">PORTADA</span>
+      <h3 id="sTitle"></h3>
+      <p id="sText"></p>
+      <img id="sImg" alt="" style="display:none">
+      <small id="sCredit"></small>
+    </div>
+
+    <div class="img-box">
+      <label for="imgQuery">Banco de imágenes Wikimedia Commons (en inglés para mejores resultados)</label>
+      <input id="imgQuery" type="search" placeholder="Ej.: hypertension, heart anatomy">
+      <div class="actions">
+        <button class="btn blue" type="button" id="imgSearch">🖼 Buscar</button>
+        <button class="btn teal" type="button" id="imgAssign">📌 Asignar</button>
+        <button class="btn rose" type="button" id="imgClearSlide">✕ Quitar</button>
+      </div>
+      <div class="img-grid" id="imgGrid"></div>
+    </div>
+
+    <div class="actions" style="margin-top:14px">
+      <button class="btn green" type="button" id="dlPptx">⬇ Descargar PPTX</button>
+      <button class="btn rose" type="button" id="btnReset">↺ Reiniciar</button>
+    </div>
+  </section>
+
+  <div class="status" id="status"></div>
+</div>
+
+<div class="pad" role="group" aria-label="Mando de control de diapositivas">
+  <div class="dpad">
+    <span></span>
+    <button class="pad-btn" type="button" id="padFirst" title="Inicio">▲</button>
+    <span></span>
+    <button class="pad-btn orange" type="button" id="padPrev" title="Anterior">◀</button>
+    <button class="pad-btn teal" type="button" id="padPlay" title="Reproducir">⏯</button>
+    <button class="pad-btn orange" type="button" id="padNext" title="Siguiente">▶</button>
+    <span></span>
+    <button class="pad-btn" type="button" id="padLast" title="Final">▼</button>
+    <span></span>
+  </div>
+  <div class="pad-center">
+    <button class="pad-btn blue" type="button" id="padAdd">＋ Slide</button>
+    <button class="pad-btn purple" type="button" id="padDup">⧉ Dup</button>
+    <button class="pad-btn teal" type="button" id="padBatch">+25</button>
+    <button class="pad-btn rose" type="button" id="padDel">🗑</button>
+  </div>
+  <div class="pad-right">
+    <button class="pad-btn canva" type="button" id="padExport">⬇ PPTX</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const KEY='w_tesis_canva_ppt_v1';
+  const DESIGNS={
+    canva:{bg:'F8FAFC',cover:'2E1065',main:'7D2AE8',title:'1E1B4B',text:'334155',css:'linear-gradient(135deg,#00c4cc 0%,#7d2ae8 100%)'},
+    blue:{bg:'FFFFFF',cover:'0F172A',main:'1D4ED8',title:'0F172A',text:'1E293B',css:'#FFFFFF'},
+    teal:{bg:'F8FFFD',cover:'134E4A',main:'0F766E',title:'134E4A',text:'1F2937',css:'#F8FFFD'},
+    wine:{bg:'FFFCF8',cover:'581C24',main:'7F1D2D',title:'581C24',text:'292524',css:'#FFFCF8'},
+    min:{bg:'FFFFFF',cover:'FFFFFF',main:'111827',title:'111827',text:'374151',css:'#FFFFFF'},
+    dark:{bg:'111827',cover:'030712',main:'7C3AED',title:'FFFFFF',text:'E5E7EB',css:'#111827'},
+    gold:{bg:'FFFFFF',cover:'0B1F3A',main:'C9A227',title:'0B1F3A',text:'1F2937',css:'#FFFFFF'}
+  };
+
+  let deck=[{t:'Presentación Académica',b:'W(tesis)',cover:true,img:null}];
+  let idx=0,found=[],selectedImg=null,timer=null;
+
+  function say(m,err=false){
+    const s=$('status');s.className=err?'status err':'status';s.style.display='block';s.textContent=m;
+    clearTimeout(say._t);say._t=setTimeout(()=>{s.style.display='none';},2800);
+  }
+  const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const safeName=s=>(s||'Presentacion').trim().replace(/[^\w\-]+/g,'_').slice(0,60)||'Presentacion';
+
+  function save(){
+    try{localStorage.setItem(KEY,JSON.stringify({pTitle:$('pTitle').value,pTheme:$('pTheme').value,pSource:$('pSource').value,imgQuery:$('imgQuery').value,deck,idx}));}catch(_){}
+  }
+
+  function syncPresets(){
+    const t=$('pTheme').value;
+    document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('active',b.dataset.theme===t));
+  }
+
+  function render(){
+    if(!deck.length)deck=[{t:$('pTitle').value||'Presentación',b:'',cover:false,img:null}];
+    idx=Math.max(0,Math.min(idx,deck.length-1));
+    const s=deck[idx];
+    $('counter').textContent=`Diapositiva ${idx+1} de ${deck.length}`;
+    $('eTitle').value=s.t||'';$('eBody').value=s.b||'';$('eCover').checked=Boolean(s.cover);
+    syncPresets();
+
+    const d=DESIGNS[$('pTheme').value]||DESIGNS.canva;
+    const bx=$('slideBox');
+    const isDarkCover=s.cover&&d.cover!=='FFFFFF';
+    bx.style.background=s.cover?(d.css.startsWith('linear-gradient')?d.css:'#'+d.cover):'#'+d.bg;
+    bx.style.borderColor='#'+d.main;
+    bx.style.color=isDarkCover?'#FFFFFF':'#'+d.text;
+    $('sBadge').textContent=s.cover?'PORTADA':'DIAPOSITIVA';
+    $('sTitle').style.color=isDarkCover?'#FFFFFF':'#'+d.title;
+    $('sTitle').textContent=s.t||'';$('sText').textContent=s.b||'';
+    $('sImg').style.display=s.img?'block':'none';if(s.img)$('sImg').src=s.img.url;
+    $('sCredit').textContent=s.img?s.img.credit:'';
+    save();
+  }
+
+  document.querySelectorAll('.preset').forEach(b=>{
+    b.addEventListener('click',()=>{$('pTheme').value=b.dataset.theme;render();});
+  });
+
+  function go(n){idx=(n+deck.length)%deck.length;render();}
+  function addSlide(item,atStart=false){
+    const pos=atStart?0:idx+1;
+    deck.splice(pos,0,item);idx=pos;render();
+    say(`Diapositiva ${idx+1} de ${deck.length}.`);
+  }
+  function dupSlide(){
+    const cur=deck[idx];
+    addSlide({t:(cur.t||'Slide')+' (copia)',b:cur.b||'',cover:Boolean(cur.cover),img:cur.img||null},false);
+  }
+  function batch25(){
+    const start=deck.length;
+    for(let i=0;i<25;i++)deck.push({t:`Tema ${start+i+1}`,b:`Desarrollo local #${start+i+1}`,cover:false,img:null});
+    idx=start;render();say(`+25 añadidas (total: ${deck.length}).`);
+  }
+  function delSlide(){
+    if(deck.length<=1){say('Debe quedar al menos 1 diapositiva.',true);return;}
+    deck.splice(idx,1);if(idx>=deck.length)idx=deck.length-1;render();say('Eliminada.');
+  }
+  function togglePlay(){
+    if(timer){clearInterval(timer);timer=null;say('Pausado.');return;}
+    timer=setInterval(()=>{if(idx>=deck.length-1){clearInterval(timer);timer=null;return;}idx++;render();},2200);
+    say('Reproduciendo...');
+  }
+
+  $('btnCover').addEventListener('click',()=>addSlide({t:$('pTitle').value.trim()||'Portada',b:'W(tesis)',cover:true,img:null},true));
+  $('btnAdd').addEventListener('click',()=>addSlide({t:`Diapositiva ${deck.length+1}`,b:'Contenido editable',cover:false,img:null},false));
+  $('btnDup').addEventListener('click',dupSlide);
+  $('btnBatch25').addEventListener('click',batch25);
+  $('btnThanks').addEventListener('click',()=>{deck.push({t:'Gracias por su atención',b:$('pTitle').value.trim()||'W(tesis)',cover:true,img:null});idx=deck.length-1;render();});
+  $('btnDel').addEventListener('click',delSlide);
+  $('btnSplit').addEventListener('click',()=>{
+    const lines=$('pSource').value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    if(!lines.length){say('Pega texto primero.',true);return;}
+    const start=deck.length;
+    lines.forEach((l,i)=>{
+      if(l.includes('|')){const p=l.split('|');deck.push({t:p[0].trim()||`Tema ${start+i+1}`,b:p.slice(1).join('|').trim(),cover:false,img:null});}
+      else deck.push({t:`Tema ${start+i+1}`,b:l,cover:false,img:null});
+    });
+    idx=start;render();say(`${lines.length} diapositivas creadas.`);
+  });
+
+  $('btnFirst').addEventListener('click',()=>go(0));
+  $('btnPrev').addEventListener('click',()=>go(idx-1));
+  $('btnNext').addEventListener('click',()=>go(idx+1));
+  $('btnLast').addEventListener('click',()=>go(deck.length-1));
+  $('btnPlay').addEventListener('click',togglePlay);
+
+  $('padFirst').addEventListener('click',()=>go(0));
+  $('padPrev').addEventListener('click',()=>go(idx-1));
+  $('padNext').addEventListener('click',()=>go(idx+1));
+  $('padLast').addEventListener('click',()=>go(deck.length-1));
+  $('padPlay').addEventListener('click',togglePlay);
+  $('padAdd').addEventListener('click',()=>addSlide({t:`Diapositiva ${deck.length+1}`,b:'Contenido editable',cover:false,img:null},false));
+  $('padDup').addEventListener('click',dupSlide);
+  $('padBatch').addEventListener('click',batch25);
+  $('padDel').addEventListener('click',delSlide);
+  $('padExport').addEventListener('click',exportPptx);
+
+  $('eTitle').addEventListener('input',()=>{deck[idx].t=$('eTitle').value;render();});
+  $('eBody').addEventListener('input',()=>{deck[idx].b=$('eBody').value;render();});
+  $('eCover').addEventListener('change',()=>{deck[idx].cover=$('eCover').checked;render();});
+  $('pTheme').addEventListener('change',render);
+  ['pTitle','pSource','imgQuery'].forEach(id=>$(id).addEventListener('input',save));
+
+  $('btnReset').addEventListener('click',()=>{
+    clearInterval(timer);timer=null;
+    deck=[{t:$('pTitle').value||'Presentación',b:'W(tesis)',cover:true,img:null}];
+    idx=0;render();say('Reiniciado.');
+  });
+
+  document.addEventListener('keydown',e=>{
+    if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;
+    if(e.key==='ArrowLeft')go(idx-1);
+    else if(e.key==='ArrowRight'||e.key===' ')go(idx+1);
+    else if(e.key.toLowerCase()==='n')addSlide({t:`Diapositiva ${deck.length+1}`,b:'Contenido editable',cover:false,img:null},false);
+    else if(e.key.toLowerCase()==='d')dupSlide();
+    else if(e.key.toLowerCase()==='p')togglePlay();
+  });
+
+  const plain=h=>(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').trim();
+  async function toData(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);const bl=await r.blob();return new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(bl);});}
+  $('imgSearch').addEventListener('click',async()=>{
+    const q=$('imgQuery').value.trim()||$('pTitle').value.trim();if(!q){say('Escribe un tema.',true);return;}
+    try{
+      const p=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrsearch:'filetype:bitmap '+q,gsrnamespace:'6',gsrlimit:'12',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'800'});
+      const d=await (await fetch('https://commons.wikimedia.org/w/api.php?'+p)).json();
+      found=Object.values(d.query?.pages||{}).map(x=>{const f=x.imageinfo?.[0];if(!f?.thumburl)return null;const md=f.extmetadata||{};if(!/^(CC0|CC[ -]BY|Public domain|PD)/i.test(md.LicenseShortName?.value||''))return null;return {title:x.title.replace(/^File:/,''),url:f.thumburl,credit:`${plain(md.Artist?.value).slice(0,40)||'Wikimedia'} · ${md.LicenseShortName?.value||''}`};}).filter(Boolean);
+      $('imgGrid').innerHTML=found.map((m,i)=>`<button type="button" class="img-card${selectedImg===m?' sel':''}" data-i="${i}"><img src="${esc(m.url)}" loading="lazy"><span>${esc(m.title.slice(0,22))}</span></button>`).join('');
+      say(found.length?`${found.length} imágenes listas.`:'Sin resultados.',!found.length);
+    }catch(_){say('Error buscando imágenes.',true);}
+  });
+  $('imgGrid').addEventListener('click',e=>{
+    const b=e.target.closest('.img-card');if(!b)return;
+    selectedImg=found[Number(b.dataset.i)]||null;deck[idx].img=selectedImg;
+    $('imgGrid').querySelectorAll('.img-card').forEach((el,i)=>el.classList.toggle('sel',found[i]===selectedImg));
+    render();
+  });
+  $('imgAssign').addEventListener('click',()=>{if(!selectedImg){say('Elige una imagen.',true);return;}deck[idx].img=selectedImg;render();});
+  $('imgClearSlide').addEventListener('click',()=>{deck[idx].img=null;render();});
+
+  async function exportPptx(){
+    if(typeof PptxGenJS==='undefined'){say('Necesitas internet para .pptx.',true);return;}
+    const d=DESIGNS[$('pTheme').value]||DESIGNS.canva;
+    const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';
+    const cache=new Map();
+    say(`Exportando ${deck.length} diapositivas...`);
+    for(const s of deck){
+      const sl=pptx.addSlide();
+      if(s.cover){
+        sl.background={color:d.cover};
+        sl.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.33,h:.22,fill:{color:d.main},line:{color:d.main}});
+        sl.addText(s.t,{x:1,y:2.1,w:11.3,h:1.6,fontSize:40,bold:true,align:'center',color:d.cover==='FFFFFF'?d.title:'FFFFFF'});
+        if(s.b)sl.addText(s.b,{x:1.5,y:3.9,w:10.3,h:1,fontSize:20,align:'center',color:d.cover==='FFFFFF'?d.text:'E2E8F0'});
+      }else{
+        sl.background={color:d.bg};
+        sl.addShape(pptx.ShapeType.rect,{x:0,y:0,w:.22,h:7.5,fill:{color:d.main},line:{color:d.main}});
+        sl.addText(s.t,{x:.75,y:.5,w:11.8,h:.9,fontSize:28,bold:true,color:d.title});
+        let data=null;
+        if(s.img?.url){if(cache.has(s.img.url))data=cache.get(s.img.url);else{try{data=await toData(s.img.url);cache.set(s.img.url,data);}catch(_){}}}
+        sl.addText(s.b,{x:.75,y:1.6,w:data?6.7:11.8,h:4.8,fontSize:18,color:d.text,valign:'top'});
+        if(data)sl.addImage({data,x:7.8,y:1.6,w:4.8,h:3.6});
+      }
+    }
+    await pptx.writeFile({fileName:safeName($('pTitle').value)+'.pptx'});
+    say(`PPTX descargado (${deck.length} diapositivas).`);
+  }
+  $('dlPptx').addEventListener('click',exportPptx);
+
+  try{
+    const saved=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(saved){
+      if(saved.pTitle)$('pTitle').value=saved.pTitle;
+      if(saved.pTheme&&DESIGNS[saved.pTheme])$('pTheme').value=saved.pTheme;
+      if(saved.pSource)$('pSource').value=saved.pSource;
+      if(saved.imgQuery)$('imgQuery').value=saved.imgQuery;
+      if(Array.isArray(saved.deck)&&saved.deck.length)deck=saved.deck;
+      if(typeof saved.idx==='number')idx=saved.idx;
+    }
+  }catch(_){}
+  render();
+})();
+</script>
+</body>
+</html>
