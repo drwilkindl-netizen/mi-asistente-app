@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#00c4cc">
+<title>W(tesis) - Estudio Grande</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23ffffff%27/%3E%3Cpath%20d%3D%27M32%2013%204%2025l28%2012%2028-12z%27%20fill%3D%27%230f766e%27/%3E%3Cpath%20d%3D%27M17%2034v11c8%208%2022%208%2030%200V34l-15%207z%27%20fill%3D%27%2314b8a6%27/%3E%3Cpath%20d%3D%27M54%2028v17%27%20stroke%3D%27%23f59e0b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27/%3E%3Ccircle%20cx%3D%2754%27%20cy%3D%2748%27%20r%3D%275%27%20fill%3D%27%23f59e0b%27/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<style>
+:root{
+  --canva-teal:#00c4cc;--canva-violet:#7d2ae8;--ink:#0e1318;
+  --line:#cbd5e1;--bg:#eef2f7;--card:#ffffff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;color:var(--ink);font-size:17px;
+  font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+  background:var(--bg) radial-gradient(#cbd5e1 1px,transparent 1px) 0 0/20px 20px;
+  padding-bottom:136px;
+}
+button{cursor:pointer;font-weight:900;border:0;transition:transform .1s ease,filter .12s ease}
+button:active{transform:translateY(2px);filter:brightness(.95)}
+
+.topbar{
+  position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(10px);border-bottom:1.5px solid var(--line);
+  padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand{font-size:22px;font-weight:900;display:flex;align-items:center;gap:10px}
+.brand-icon{width:44px;height:44px;border-radius:13px;background:#fff;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;padding:3px}
+.brand-icon img{width:100%;height:100%;object-fit:cover;border-radius:9px}
+.tesis{background:linear-gradient(90deg,var(--canva-teal),var(--canva-violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.counter{
+  font-size:15px;font-weight:900;color:var(--canva-violet);background:#f3e8ff;
+  border:1.5px solid #d8b4fe;padding:9px 16px;border-radius:999px;
+}
+
+.wrap{max-width:920px;margin:20px auto;padding:0 14px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 16px 40px rgba(14,19,24,.09)}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.full{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:900;color:#1e293b;margin-bottom:6px}
+input,textarea,select{
+  width:100%;min-height:52px;border:2px solid var(--line);border-radius:16px;
+  padding:13px 15px;font:17px system-ui,Arial,sans-serif;background:#fbfcfd;color:var(--ink);
+}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--canva-teal);background:#fff;box-shadow:0 0 0 4px rgba(0,196,204,.18)}
+textarea{min-height:130px;resize:vertical;line-height:1.55}
+
+.slide-box{
+  position:relative;margin-top:20px;border-radius:26px;padding:34px 28px;
+  aspect-ratio:16/9;min-height:270px;background:#fff;border:4px solid var(--canva-teal);
+  display:flex;flex-direction:column;justify-content:center;box-shadow:0 18px 42px rgba(14,19,24,.14);
+}
+.slide-box h3{margin:0 0 12px;font-size:clamp(24px,3.6vw,38px);font-weight:900;line-height:1.2}
+.slide-box p{margin:0;font-size:clamp(17px,2.2vw,23px);line-height:1.55;white-space:pre-line}
+
+/* 4 BOTONES GIGANTES */
+.dock{
+  position:fixed;left:12px;right:12px;bottom:12px;z-index:100;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(12px);
+  border:2px solid var(--line);border-radius:26px;padding:12px;
+  box-shadow:0 16px 38px rgba(14,19,24,.2);
+}
+.big-btn{
+  min-height:74px;border-radius:20px;font-size:19px;color:#fff;padding:10px 8px;
+  display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:-.01em;
+}
+.b-add{background:linear-gradient(135deg,#00c4cc,#0284c7)}
+.b-split{background:linear-gradient(135deg,#7d2ae8,#5b21b6)}
+.b-nav{background:#0f172a}
+.b-dl{background:linear-gradient(135deg,#22c55e,#15803d)}
+
+.toast{display:none;position:fixed;left:16px;right:16px;bottom:116px;z-index:120;padding:14px 18px;border-radius:18px;background:#0f172a;color:#fff;font-size:16px;font-weight:800;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+@media(max-width:720px){
+  .grid{grid-template-columns:1fr}
+  .dock{grid-template-columns:1fr 1fr;gap:10px}
+  .big-btn{min-height:64px;font-size:18px}
+  body{padding-bottom:188px}
+  .toast{bottom:176px}
+  .slide-box{aspect-ratio:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-icon"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23ffffff%27/%3E%3Cpath%20d%3D%27M32%2013%204%2025l28%2012%2028-12z%27%20fill%3D%27%230f766e%27/%3E%3Cpath%20d%3D%27M17%2034v11c8%208%2022%208%2030%200V34l-15%207z%27%20fill%3D%27%2314b8a6%27/%3E%3Cpath%20d%3D%27M54%2028v17%27%20stroke%3D%27%23f59e0b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27/%3E%3Ccircle%20cx%3D%2754%27%20cy%3D%2748%27%20r%3D%275%27%20fill%3D%27%23f59e0b%27/%3E%3C/svg%3E" alt="W(tesis)"></span>
+    <span>W<span class="tesis">(tesis)</span></span>
+  </div>
+  <button type="button" class="counter" id="counter" title="Toca para retroceder">1 / 1 ↩</button>
+</header>
+
+<div class="wrap">
+  <section class="panel">
+    <div class="grid">
+      <div>
+        <label for="pTitle">Título de la presentación</label>
+        <input id="pTitle" value="Presentación W(tesis)">
+      </div>
+      <div>
+        <label for="pTheme">Estilo Canva</label>
+        <select id="pTheme">
+          <option value="canva" selected>Canva Pro</option>
+          <option value="blue">Azul</option>
+          <option value="teal">Verde</option>
+          <option value="dark">Oscuro</option>
+        </select>
+      </div>
+      <div class="full">
+        <label for="pSource">Notas para dividir (1 línea = 1 slide, opcional: Título | Texto)</label>
+        <textarea id="pSource" placeholder="Pega tu texto aquí y pulsa «✂ Dividir»..."></textarea>
+      </div>
+      <div>
+        <label for="eTitle">Título de esta diapositiva</label>
+        <input id="eTitle">
+      </div>
+      <div>
+        <label for="eBody">Contenido de esta diapositiva</label>
+        <input id="eBody">
+      </div>
+    </div>
+
+    <div class="slide-box" id="slideBox">
+      <h3 id="sTitle"></h3>
+      <p id="sText"></p>
+    </div>
+  </section>
+  <div class="toast" id="toast"></div>
+</div>
+
+<div class="dock" role="group" aria-label="4 botones grandes">
+  <button class="big-btn b-add" type="button" id="btnAdd">＋ Slide</button>
+  <button class="big-btn b-split" type="button" id="btnSplit">✂ Dividir</button>
+  <button class="big-btn b-nav" type="button" id="btnNext">▶ Siguiente</button>
+  <button class="big-btn b-dl" type="button" id="btnDl">⬇ PPTX</button>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const KEY='w_tesis_big4_v1';
+  const THEMES={
+    canva:{bg:'F8FAFC',cover:'2E1065',main:'7D2AE8',title:'1E1B4B',text:'334155',css:'linear-gradient(135deg,#00c4cc,#7d2ae8)'},
+    blue:{bg:'FFFFFF',cover:'0F172A',main:'1D4ED8',title:'0F172A',text:'1E293B',css:'#0F172A'},
+    teal:{bg:'F8FFFD',cover:'134E4A',main:'0F766E',title:'134E4A',text:'1F2937',css:'#134E4A'},
+    dark:{bg:'111827',cover:'030712',main:'7C3AED',title:'FFFFFF',text:'E5E7EB',css:'#030712'}
+  };
+  let deck=[{t:'Presentación W(tesis)',b:'Portada',cover:true}],idx=0;
+
+  function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display='none',2200);}
+  const safe=s=>(s||'Presentacion').trim().replace(/[^\w\-]+/g,'_').slice(0,50)||'Presentacion';
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({title:$('pTitle').value,theme:$('pTheme').value,src:$('pSource').value,deck,idx}));}catch(_){}}
+
+  function render(){
+    const s=deck[idx]||deck[0];
+    const d=THEMES[$('pTheme').value]||THEMES.canva;
+    $('counter').textContent=`${idx+1} / ${deck.length} ↩`;
+    $('eTitle').value=s.t||'';$('eBody').value=s.b||'';
+    const bx=$('slideBox');
+    const dark=s.cover||$('pTheme').value==='dark';
+    bx.style.background=s.cover?d.css:'#'+d.bg;
+    bx.style.borderColor='#'+d.main;
+    bx.style.color=dark?'#FFFFFF':'#'+d.text;
+    $('sTitle').style.color=dark?'#FFFFFF':'#'+d.title;
+    $('sTitle').textContent=s.t||'';$('sText').textContent=s.b||'';
+    save();
+  }
+
+  $('counter').addEventListener('click',()=>{idx=(idx-1+deck.length)%deck.length;render();});
+  $('btnAdd').addEventListener('click',()=>{
+    deck.splice(idx+1,0,{t:`Diapositiva ${deck.length+1}`,b:'Contenido editable',cover:false});
+    idx++;render();toast(`Slide ${idx+1} creada`);
+  });
+  $('btnSplit').addEventListener('click',()=>{
+    const lines=$('pSource').value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    if(!lines.length){toast('Pega texto arriba primero');return;}
+    const start=deck.length;
+    lines.forEach((l,i)=>{
+      const p=l.includes('|')?l.split('|'):null;
+      deck.push({t:p?(p[0].trim()||`Tema ${start+i+1}`):`Tema ${start+i+1}`,b:p?p.slice(1).join('|').trim():l,cover:false});
+    });
+    idx=start;render();toast(`+${lines.length} slides`);
+  });
+  $('btnNext').addEventListener('click',()=>{idx=(idx+1)%deck.length;render();});
+  $('btnDl').addEventListener('click',async()=>{
+    if(typeof PptxGenJS==='undefined'){toast('Sin conexión para .pptx');return;}
+    const d=THEMES[$('pTheme').value]||THEMES.canva;
+    const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';
+    for(const s of deck){
+      const sl=pptx.addSlide();
+      sl.background={color:s.cover?d.cover:d.bg};
+      sl.addText(s.t,{x:.9,y:s.cover?2.2:.6,w:11.5,h:1.2,fontSize:s.cover?40:28,bold:true,align:s.cover?'center':'left',color:s.cover?'FFFFFF':d.title});
+      sl.addText(s.b,{x:.9,y:s.cover?3.7:1.9,w:11.5,h:4,fontSize:s.cover?22:18,align:s.cover?'center':'left',color:s.cover?'E2E8F0':d.text});
+    }
+    await pptx.writeFile({fileName:safe($('pTitle').value)+'.pptx'});
+    toast(`Descargado (${deck.length} slides)`);
+  });
+
+  document.addEventListener('keydown',e=>{
+    if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;
+    if(e.key==='ArrowLeft'){idx=(idx-1+deck.length)%deck.length;render();}
+    else if(e.key==='ArrowRight'){idx=(idx+1)%deck.length;render();}
+  });
+
+  $('eTitle').addEventListener('input',()=>{deck[idx].t=$('eTitle').value;render();});
+  $('eBody').addEventListener('input',()=>{deck[idx].b=$('eBody').value;render();});
+  ['pTitle','pTheme','pSource'].forEach(id=>$(id).addEventListener('input',render));
+
+  try{
+    const saved=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(saved){
+      if(saved.title)$('pTitle').value=saved.title;
+      if(saved.theme&&THEMES[saved.theme])$('pTheme').value=saved.theme;
+      if(saved.src)$('pSource').value=saved.src;
+      if(Array.isArray(saved.deck)&&saved.deck.length)deck=saved.deck;
+      if(typeof saved.idx==='number')idx=Math.min(saved.idx,deck.length-1);
+    }
+  }catch(_){}
+  render();
+})();
+</script>
+</body>
+</html>
