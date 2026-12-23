@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f766e">
+<title>W(tesis) - Pinterest + Internet + Voz + Traducción ES + WhatsApp</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23ffffff%27/%3E%3Cpath%20d%3D%27M32%2013%204%2025l28%2012%2028-12z%27%20fill%3D%27%230f766e%27/%3E%3Cpath%20d%3D%27M17%2034v11c8%208%2022%208%2030%200V34l-15%207z%27%20fill%3D%27%2314b8a6%27/%3E%3Cpath%20d%3D%27M54%2028v17%27%20stroke%3D%27%23f59e0b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27/%3E%3Ccircle%20cx%3D%2754%27%20cy%3D%2748%27%20r%3D%275%27%20fill%3D%27%23f59e0b%27/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<style>
+:root{--teal:#0f766e;--ink:#0f172a;--line:#cbd5e1;--bg:#f1f5f9;--card:#ffffff;--pin:#e60023}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);font-size:16px;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);padding-bottom:122px}
+button,a.link-btn{cursor:pointer;font-weight:800;border:0;text-decoration:none;transition:transform .12s ease,filter .12s ease}
+button:active,a.link-btn:active{transform:translateY(2px);filter:brightness(.95)}
+
+.topbar{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1.5px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-size:20px;font-weight:900;display:flex;align-items:center;gap:10px}
+.brand-icon{width:38px;height:38px;border-radius:10px;background:#fff;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;padding:3px}
+.brand-icon img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.pill{font-size:12.5px;font-weight:800;color:var(--teal);background:#ccfbf1;padding:6px 12px;border-radius:999px}
+
+.flow-wrap{position:sticky;top:63px;z-index:55;background:#f8fafc;padding:10px 12px;border-bottom:1px solid var(--line)}
+.flow-track{max-width:1020px;margin:0 auto;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.flow-track::-webkit-scrollbar{display:none}
+.flow-btn{flex:0 0 auto;min-height:44px;padding:9px 16px;border-radius:999px;background:#fff;color:#334155;border:1.5px solid var(--line);font-size:13.5px;display:inline-flex;align-items:center;gap:7px}
+.flow-btn.active{color:#fff;border-color:transparent;background:var(--teal)}
+.progress{max-width:1020px;margin:8px auto 0;height:6px;border-radius:999px;background:#dce3ec;overflow:hidden}
+.progress>i{display:block;height:100%;width:25%;background:var(--teal);transition:width .25s ease}
+
+.wrap{max-width:1020px;margin:16px auto;padding:0 12px}
+.step-card{display:none;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px}
+.step-card.active{display:block}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.full{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:800;color:#1e293b;margin-bottom:5px}
+.input-row{display:flex;gap:8px;align-items:stretch}
+.input-row input{flex:1}
+input,textarea,select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:15px system-ui,Arial,sans-serif;background:#fff}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--teal)}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+
+.btn,.link-btn{min-height:46px;border-radius:12px;padding:10px 14px;font-size:13.5px;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn.dark,.link-btn.dark{background:#0f172a}.btn.blue,.link-btn.blue{background:#2563eb}
+.btn.teal,.link-btn.teal{background:#0f766e}.btn.green{background:#16a34a}
+.btn.pin,.link-btn.pin{background:var(--pin)}
+.btn.wa{background:#25D366}.btn.rose{background:#e11d48}.btn.slate,.link-btn.slate{background:#475569}
+.btn.mic{background:#dc2626;flex:0 0 auto;min-width:96px}
+.btn.mic.listening{background:#991b1b;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+
+.img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:9px;margin-top:12px;max-height:240px;overflow:auto}
+.img-card{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0;overflow:hidden;text-align:left;font-size:11px}
+.img-card img{display:block;width:100%;height:80px;object-fit:cover}
+.img-card span{display:block;padding:5px}
+.img-card.sel{border-color:var(--teal);border-width:3px}
+
+.med-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;max-height:280px;overflow:auto}
+.med-item{background:#f8fafc;border:1.5px solid var(--line);border-radius:12px;padding:11px;font-size:13px}
+.med-item b{display:block;color:#0f172a;margin-bottom:4px}
+.med-item p{margin:6px 0 0;color:#334155;line-height:1.4}
+
+.slide-box{position:relative;margin-top:14px;border-radius:16px;padding:28px 24px;aspect-ratio:16/9;min-height:210px;background:#fff;border:2px solid var(--line);display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.slide-box.cover{background:#0f172a;color:#fff;border-color:#0f172a;text-align:center}
+.slide-box h3{margin:0 0 8px;font-size:clamp(22px,3vw,32px);font-weight:900}
+.slide-box p{margin:0;font-size:clamp(15px,2vw,20px);line-height:1.5;white-space:pre-line}
+.slide-box img{max-width:100%;max-height:46%;object-fit:contain;align-self:center;margin-top:10px;border-radius:10px}
+
+.step-dock{position:fixed;left:12px;right:12px;bottom:12px;z-index:80;max-width:1020px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.1fr;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 10px 26px rgba(15,23,42,.14)}
+.dual-hint{text-align:center;font-size:11.5px;color:#475569;font-weight:700;margin-top:10px}
+.toast{display:none;position:fixed;left:14px;right:14px;bottom:96px;z-index:120;padding:12px 16px;border-radius:14px;background:#0f172a;color:#fff;font-size:14px;font-weight:800;text-align:center}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.step-dock{grid-template-columns:repeat(3,1fr)}.step-dock .green{grid-column:span 2}.slide-box{aspect-ratio:auto}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-icon"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23ffffff%27/%3E%3Cpath%20d%3D%27M32%2013%204%2025l28%2012%2028-12z%27%20fill%3D%27%230f766e%27/%3E%3Cpath%20d%3D%27M17%2034v11c8%208%2022%208%2030%200V34l-15%207z%27%20fill%3D%27%2314b8a6%27/%3E%3Cpath%20d%3D%27M54%2028v17%27%20stroke%3D%27%23f59e0b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27/%3E%3Ccircle%20cx%3D%2754%27%20cy%3D%2748%27%20r%3D%275%27%20fill%3D%27%23f59e0b%27/%3E%3C/svg%3E" alt="W(tesis)"></span>
+    <span>W(tesis)</span>
+  </div>
+  <span class="pill" id="slideCountBadge">1 slide · Ilimitado</span>
+</header>
+
+<div class="flow-wrap">
+  <div class="flow-track" role="tablist">
+    <button type="button" class="flow-btn active" data-step="0">🩺 1. Páginas Médicas</button>
+    <button type="button" class="flow-btn" data-step="1">✍️ 2. Contenido</button>
+    <button type="button" class="flow-btn" data-step="2">📌 3. Pinterest e Internet</button>
+    <button type="button" class="flow-btn" data-step="3">⚡ 4. Word / PDF / PPTX / WA</button>
+  </div>
+  <div class="progress"><i id="progressBar"></i></div>
+</div>
+
+<div class="wrap">
+  <section class="step-card active" data-panel="0">
+    <div class="grid">
+      <div class="full">
+        <label for="medQuery">Tema médico para extraer, traducir y buscar imágenes automáticamente</label>
+        <div class="input-row">
+          <input id="medQuery" placeholder="Ej.: hipertensión arterial, diabetes mellitus...">
+          <button type="button" class="btn mic" id="voiceMed" title="Buscar por voz">🎤 Voz</button>
+        </div>
+      </div>
+      <div>
+        <label for="medSource">Fuente principal</label>
+        <select id="medSource">
+          <option value="all" selected>Europe PMC + Wikipedia Médica</option>
+          <option value="epmc">Solo Europe PMC (artículos)</option>
+          <option value="wiki">Solo Wikipedia (ES)</option>
+        </select>
+      </div>
+      <div>
+        <label for="autoTranslate">Traducción y auto-imágenes</label>
+        <select id="autoTranslate">
+          <option value="on" selected>🌐 Traducir al ES + Auto-imágenes</option>
+          <option value="off">Sin traducir (con auto-imágenes)</option>
+        </select>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn teal" id="medSearch">🩺 Buscar contenido</button>
+      <button type="button" class="btn blue" id="medAutoSlides">⚡ Extraer, traducir y crear slides</button>
+      <a class="link-btn dark" id="medPubmed" href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a>
+      <a class="link-btn slate" id="medScielo" href="https://search.scielo.org/" target="_blank" rel="noopener">SciELO</a>
+    </div>
+    <div class="med-list" id="medResults"></div>
+  </section>
+
+  <section class="step-card" data-panel="1">
+    <div class="grid">
+      <div class="full"><label for="pTitle">Título general</label><input id="pTitle" value="Presentación Médica W(tesis)"></div>
+      <div class="full"><label for="pSource">Notas para dividir (1 línea = 1 slide, opcional: Título | Texto)</label><textarea id="pSource" placeholder="Introducción | Contexto clínico&#10;Fisiopatología | Mecanismo principal&#10;Diagnóstico | Criterios actuales"></textarea></div>
+      <div><label for="eTitle">Título de diapositiva actual</label><input id="eTitle"></div>
+      <div><label for="eBody">Contenido de diapositiva actual</label><input id="eBody"></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn teal" id="btnAdd">＋ Nueva slide</button>
+      <button type="button" class="btn slate" id="btnSplit">✂ Dividir notas</button>
+      <button type="button" class="btn blue" id="btnTranslateDeck">🌐 Traducir slides al ES</button>
+      <button type="button" class="btn dark" id="btnPrevSlide">◀ Anterior</button>
+      <button type="button" class="btn dark" id="btnNextSlide">Siguiente ▶</button>
+      <button type="button" class="btn rose" id="btnDelSlide">🗑 Borrar</button>
+    </div>
+  </section>
+
+  <section class="step-card" data-panel="2">
+    <div class="grid">
+      <div class="full">
+        <label for="imgQuery">Buscar imágenes en Internet (Wikimedia + Openverse) y Pinterest</label>
+        <div class="input-row">
+          <input id="imgQuery" placeholder="Ej.: hypertension, cardiology, anatomy">
+          <button type="button" class="btn mic" id="voiceImg" title="Buscar imagen por voz">🎤 Voz</button>
+        </div>
+      </div>
+      <div class="full">
+        <label for="imgUrlInput">Pegar URL de imagen (copiada de Pinterest o Internet)</label>
+        <div class="input-row">
+          <input id="imgUrlInput" placeholder="https://...">
+          <button type="button" class="btn teal" id="btnPasteImg">Usar URL</button>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn blue" id="imgSearch">🔎 Buscar Internet</button>
+      <button type="button" class="btn teal" id="imgAutoDeck">✨ Auto-asignar al mazo</button>
+      <a class="link-btn pin" id="openPinterest" href="https://www.pinterest.com/" target="_blank" rel="noopener">📌 Pinterest</a>
+      <a class="link-btn dark" id="openGoogleImg" href="https://www.google.com/search?tbm=isch" target="_blank" rel="noopener">🌐 Google Imágenes</a>
+      <button type="button" class="btn slate" id="imgAssign">📌 Asignar elegida</button>
+      <button type="button" class="btn rose" id="imgClear">✕ Quitar</button>
+    </div>
+    <div class="img-grid" id="imgGrid"></div>
+  </section>
+
+  <section class="step-card" data-panel="3">
+    <div class="actions" style="margin-top:0">
+      <button type="button" class="btn wa" id="btnShareWa">💬 Mandar todo a WhatsApp</button>
+      <button type="button" class="btn blue" id="btnExportDoc">📘 Descargar Word (.doc)</button>
+      <button type="button" class="btn rose" id="btnExportPdf">📕 Exportar PDF</button>
+      <button type="button" class="btn green" id="btnExportPptx">⬇ Descargar PPTX</button>
+      <button type="button" class="btn slate" id="btnBatch25">＋ Lote 25 slides</button>
+    </div>
+    <p id="summaryInfo" style="font-weight:800;color:#334155;margin:12px 0 0"></p>
+  </section>
+
+  <div class="slide-box cover" id="slideBox">
+    <h3 id="sTitle"></h3>
+    <p id="sText"></p>
+    <img id="sImg" alt="" style="display:none">
+  </div>
+  <div class="dual-hint">Clic: mover paso · Doble clic / Mantener / Shift+Clic: <b>◀ Atrás</b> = DOC · <b>Siguiente ▶</b> = PDF</div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<div class="step-dock">
+  <button type="button" class="btn dark" id="stepPrev">◀ Atrás · DOC</button>
+  <button type="button" class="btn slate" id="stepNext">Siguiente ▶ · PDF</button>
+  <button type="button" class="btn wa" id="dockWa">💬 WhatsApp</button>
+  <button type="button" class="btn blue" id="dockDoc">📘 Word</button>
+  <button type="button" class="btn green" id="dockExport">⬇ PPTX</button>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const KEY='w_tesis_pinterest_auto_v1';
+
+  let step=0,deck=[{t:'Presentación Médica W(tesis)',b:'Pinterest, Internet automático, voz, traducción ES, WhatsApp y PPTX ilimitado',cover:true,img:null}],idx=0,found=[],selImg=null,medItems=[];
+  let activeRec=null;
+
+  function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display='none',2800);}
+  const safe=s=>(s||'Presentacion').trim().replace(/[^\w\-]+/g,'_').slice(0,50)||'Presentacion';
+  const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const stripHtml=s=>String(s||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u);},1200);}
+
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({title:$('pTitle').value,src:$('pSource').value,q:$('imgQuery').value,med:$('medQuery').value,autoEs:$('autoTranslate').value,step,deck,idx}));}catch(_){}}
+
+  function setStep(n){
+    step=(n+4)%4;
+    document.querySelectorAll('.flow-btn').forEach((b,i)=>{b.classList.toggle('active',i===step);if(i===step)b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});});
+    document.querySelectorAll('.step-card').forEach((p,i)=>p.classList.toggle('active',i===step));
+    $('progressBar').style.width=((step+1)*25)+'%';
+    save();
+  }
+
+  function render(){
+    const s=deck[idx]||deck[0];
+    $('slideCountBadge').textContent=`${idx+1} / ${deck.length} · Ilimitado`;
+    $('eTitle').value=s.t||'';$('eBody').value=s.b||'';
+    const bx=$('slideBox');
+    bx.classList.toggle('cover',Boolean(s.cover));
+    $('sTitle').textContent=s.t||'';$('sText').textContent=s.b||'';
+    $('sImg').style.display=s.img?'block':'none';if(s.img)$('sImg').src=s.img.url;
+    $('summaryInfo').textContent=`Total: ${deck.length} diapositivas ilimitadas · ${deck.filter(x=>x.img).length} con imagen`;
+    const qEnc=encodeURIComponent(($('medQuery').value||$('pTitle').value||'').trim());
+    $('medPubmed').href=`https://pubmed.ncbi.nlm.nih.gov/?term=${qEnc}`;
+    $('medScielo').href=`https://search.scielo.org/?q=${qEnc}`;
+    const imgEnc=encodeURIComponent(($('imgQuery').value||$('medQuery').value||$('pTitle').value||'medicine').trim());
+    $('openPinterest').href=`https://www.pinterest.com/search/pins/?q=${imgEnc}`;
+    $('openGoogleImg').href=`https://www.google.com/search?tbm=isch&q=${imgEnc}`;
+    save();
+  }
+
+  const trCache=new Map();
+  async function translateToSpanish(text){
+    const clean=stripHtml(text);
+    if(!clean)return '';
+    if($('autoTranslate').value==='off')return clean;
+    if(trCache.has(clean))return trCache.get(clean);
+    const slice=clean.slice(0,480);
+    try{
+      const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(slice)}&langpair=en|es`);
+      if(r.ok){const d=await r.json();const out=stripHtml(d?.responseData?.translatedText||'')||clean;trCache.set(clean,out);return out;}
+    }catch(_){}
+    return clean;
+  }
+
+  const MED_MAP={
+    'hipertension':'hypertension blood pressure','hipertensión':'hypertension blood pressure',
+    'diabetes':'diabetes glucose insulin','corazon':'heart cardiology','corazón':'heart cardiology',
+    'cerebro':'brain neurology','cancer':'oncology tumor cells','cáncer':'oncology tumor cells',
+    'neumonia':'pneumonia lung x-ray','neumonía':'pneumonia lung x-ray','asma':'asthma bronchus',
+    'epidemiologia':'epidemiology public health','epidemiología':'epidemiology public health',
+    'anatomia':'human anatomy','anatomía':'human anatomy','infeccion':'infection microbiology',
+    'infección':'infection microbiology','rinon':'kidney nephrology','riñón':'kidney nephrology'
+  };
+  const imgCache=new Map();
+  function topicToQuery(raw){
+    const low=String(raw||'').toLowerCase().replace(/\(\d+\/\d+\)/g,'').trim();
+    for(const [k,v] of Object.entries(MED_MAP)){if(low.includes(k))return v;}
+    const words=low.replace(/[^a-z0-9áéíóúñ\s]/gi,' ').split(/\s+/).filter(w=>w.length>3);
+    return words.slice(0,3).join(' ')||'medicine anatomy';
+  }
+  async function fetchImagesForQuery(rawQuery, limit=8){
+    const q=topicToQuery(rawQuery);
+    if(imgCache.has(q))return imgCache.get(q);
+    const combined=[];
+    try{
+      const p=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrsearch:'filetype:bitmap '+q,gsrnamespace:'6',gsrlimit:String(limit),prop:'imageinfo',iiprop:'url',iiurlwidth:'800'});
+      const r=await fetch('https://commons.wikimedia.org/w/api.php?'+p);
+      if(r.ok){
+        const d=await r.json();
+        Object.values(d.query?.pages||{}).forEach(x=>{
+          const u=x.imageinfo?.[0]?.thumburl;
+          if(u)combined.push({title:x.title.replace(/^File:/,''),url:u,src:'Wikimedia'});
+        });
+      }
+    }catch(_){}
+    try{
+      const or=await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&page_size=${Math.min(8,limit)}`);
+      if(or.ok){
+        const od=await or.json();
+        (od?.results||[]).forEach(x=>{
+          const u=x.thumbnail||x.url;
+          if(u)combined.push({title:x.title||q,url:u,src:'Openverse'});
+        });
+      }
+    }catch(_){}
+    imgCache.set(q,combined);
+    return combined;
+  }
+
+  function renderImgGrid(){
+    $('imgGrid').innerHTML=found.map((m,i)=>`<button type="button" class="img-card${selImg===m?' sel':''}" data-i="${i}"><img src="${esc(m.url)}" loading="lazy"><span>${esc((m.src?m.src+': ':'')+m.title.slice(0,20))}</span></button>`).join('');
+  }
+
+  async function autoAssignImagesToDeck(baseTopic){
+    const baseList=await fetchImagesForQuery(baseTopic||'medicine',12);
+    if(baseList.length){found=baseList;selImg=baseList[0];renderImgGrid();}
+    for(let i=0;i<deck.length;i++){
+      const s=deck[i];
+      if(s.cover||s.img)continue;
+      const specific=await fetchImagesForQuery(s.t||baseTopic,4);
+      const pool=specific.length?specific:baseList;
+      if(pool.length)s.img=pool[i%pool.length];
+    }
+  }
+
+  async function shareAllWhatsApp(){
+    const title=($('pTitle').value||'Presentación W(tesis)').trim();
+    const lines=[`*${title}* (${deck.length} diapositivas)`];
+    deck.forEach((s,i)=>{lines.push(`\n${i+1}. *${s.t||'Slide'}*\n${s.b||''}`);});
+    const fullText=lines.join('\n').trim();
+    try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(fullText);}catch(_){}
+    const waText=fullText.length>3600?fullText.slice(0,3550)+'\n\n[Texto completo copiado al portapapeles]':fullText;
+    window.open('https://wa.me/?text='+encodeURIComponent(waText),'_blank','noopener');
+    toast('Abriendo WhatsApp (texto copiado)');
+  }
+
+  function startVoiceSearch(inputEl, btnEl, onDone){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){toast('Usa Chrome o Edge para búsqueda por voz');return;}
+    if(activeRec){try{activeRec.stop();}catch(_){}activeRec=null;}
+    const rec=new SR();activeRec=rec;rec.lang='es-DO';rec.interimResults=false;rec.maxAlternatives=1;
+    btnEl.classList.add('listening');btnEl.textContent='⏹ Oyendo';toast('Habla ahora...');
+    rec.onresult=e=>{const text=(e.results[0][0].transcript||'').trim();inputEl.value=text;render();toast(`Buscando: "${text}"`);if(onDone)onDone();};
+    rec.onerror=()=>toast('No se pudo escuchar.');
+    rec.onend=()=>{btnEl.classList.remove('listening');btnEl.textContent='🎤 Voz';activeRec=null;};
+    try{rec.start();}catch(_){btnEl.classList.remove('listening');btnEl.textContent='🎤 Voz';}
+  }
+  $('voiceMed').addEventListener('click',()=>startVoiceSearch($('medQuery'),$('voiceMed'),()=>$('medSearch').click()));
+  $('voiceImg').addEventListener('click',()=>startVoiceSearch($('imgQuery'),$('voiceImg'),()=>$('imgSearch').click()));
+
+  function bindDual(el, primary, secondary){
+    let holdT=null, firedHold=false, clickT=null;
+    el.addEventListener('pointerdown',()=>{firedHold=false;holdT=setTimeout(()=>{firedHold=true;secondary();},550);});
+    const clearHold=()=>clearTimeout(holdT);
+    el.addEventListener('pointerup',clearHold);el.addEventListener('pointerleave',clearHold);
+    el.addEventListener('click',e=>{if(firedHold){firedHold=false;return;}if(e.shiftKey){clearTimeout(clickT);secondary();return;}clearTimeout(clickT);clickT=setTimeout(()=>primary(),220);});
+    el.addEventListener('dblclick',e=>{e.preventDefault();clearTimeout(clickT);secondary();});
+  }
+
+  function chunkText(text,maxLen=360){
+    const sentences=stripHtml(text).split(/(?<=[.!?])\s+/).filter(Boolean);
+    const out=[];let cur='';
+    for(const sen of sentences){if((cur+' '+sen).trim().length>maxLen&&cur){out.push(cur.trim());cur=sen;}else cur=(cur+' '+sen).trim();}
+    if(cur)out.push(cur.trim());
+    return out.length?out:[stripHtml(text).slice(0,maxLen)];
+  }
+  function addItemAsSlides(item){
+    const chunks=chunkText(item.body||item.meta||'');
+    chunks.forEach((c,i)=>{
+      deck.push({t:chunks.length>1?`${item.title.slice(0,75)} (${i+1}/${chunks.length})`:item.title.slice(0,85),b:`${item.meta?item.meta+'\n\n':''}${c}`,cover:false,img:null});
+    });
+    return chunks.length;
+  }
+
+  async function fetchMedical(q){
+    const src=$('medSource').value;
+    const results=[];
+    if(src==='all'||src==='epmc'){
+      try{
+        const r=await fetch(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=8&resultType=core`);
+        if(r.ok){
+          const d=await r.json();
+          for(const a of (d?.resultList?.result||[])){
+            const titleEs=await translateToSpanish(a.title||'Artículo médico');
+            const bodyEs=await translateToSpanish(a.abstractText||a.title||'');
+            results.push({title:titleEs,meta:`Europe PMC · ${a.pubYear||''} · ${a.journalTitle||''}`.trim(),body:bodyEs});
+          }
+        }
+      }catch(_){}
+    }
+    if(src==='all'||src==='wiki'){
+      try{
+        const r=await fetch(`https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=4&format=json&origin=*`);
+        if(r.ok){
+          const d=await r.json();
+          const titles=(d?.query?.search||[]).map(x=>x.title).slice(0,4);
+          for(const t of titles){
+            try{
+              const er=await fetch(`https://es.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles=${encodeURIComponent(t)}&format=json&origin=*`);
+              if(er.ok){const ed=await er.json();const page=Object.values(ed?.query?.pages||{})[0];if(page?.extract)results.push({title:page.title,meta:'Wikipedia Médica (ES)',body:page.extract});}
+            }catch(_){}
+          }
+        }
+      }catch(_){}
+    }
+    return results;
+  }
+
+  function renderMedResults(){
+    const box=$('medResults');box.innerHTML='';
+    medItems.forEach(item=>{
+      const div=document.createElement('div');div.className='med-item';
+      div.innerHTML=`<b>${esc(item.title)}</b><small>${esc(item.meta)}</small><p>${esc(item.body.slice(0,220))}${item.body.length>220?'...':''}</p>`;
+      const b=document.createElement('button');b.type='button';b.className='btn teal';b.style.marginTop='8px';b.textContent='＋ Convertir + auto-imagen';
+      b.addEventListener('click',async()=>{
+        const added=addItemAsSlides(item);
+        await autoAssignImagesToDeck(item.title||$('medQuery').value);
+        idx=deck.length-1;render();toast(`+${added} slides con imágenes`);
+      });
+      div.appendChild(b);box.appendChild(div);
+    });
+  }
+
+  $('medSearch').addEventListener('click',async()=>{
+    const q=$('medQuery').value.trim()||$('pTitle').value.trim();if(!q){toast('Escribe o dicta un tema médico');return;}
+    toast('Buscando, traduciendo y cargando imágenes...');
+    medItems=await fetchMedical(q);renderMedResults();
+    found=await fetchImagesForQuery(q,12);
+    if(found.length){selImg=found[0];renderImgGrid();}
+    toast(medItems.length?`${medItems.length} fuentes + ${found.length} imágenes`:'Sin resultados');
+  });
+
+  $('medAutoSlides').addEventListener('click',async()=>{
+    const q=$('medQuery').value.trim()||$('pTitle').value.trim();if(!q){toast('Escribe o dicta un tema médico');return;}
+    toast('Extrayendo, traduciendo y asignando imágenes...');
+    medItems=await fetchMedical(q);renderMedResults();
+    if(!medItems.length){toast('Sin resultados para ese tema');return;}
+    let total=0;medItems.forEach(it=>{total+=addItemAsSlides(it);});
+    $('pTitle').value=q;
+    await autoAssignImagesToDeck(q);
+    idx=deck.length-1;render();
+    toast(`+${total} slides con imágenes en español`);
+  });
+
+  $('btnTranslateDeck').addEventListener('click',async()=>{
+    const prev=$('autoTranslate').value;$('autoTranslate').value='on';
+    toast('Traduciendo todas las slides al español...');
+    for(const s of deck){s.t=await translateToSpanish(s.t);s.b=await translateToSpanish(s.b);}
+    $('autoTranslate').value=prev;render();toast('Slides traducidas al español');
+  });
+
+  function exportDoc(){
+    const t=$('pTitle').value.trim()||'Presentacion_W_tesis';
+    const body=deck.map((s,i)=>`<h3>${i+1}. ${esc(s.t)}</h3><p>${esc(s.b)}</p>`).join('');
+    dl(new Blob(['\ufeff'+`<html xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><style>body{font-family:'Times New Roman',serif;font-size:12pt;line-height:1.5;margin:2.5cm}</style></head><body><h1>${esc(t)}</h1>${body}</body></html>`],{type:'application/msword'}),safe(t)+'.doc');
+    toast('Word (.doc) descargado');
+  }
+  function exportPdf(){
+    const t=$('pTitle').value.trim()||'Presentacion_W_tesis';
+    const w=window.open('','_blank');if(!w){toast('Permite ventanas emergentes para PDF');return;}
+    const slidesHtml=deck.map((s,i)=>`<div style="page-break-after:always;padding:24px;border:1px solid #cbd5e1;border-radius:10px"><h2>${i+1}. ${esc(s.t)}</h2><p style="white-space:pre-line">${esc(s.b)}</p>${s.img?`<img src="${esc(s.img.url)}" style="max-width:100%;max-height:260px">`:''}</div>`).join('');
+    w.document.write(`<html><head><title>${esc(t)}</title></head><body style="font-family:Arial,sans-serif">${slidesHtml}<script>window.onload=()=>print()<\/script></body></html>`);
+    w.document.close();
+  }
+
+  bindDual($('stepPrev'),()=>setStep(step-1),exportDoc);
+  bindDual($('stepNext'),()=>setStep(step+1),exportPdf);
+
+  document.querySelectorAll('.flow-btn').forEach(b=>b.addEventListener('click',()=>setStep(Number(b.dataset.step))));
+  $('btnAdd').addEventListener('click',async()=>{
+    const s={t:`Diapositiva ${deck.length+1}`,b:'Contenido editable',cover:false,img:null};
+    deck.splice(idx+1,0,s);idx++;
+    const imgs=await fetchImagesForQuery($('medQuery').value||$('pTitle').value||'medicine',6);
+    if(imgs.length)s.img=imgs[idx%imgs.length];
+    render();
+  });
+  $('btnSplit').addEventListener('click',async()=>{
+    const lines=$('pSource').value.split(/\n+/).map(x=>x.trim()).filter(Boolean);if(!lines.length){toast('Pega notas primero');return;}
+    const start=deck.length;
+    lines.forEach((l,i)=>{const p=l.includes('|')?l.split('|'):null;deck.push({t:p?(p[0].trim()||`Tema ${start+i+1}`):`Tema ${start+i+1}`,b:p?p.slice(1).join('|').trim():l,cover:false,img:null});});
+    idx=start;await autoAssignImagesToDeck($('medQuery').value||$('pTitle').value);render();toast(`+${lines.length} slides con imágenes`);
+  });
+  $('btnBatch25').addEventListener('click',async()=>{
+    const start=deck.length;for(let i=0;i<25;i++)deck.push({t:`Tema ${start+i+1}`,b:`Contenido local #${start+i+1}`,cover:false,img:null});
+    idx=start;await autoAssignImagesToDeck($('medQuery').value||$('pTitle').value);render();toast('+25 slides');
+  });
+  $('btnPrevSlide').addEventListener('click',()=>{idx=(idx-1+deck.length)%deck.length;render();});
+  $('btnNextSlide').addEventListener('click',()=>{idx=(idx+1)%deck.length;render();});
+  $('btnDelSlide').addEventListener('click',()=>{if(deck.length<=1){toast('Mínimo 1 slide');return;}deck.splice(idx,1);idx=Math.min(idx,deck.length-1);render();});
+  $('eTitle').addEventListener('input',()=>{deck[idx].t=$('eTitle').value;render();});
+  $('eBody').addEventListener('input',()=>{deck[idx].b=$('eBody').value;render();});
+  ['pTitle','pSource','imgQuery','medQuery','autoTranslate'].forEach(id=>$(id).addEventListener('input',render));
+
+  async function toData(url){const r=await fetch(url,{mode:'cors'});if(!r.ok)throw new Error(r.status);const bl=await r.blob();return new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(bl);});}
+  $('imgSearch').addEventListener('click',async()=>{
+    const q=$('imgQuery').value.trim()||$('medQuery').value.trim()||$('pTitle').value.trim();if(!q){toast('Escribe o dicta un tema');return;}
+    toast('Buscando en Wikimedia + Openverse...');
+    found=await fetchImagesForQuery(q,12);
+    if(found.length)selImg=found[0];
+    renderImgGrid();
+    toast(found.length?`${found.length} imágenes listas`:'Sin resultados');
+  });
+  $('imgAutoDeck').addEventListener('click',async()=>{
+    toast('Buscando imágenes por tema...');
+    await autoAssignImagesToDeck($('medQuery').value||$('pTitle').value);
+    render();toast('Imágenes asignadas según el tema');
+  });
+  $('btnPasteImg').addEventListener('click',()=>{
+    const u=$('imgUrlInput').value.trim();
+    if(!/^https?:\/\//i.test(u)){toast('Pega una URL válida (https://...)');return;}
+    const item={title:'Imagen web',url:u,src:'URL'};
+    selImg=item;deck[idx].img=item;found.unshift(item);renderImgGrid();render();toast('Imagen asignada desde URL');
+  });
+  $('imgGrid').addEventListener('click',e=>{const b=e.target.closest('.img-card');if(!b)return;selImg=found[Number(b.dataset.i)]||null;deck[idx].img=selImg;renderImgGrid();render();});
+  $('imgAssign').addEventListener('click',()=>{if(!selImg){toast('Elige una imagen');return;}deck[idx].img=selImg;render();toast('Asignada');});
+  $('imgClear').addEventListener('click',()=>{deck[idx].img=null;render();});
+
+  async function exportPptx(){
+    if(typeof PptxGenJS==='undefined'){toast('Sin conexión para .pptx');return;}
+    const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';
+    const cache=new Map();
+    toast(`Generando ${deck.length} slides...`);
+    for(const s of deck){
+      const sl=pptx.addSlide();
+      sl.background={color:s.cover?'0F172A':'FFFFFF'};
+      sl.addText(String(s.t||''),{x:.8,y:s.cover?2.2:.55,w:11.7,h:1.1,fontSize:s.cover?38:26,bold:true,align:s.cover?'center':'left',color:s.cover?'FFFFFF':'0F172A'});
+      let data=null;
+      if(!s.cover&&s.img?.url){
+        if(cache.has(s.img.url))data=cache.get(s.img.url);
+        else{try{data=await toData(s.img.url);cache.set(s.img.url,data);}catch(_){}}
+      }
+      sl.addText(String(s.b||''),{x:.8,y:s.cover?3.6:1.7,w:data?6.8:11.7,h:4.8,fontSize:s.cover?20:16,align:s.cover?'center':'left',color:s.cover?'E2E8F0':'334155',valign:'top'});
+      if(data)sl.addImage({data,x:7.9,y:1.7,w:4.6,h:3.6});
+    }
+    await pptx.writeFile({fileName:safe($('pTitle').value)+'.pptx'});
+    toast(`PPTX descargado (${deck.length} slides)`);
+  }
+
+  $('btnShareWa').addEventListener('click',shareAllWhatsApp);
+  $('dockWa').addEventListener('click',shareAllWhatsApp);
+  $('btnExportDoc').addEventListener('click',exportDoc);
+  $('dockDoc').addEventListener('click',exportDoc);
+  $('btnExportPdf').addEventListener('click',exportPdf);
+  $('btnExportPptx').addEventListener('click',exportPptx);
+  $('dockExport').addEventListener('click',exportPptx);
+
+  try{
+    const saved=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(saved){
+      if(saved.title)$('pTitle').value=saved.title;
+      if(saved.src)$('pSource').value=saved.src;
+      if(saved.q)$('imgQuery').value=saved.q;
+      if(saved.med)$('medQuery').value=saved.med;
+      if(saved.autoEs)$('autoTranslate').value=saved.autoEs;
+      if(Array.isArray(saved.deck)&&saved.deck.length)deck=saved.deck;
+      if(typeof saved.idx==='number')idx=Math.min(saved.idx,deck.length-1);
+      if(typeof saved.step==='number')step=Math.max(0,Math.min(3,saved.step));
+    }
+  }catch(_){}
+  setStep(step);render();
+})();
+</script>
+</body>
+</html>
