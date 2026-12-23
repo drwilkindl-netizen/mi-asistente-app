@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7d2ae8">
+<title>W(tesis) Local Studio</title>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<style>
+:root{
+  --bg:#f1f5f9;--card:#fff;--ink:#0f172a;--line:#cbd5e1;--accent:#7d2ae8;
+  --slide-bg:transparent;--slide-fg:#0f172a;--font-slide:'Arial',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding:12px 12px 36px}
+.wrap{max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+
+header{background:linear-gradient(90deg,#00c4cc,#2563eb 48%,#7d2ae8);color:#fff;border-radius:16px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header b{font-size:19px;font-weight:900}
+.pill{background:rgba(15,23,42,.3);padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:800}
+
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:9px}
+.card h2{margin:0;font-size:15px;font-weight:900}
+
+textarea,input[type=text],select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font:13.5px inherit;background:#fff}
+textarea{min-height:132px;resize:vertical;line-height:1.42}
+textarea:focus,input:focus,select:focus{outline:0;border-color:var(--accent)}
+
+.btn{
+  position:relative;overflow:hidden;min-height:46px;border:1.5px solid rgba(255,255,255,.35);
+  border-radius:13px;padding:10px 14px;font-weight:800;font-size:13.5px;color:#fff;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px rgba(15,23,42,.16);
+  transition:transform .09s,box-shadow .16s,filter .14s
+}
+.btn::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--tx,50%) var(--ty,50%),rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 62%);opacity:0;transition:opacity .25s;pointer-events:none}
+.btn.cap-hit::before,.btn:hover::before{opacity:1}
+.btn:active,.btn.cap-hit{transform:scale(.97);box-shadow:inset 0 0 14px rgba(255,255,255,.45),0 0 0 3px rgba(255,255,255,.55)}
+
+.c-purple{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+.c-cyan{background:linear-gradient(135deg,#22d3ee,#0284c7)}
+.c-blue{background:linear-gradient(135deg,#60a5fa,#1d4ed8)}
+.c-teal{background:linear-gradient(135deg,#2dd4bf,#0f766e)}
+.c-amber{background:linear-gradient(135deg,#fde047,#d97706);color:#1e1b08}
+.c-rose{background:linear-gradient(135deg,#fb7185,#be123c)}
+.c-indigo{background:linear-gradient(135deg,#818cf8,#3730a3)}
+.c-slate{background:linear-gradient(135deg,#94a3b8,#334155)}
+.row{display:flex;gap:8px}
+.row .btn{flex:1}
+
+.chk{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--accent)}
+
+.swatches{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.sw{height:28px;border-radius:8px;border:2px solid rgba(15,23,42,.2);cursor:pointer;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.sw.active{outline:3px solid #0f172a;transform:scale(1.06)}
+
+.imgs{display:flex;gap:6px;overflow-x:auto}
+.imgs img{width:60px;height:50px;object-fit:contain;border:1.5px solid var(--line);border-radius:8px;background:repeating-conic-gradient(#e2e8f0 0% 25%,#fff 0% 50%) 50%/10px 10px;cursor:pointer;flex:0 0 auto}
+
+.stage-card{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.stage-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.checker{background:repeating-conic-gradient(#cbd5e1 0% 25%,#fff 0% 50%) 50%/18px 18px;border:2px solid var(--line);border-radius:14px;padding:22px;min-height:310px;display:flex;align-items:center}
+.page-box{width:100%;background:var(--slide-bg);color:var(--slide-fg);font-family:var(--font-slide);padding:18px;display:flex;gap:20px;align-items:center}
+.page-txt{flex:1;min-width:0}
+.page-txt h3{margin:0 0 10px;font-size:25px;font-weight:900}
+.page-lines{margin:0;padding-left:20px;font-size:18px;line-height:1.55}
+.page-box img{max-width:35%;max-height:230px;object-fit:contain;border-radius:10px}
+
+.dock{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#f8fafc;border:1.5px solid var(--line);border-radius:16px;padding:10px}
+.thumbs{display:flex;gap:6px;overflow-x:auto}
+.thumb{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer}
+.thumb.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.status{font-size:12.5px;font-weight:800;color:#334155}
+
+@media(max-width:920px){.grid3,.dock{grid-template-columns:1fr}.swatches{grid-template-columns:repeat(5,1fr)}.page-box{flex-direction:column}.page-box img{max-width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <b>🎓 W(tesis) Local Studio</b>
+    <span class="pill" id="pageBadge">0 / 50</span>
+  </header>
+
+  <div class="grid3">
+    <section class="card">
+      <h2>1. Texto (8 líneas/pág)</h2>
+      <input type="text" id="deckTitle" value="Presentación Local W(tesis)" placeholder="Título">
+      <textarea id="textInput" placeholder="Pega tu texto aquí (opcional: Título | Línea)"></textarea>
+      <div class="row">
+        <button type="button" class="btn c-purple" id="btnRun">⚡ Armar</button>
+        <button type="button" class="btn c-slate" id="btnSample">Ejemplo</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Imágenes</h2>
+      <div class="row">
+        <input type="text" id="imgQuery" placeholder="Buscar en internet">
+        <button type="button" class="btn c-cyan" id="btnSearchWeb" style="flex:0 0 auto">🔎</button>
+      </div>
+      <div class="imgs" id="webImgs"></div>
+      <input type="file" id="fileImgs" accept="image/*" multiple hidden>
+      <div class="row">
+        <button type="button" class="btn c-blue" id="btnPick">📁 Subir</button>
+        <button type="button" class="btn c-rose" id="btnClearImgs" style="flex:0 0 auto">🗑</button>
+      </div>
+      <div class="imgs" id="localImgs"></div>
+      <div class="status" id="imgStatus">Sin fotos.</div>
+    </section>
+
+    <section class="card">
+      <h2>3. 20 Colores · 20 Letras</h2>
+      <label class="chk"><input type="checkbox" id="noBgMode" checked> 🧊 Sin fondo</label>
+      <div class="swatches" id="colorSwatches"></div>
+      <select id="fontSelect"></select>
+      <div class="row">
+        <button type="button" class="btn c-indigo" id="btnPrev">◀</button>
+        <button type="button" class="btn c-teal" id="btnNext">▶</button>
+      </div>
+      <div class="status" id="statusMsg">Listo.</div>
+    </section>
+  </div>
+
+  <section class="stage-card">
+    <div class="stage-top">
+      <b id="pageTitle">Vista previa</b>
+      <span class="status" id="lineCountInfo">0 / 8 líneas</span>
+    </div>
+    <div class="checker">
+      <div class="page-box">
+        <div class="page-txt">
+          <h3 id="pHeading">Presentación sin fondo</h3>
+          <ul class="page-lines" id="pLines"><li>Escribe texto o sube imágenes para armar diapositivas.</li></ul>
+        </div>
+        <img id="pImg" alt="" style="display:none">
+      </div>
+    </div>
+
+    <div class="dock">
+      <button type="button" class="btn c-amber" id="btnPptx">📊 PowerPoint (.pptx)</button>
+      <button type="button" class="btn c-blue" id="btnWord">📝 Word (.doc)</button>
+      <button type="button" class="btn c-purple" id="btnAddSlideImg">🖼️➕ Diapositiva con imagen</button>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const LINES=8, MAX=50, KEY='w_tesis_local_studio_imgs_v1';
+
+  document.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('.btn');if(!b)return;
+    const r=b.getBoundingClientRect();
+    b.style.setProperty('--tx',((e.clientX-r.left)/Math.max(1,r.width)*100).toFixed(1)+'%');
+    b.style.setProperty('--ty',((e.clientY-r.top)/Math.max(1,r.height)*100).toFixed(1)+'%');
+    b.classList.add('cap-hit');
+    try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}
+    setTimeout(()=>b.classList.remove('cap-hit'),220);
+  },{passive:true});
+
+  const PALETTES=[
+    {bg:'transparent',fg:'#0f172a',hex:'FFFFFF'},{bg:'#f3e8ff',fg:'#5b21b6',hex:'F3E8FF'},
+    {bg:'#f0fdfa',fg:'#0f766e',hex:'F0FDFA'},{bg:'#eff6ff',fg:'#1d4ed8',hex:'EFF6FF'},
+    {bg:'#fdf2f8',fg:'#9d174d',hex:'FDF2F8'},{bg:'#fffbeb',fg:'#92400e',hex:'FFFBEB'},
+    {bg:'#ecfdf5',fg:'#065f46',hex:'ECFDF5'},{bg:'#ecfeff',fg:'#155e75',hex:'ECFEFF'},
+    {bg:'#eef2ff',fg:'#3730a3',hex:'EEF2FF'},{bg:'#fff1f2',fg:'#9f1239',hex:'FFF1F2'},
+    {bg:'#f7fee7',fg:'#3f6212',hex:'F7FEE7'},{bg:'#ede9fe',fg:'#4c1d95',hex:'EDE9FE'},
+    {bg:'#fafaf9',fg:'#44403c',hex:'FAFAF9'},{bg:'#0f172a',fg:'#f8fafc',hex:'0F172A'},
+    {bg:'#064e3b',fg:'#ecfdf5',hex:'064E3B'},{bg:'#4c0519',fg:'#ffe4e6',hex:'4C0519'},
+    {bg:'#172554',fg:'#dbeafe',hex:'172554'},{bg:'#2e1065',fg:'#f3e8ff',hex:'2E1065'},
+    {bg:'#18181b',fg:'#fafafa',hex:'18181B'},{bg:'#451a03',fg:'#fef3c7',hex:'451A03'}
+  ];
+  const FONTS=['Arial','Times New Roman','Georgia','Verdana','Trebuchet MS','Tahoma','Calibri','Cambria','Garamond','Palatino Linotype','Courier New','Lucida Console','Segoe UI','Impact','Century Gothic','Franklin Gothic Medium','Candara','Consolas','system-ui','serif'];
+
+  let pages=[], idx=0, palIdx=0, fontVal=FONTS[0], localImgs=[], webImgs=[];
+  const safe=s=>(s||'Presentacion_W_tesis').trim().replace(/[^\w\-]+/g,'_').slice(0,45)||'Presentacion_W_tesis';
+  const setStatus=m=>{$('statusMsg').textContent=m;};
+
+  $('colorSwatches').innerHTML=PALETTES.map((p,i)=>`<button type="button" class="sw${i===0?' active':''}" data-i="${i}" style="background:${p.bg==='transparent'?'#fff':p.bg};color:${p.fg}">${i===0?'∅':i+1}</button>`).join('');
+  $('fontSelect').innerHTML=FONTS.map((f,i)=>`<option value="${f}">${i+1}. ${f}</option>`).join('');
+
+  function applyStyle(){
+    const p=PALETTES[palIdx]||PALETTES[0], noBg=$('noBgMode').checked;
+    document.documentElement.style.setProperty('--slide-bg',noBg?'transparent':p.bg);
+    document.documentElement.style.setProperty('--slide-fg',p.fg);
+    document.documentElement.style.setProperty('--font-slide',`'${fontVal}',sans-serif`);
+    document.querySelectorAll('.sw').forEach((b,i)=>b.classList.toggle('active',i===palIdx));
+  }
+
+  $('colorSwatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;palIdx=+b.dataset.i||0;if(palIdx>0)$('noBgMode').checked=false;applyStyle();});
+  $('noBgMode').addEventListener('change',()=>{if($('noBgMode').checked)palIdx=0;applyStyle();});
+  $('fontSelect').addEventListener('change',()=>{fontVal=$('fontSelect').value;applyStyle();});
+
+  function saveLocal(){
+    try{localStorage.setItem(KEY,JSON.stringify(localImgs));$('imgStatus').textContent=`${localImgs.length} guardada(s).`;}
+    catch(_){$('imgStatus').textContent=`${localImgs.length} en sesión.`;}
+    $('localImgs').innerHTML=localImgs.map((u,i)=>`<img src="${u}" alt="Foto ${i+1}">`).join('');
+  }
+
+  function buildPages(forceImgCount=0){
+    const title=$('deckTitle').value.trim()||'Presentación Local W(tesis)';
+    const raw=$('textInput').value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    const items=raw.map(ln=>ln.includes('|')?{t:ln.split('|')[0].trim(),line:ln.split('|').slice(1).join('|').trim()}:{t:title,line:ln});
+
+    const textPages=[];
+    for(let i=0;i<items.length&&textPages.length<MAX;i+=LINES){
+      const chunk=items.slice(i,i+LINES);
+      textPages.push({title:chunk[0].t||title,lines:chunk.map(x=>x.line),img:null});
+    }
+
+    const imgTarget=Math.min(MAX,forceImgCount||localImgs.length);
+    const targetCount=Math.min(MAX,Math.max(textPages.length,imgTarget,1));
+    pages=[];
+
+    for(let i=0;i<targetCount;i++){
+      const base=textPages[i]||{title:`${title} — ${i+1}`,lines:[`Diapositiva ${i+1}`],img:null};
+      const img=localImgs[i]||(webImgs.length?webImgs[i%webImgs.length]:null);
+      pages.push({title:base.title,lines:base.lines.slice(0,LINES),img});
+    }
+
+    idx=0;render();setStatus(`${pages.length} / ${MAX}`);
+  }
+
+  $('btnPick').addEventListener('click',()=>$('fileImgs').click());
+  $('fileImgs').addEventListener('change',async e=>{
+    const files=Array.from(e.target.files||[]);if(!files.length)return;
+    const added=[];
+    for(const f of files){
+      const raw=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok(null);r.readAsDataURL(f);});
+      if(raw)added.push(raw);
+    }
+    localImgs=[...added,...localImgs].slice(0,MAX);
+    saveLocal();
+    buildPages(Math.min(MAX,added.length));
+    setStatus(`${pages.length} diapositivas ajustadas a ${added.length} imagen(es)`);
+    e.target.value='';
+  });
+
+  $('btnClearImgs').addEventListener('click',()=>{localImgs=[];try{localStorage.removeItem(KEY);}catch(_){}saveLocal();});
+  $('localImgs').addEventListener('click',e=>{const img=e.target.closest('img');if(img&&pages.length){pages[idx].img=img.src;render();}});
+
+  async function searchWeb(q){
+    if(!q.trim())return[];
+    try{
+      const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),6000);
+      const p=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrsearch:'filetype:bitmap '+q,gsrnamespace:'6',gsrlimit:'12',prop:'imageinfo',iiprop:'url',iiurlwidth:'800'});
+      const r=await fetch('https://commons.wikimedia.org/w/api.php?'+p,{signal:ctrl.signal});clearTimeout(t);
+      if(!r.ok)return[];
+      const d=await r.json();
+      return Object.values(d.query?.pages||{}).map(x=>x.imageinfo?.[0]?.thumburl).filter(Boolean);
+    }catch(_){return[];}
+  }
+
+  $('btnSearchWeb').addEventListener('click',async()=>{
+    const q=$('imgQuery').value.trim()||$('deckTitle').value.trim();
+    webImgs=await searchWeb(q);
+    $('webImgs').innerHTML=webImgs.map(u=>`<img src="${u}" alt="Web">`).join('');
+    if(webImgs.length&&pages.length){pages.forEach((pg,i)=>{if(!pg.img)pg.img=webImgs[i%webImgs.length];});render();}
+  });
+  $('webImgs').addEventListener('click',e=>{const img=e.target.closest('img');if(img&&pages.length){pages[idx].img=img.src;render();}});
+
+  $('btnAddSlideImg').addEventListener('click',async()=>{
+    if(pages.length>=MAX){setStatus('Máximo 50');return;}
+    const title=$('deckTitle').value.trim()||'Presentación Local W(tesis)';
+    if(!localImgs.length&&!webImgs.length){
+      webImgs=await searchWeb($('imgQuery').value.trim()||title);
+      $('webImgs').innerHTML=webImgs.map(u=>`<img src="${u}" alt="Web">`).join('');
+    }
+    const pool=[...localImgs,...webImgs], n=pages.length+1;
+    pages.push({title:`${title} — ${n}`,lines:[`Diapositiva ${n}`],img:pool.length?pool[(n-1)%pool.length]:null});
+    idx=pages.length-1;render();setStatus(`${pages.length} / ${MAX}`);
+  });
+
+  $('btnRun').addEventListener('click',()=>buildPages());
+  $('btnSample').addEventListener('click',()=>{$('textInput').value=Array.from({length:16},(_,i)=>`Bloque ${Math.floor(i/8)+1} | Línea ${i+1}`).join('\n');buildPages();});
+
+  function render(){
+    applyStyle();
+    $('pageBadge').textContent=`${pages.length} / ${MAX}`;
+    if(!pages.length)return;
+    idx=Math.max(0,Math.min(idx,pages.length-1));
+    const pg=pages[idx];
+    $('pageTitle').textContent=`Diapositiva ${idx+1} de ${pages.length}`;
+    $('lineCountInfo').textContent=`${pg.lines.length} / ${LINES} líneas`;
+    $('pHeading').textContent=pg.title;
+    $('pLines').innerHTML=pg.lines.map(l=>`<li>${l}</li>`).join('');
+    if(pg.img){$('pImg').src=pg.img;$('pImg').style.display='block';}else{$('pImg').style.display='none';}
+    $('thumbs').innerHTML=pages.map((_,i)=>`<button type="button" class="thumb${i===idx?' active':''}" data-i="${i}">${i+1}</button>`).join('');
+  }
+
+  $('btnPrev').addEventListener('click',()=>{if(pages.length){idx=(idx-1+pages.length)%pages.length;render();}});
+  $('btnNext').addEventListener('click',()=>{if(pages.length){idx=(idx+1)%pages.length;render();}});
+  $('thumbs').addEventListener('click',e=>{const b=e.target.closest('.thumb');if(b){idx=+b.dataset.i||0;render();}});
+
+  function dlFile(content,name,mime){
+    const blob=content instanceof Blob?content:new Blob([content],{type:mime});
+    const u=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(()=>{a.remove();URL.revokeObjectURL(u);},1500);
+  }
+
+  $('btnWord').addEventListener('click',()=>{
+    if(!pages.length)buildPages();
+    const p=PALETTES[palIdx]||PALETTES[0];
+    const body=pages.map((pg,i)=>`<div style="page-break-after:always;font-family:'${fontVal}',Arial,sans-serif;color:${p.fg};background:${$('noBgMode').checked?'transparent':p.bg};padding:20px"><h2>${i+1}. ${pg.title}</h2><ul>${pg.lines.map(l=>`<li>${l}</li>`).join('')}</ul>${pg.img?`<p><img src="${pg.img}" style="max-width:340px"></p>`:''}</div>`).join('');
+    dlFile(`<html><meta charset="utf-8"><body>${body}</body></html>`,safe($('deckTitle').value)+'.doc','application/msword');
+    setStatus('Word descargado');
+  });
+
+  $('btnPptx').addEventListener('click',async()=>{
+    if(!pages.length)buildPages();
+    if(typeof PptxGenJS==='undefined'){setStatus('Sin conexión para PPTX');return;}
+    const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';
+    const p=PALETTES[palIdx]||PALETTES[0];
+    for(const pg of pages){
+      const sl=pptx.addSlide();
+      if(!$('noBgMode').checked)sl.background={color:p.hex};
+      sl.addText(pg.title,{x:.7,y:.5,w:11.8,h:.9,fontSize:26,bold:true,fontFace:fontVal,color:p.fg.replace('#','')});
+      sl.addText(pg.lines.map(l=>'• '+l).join('\n'),{x:.7,y:1.5,w:pg.img?7.2:11.8,h:5.2,fontSize:17,fontFace:fontVal,color:p.fg.replace('#',''),valign:'top'});
+      if(pg.img&&String(pg.img).startsWith('data:')){try{sl.addImage({data:pg.img,x:8.2,y:1.6,w:4.4,h:3.6});}catch(_){}}
+    }
+    const fname=safe($('deckTitle').value)+'.pptx';
+    const blob=await pptx.write({outputType:'blob'});
+    dlFile(blob,fname,'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+    setStatus('PPTX descargado');
+  });
+
+  try{const saved=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(saved)&&saved.length){localImgs=saved;saveLocal();}}catch(_){}
+  applyStyle();
+})();
+</script>
+</body>
+</html>
