@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>W(tesis) · Studio PowerPoint (Ilimitado)</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#e6ecf5;color:#0f172a;font-family:system-ui,Arial,sans-serif}
+header{background:#0f172a;color:#fff;padding:12px 16px;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:space-between}
+header span{color:#5eead4}
+header small{font-size:12px;color:#94a3b8;font-weight:700}
+
+.wrap{max-width:980px;margin:auto;padding:12px}
+button,.file{font:inherit;font-weight:800;cursor:pointer}
+button:active{transform:scale(.98)}
+
+/* MANDO PRINCIPAL DE EJECUCIÓN */
+.mando{background:#0f172a;color:#fff;border-radius:16px;padding:12px;box-shadow:0 4px 14px rgba(15,23,42,.2)}
+.mando-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.mando-qty{display:flex;align-items:center;gap:6px}
+.mando-qty label{font-size:12px;color:#94a3b8;text-transform:uppercase;margin:0}
+.mando-qty input{width:76px;padding:6px 8px;border-radius:8px;border:1.5px solid #475569;background:#1e293b;color:#fff;font-size:15px;font-weight:900;text-align:center}
+.mando-pos{font-size:13px;font-weight:800;color:#5eead4}
+
+.mando-pick{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mando-pick label{margin:0;font-size:12px;color:#cbd5e1;white-space:nowrap}
+.mando-pick select{flex:1;padding:8px 10px;border-radius:8px;border:1.5px solid #475569;background:#1e293b;color:#fff;font-size:14px;font-weight:800}
+
+.mando-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:600px){.mando-btns{grid-template-columns:repeat(2,1fr)}}
+.btn{border:0;border-radius:11px;padding:11px 8px;font-size:13px;color:#fff;background:#1d4ed8;text-align:center}
+.btn.g{background:#0f766e}
+.btn.p{background:#6d28d9}
+.btn.d{background:#334155}
+.btn.r{background:#be123c}
+.btn.o{background:#ea580c}
+.btn.w{background:#1e40af}
+.btn.pdf{background:#dc2626}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.mando-make{margin-top:8px;width:100%;background:linear-gradient(90deg,#f59e0b,#ea580c);color:#fff;border:0;border-radius:11px;padding:13px;font-size:15px;font-weight:900}
+
+/* TIRA DE DIAPOSITIVAS (ESTILO POWERPOINT) */
+.strip-wrap{margin-top:12px;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:10px}
+.strip-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;font-weight:800;color:#475569}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.thumb{flex:0 0 112px;aspect-ratio:16/9;border:2.5px solid #cbd5e1;border-radius:8px;padding:5px;background:#f8fafc;color:#0f172a;text-align:left;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:center}
+.thumb.on{border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.35)}
+.thumb .num{position:absolute;top:2px;left:4px;font-size:10px;font-weight:900;opacity:.75}
+.thumb .tt{font-size:10px;font-weight:800;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ÁREA DE TRABAJO */
+.grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+@media(min-width:820px){.grid{grid-template-columns:1.35fr 1fr}}
+.panel{background:#fff;border:1px solid #cbd5e1;border-radius:16px;padding:14px}
+
+.slide{aspect-ratio:16/9;border-radius:10px;border:3px solid;padding:5%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.slide h3{margin:0 0 8px;font-size:clamp(16px,3.2vw,28px)}
+.slide.cover{justify-content:center;text-align:center}
+.slide .body{display:flex;gap:10px;min-height:0;flex:1}
+.slide.cover .body{flex:0}
+.slide p{margin:0;flex:1;white-space:pre-line;font-size:clamp(12px,2vw,17px);overflow:auto}
+.slide img{width:40%;object-fit:contain;align-self:flex-start;max-height:100%}
+
+.navcontrols{display:flex;gap:8px;margin-top:10px;align-items:center}
+.navcontrols button{flex:1}
+.navcontrols span{font-weight:900;font-size:14px;min-width:74px;text-align:center}
+
+/* BARRA DE DESCARGAS */
+.exports{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+@media(max-width:500px){.exports{grid-template-columns:1fr}}
+
+/* SECCIONES */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.tabs button{border:0;border-radius:10px;padding:10px 4px;font-size:13px;color:#fff;background:#64748b}
+.tabs button.on{background:#1d4ed8;outline:2px solid #f59e0b}
+section{display:none}section.on{display:block}
+
+label{display:block;font-size:13px;font-weight:800;margin:8px 0 4px}
+input,textarea,select{width:100%;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px;font:15px system-ui;background:#fff;color:#0f172a}
+input[type=checkbox]{width:auto;margin-right:6px}
+input[type=range]{padding:0}
+textarea{min-height:130px;line-height:1.45}
+.file{display:block;border-radius:10px;padding:11px;font-size:13px;color:#fff;background:#0f766e;text-align:center}
+.hint{font-size:12px;color:#64748b;margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+#status{min-height:20px;margin-top:10px;font-size:13px;font-weight:800;color:#166534;text-align:center}
+#status.err{color:#991b1b}
+
+#list{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:240px;overflow-y:auto}
+.item{display:flex;gap:8px;align-items:center;border:2px solid #cbd5e1;border-radius:10px;padding:6px;background:#fff}
+.item.sel{border-color:#f59e0b;background:#fffbeb}
+.item>button{border:0;background:none;padding:0}
+.item .t{flex:1;text-align:left;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.item img{width:36px;height:36px;object-fit:contain}
+.item .x{color:#be123c;padding:0 8px;font-size:15px}
+</style>
+</head>
+<body>
+
+<header>
+  <div>🎓 W<span>(tesis)</span> · PowerPoint Studio</div>
+  <small id="hdrTotal">Sin límite · 2 diap.</small>
+</header>
+
+<div class="wrap">
+  <!-- MANDO DE EJECUCIÓN -->
+  <div class="mando">
+    <div class="mando-top">
+      <div class="mando-qty">
+        <label for="mQty">Cantidad a hacer:</label>
+        <input type="number" id="mQty" min="1" value="5">
+      </div>
+      <span class="mando-pos" id="mPos">Diapositiva 1 / 2</span>
+    </div>
+
+    <div class="mando-pick">
+      <label for="slidePick">Seleccionar:</label>
+      <select id="slidePick"></select>
+    </div>
+
+    <div class="mando-btns">
+      <button type="button" class="btn" id="bText">📝 Texto</button>
+      <button type="button" class="btn g" id="bImg">🖼 Imagen</button>
+      <button type="button" class="btn d" id="mPrev">◀ Atrás</button>
+      <button type="button" class="btn p" id="mNext">Siguiente ▶</button>
+    </div>
+
+    <button type="button" class="mando-make" id="mMake">⚡ Hacer diapositivas</button>
+  </div>
+
+  <!-- TIRA DE DIAPOSITIVAS -->
+  <div class="strip-wrap">
+    <div class="strip-head">
+      <span>DIAPOSITIVAS (ILIMITADAS)</span>
+      <span id="stripCount">Total: 2</span>
+    </div>
+    <div class="strip" id="strip"></div>
+  </div>
+
+  <!-- ÁREA PRINCIPAL -->
+  <div class="grid">
+    <!-- VISTA PREVIA + DESCARGAS -->
+    <div class="panel">
+      <div class="slide" id="slide">
+        <h3 id="sTitle"></h3>
+        <div class="body">
+          <p id="sText"></p>
+          <img id="sImg" alt="" hidden>
+        </div>
+      </div>
+
+      <div class="navcontrols">
+        <button type="button" class="btn d" id="prev">◀ Atrás</button>
+        <span id="pos">1 / 2</span>
+        <button type="button" class="btn p" id="next">Siguiente ▶</button>
+      </div>
+
+      <div class="row">
+        <button type="button" class="btn g" id="addBlank">＋ Agregar diapositiva en blanco</button>
+        <button type="button" class="btn r" id="delCurrent">🗑 Eliminar actual</button>
+      </div>
+
+      <div class="exports">
+        <button type="button" class="btn o" id="dlPptx">⬇ PowerPoint (.pptx)</button>
+        <button type="button" class="btn pdf" id="dlPdf">⬇ PDF (.pdf)</button>
+        <button type="button" class="btn w" id="dlWord">⬇ Word (.docx)</button>
+      </div>
+      <div id="status" role="status"></div>
+    </div>
+
+    <!-- PANEL LATERAL DE EDICIÓN -->
+    <div class="panel">
+      <div class="tabs" id="tabs">
+        <button type="button" class="on">📝 Texto</button>
+        <button type="button">🖼 Imagen</button>
+        <button type="button">🎨 Diseño</button>
+      </div>
+
+      <!-- TAB 1: TEXTO -->
+      <section class="on">
+        <label for="editTitle">Título de la diapositiva actual</label>
+        <input id="editTitle" placeholder="Título...">
+        <label for="editBody">Contenido de la diapositiva actual</label>
+        <textarea id="editBody" style="min-height:90px" placeholder="Texto de esta diapositiva..."></textarea>
+
+        <hr style="border:0;border-top:1px solid #e2e8f0;margin:12px 0">
+
+        <label for="pBody">Pegar texto largo para crear varias diapositivas</label>
+        <textarea id="pBody" placeholder="Separa cada diapositiva con una línea en blanco: la primera línea es el título."></textarea>
+        <div class="row">
+          <button type="button" class="btn g" id="addFromText">＋ Agregar texto como diapositivas</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: IMAGEN -->
+      <section>
+        <div class="hint">La imagen se asigna a la diapositiva seleccionada. Si estás en la portada (1), se aplica al tema.</div>
+        <label><input type="checkbox" id="cut" checked> Quitar el fondo (fondos lisos)</label>
+        <label for="tol">Intensidad del recorte</label>
+        <input type="range" id="tol" min="10" max="120" value="45">
+        <div class="row">
+          <label class="file">＋ Subir imagen<input type="file" id="files" accept="image/*" hidden></label>
+          <button type="button" class="btn r" id="noimg">Quitar imagen</button>
+        </div>
+      </section>
+
+      <!-- TAB 3: DISEÑO -->
+      <section>
+        <label for="pTitle">Título del tema (Portada)</label>
+        <input id="pTitle" value="Presentación Académica">
+        <label for="pSub">Autor / Subtítulo</label>
+        <input id="pSub" value="W(tesis)">
+        <label for="pTheme">Color</label>
+        <select id="pTheme">
+          <option value="blue">Azul Académico</option>
+          <option value="teal">Verde Médico</option>
+          <option value="wine">Vino Elegante</option>
+          <option value="min">Minimal Blanco</option>
+          <option value="dark">Oscuro Moderno</option>
+          <option value="gold">Azul y Dorado</option>
+        </select>
+        <label for="pFont">Letra</label>
+        <select id="pFont">
+          <option value="Calibri|Calibri">Moderna (Calibri)</option>
+          <option value="Georgia|Calibri">Académica (Georgia + Calibri)</option>
+          <option value="Cambria|Calibri">Elegante (Cambria + Calibri)</option>
+          <option value="Century Gothic|Century Gothic">Geométrica (Century Gothic)</option>
+        </select>
+        <label><input type="checkbox" id="pThanks" checked> Incluir diapositiva de cierre</label>
+        <div class="row"><button type="button" class="btn r" id="clear">Borrar todo</button></div>
+      </section>
+
+      <div id="list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LIBRERÍAS PARA POWERPOINT, PDF Y WORD -->
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const KEY='w_tesis_studio_ilimitado_v1';
+const DESIGNS={
+  blue:{bg:'FFFFFF',cover:'0F172A',main:'1D4ED8',title:'0F172A',text:'1E293B'},
+  teal:{bg:'F8FFFD',cover:'134E4A',main:'0F766E',title:'134E4A',text:'1F2937'},
+  wine:{bg:'FFFCF8',cover:'581C24',main:'7F1D2D',title:'581C24',text:'292524'},
+  min:{bg:'FFFFFF',cover:'FFFFFF',main:'111827',title:'111827',text:'374151'},
+  dark:{bg:'111827',cover:'030712',main:'7C3AED',title:'FFFFFF',text:'E5E7EB'},
+  gold:{bg:'FFFFFF',cover:'0B1F3A',main:'C9A227',title:'0B1F3A',text:'1F2937'}
+};
+
+let idx=0, items=[], topic=null, tab=0, syncing=false, downloads=null;
+
+function say(m,err){$('status').textContent=m;$('status').className=err?'err':''}
+function safeName(ext){
+  const base=($('pTitle').value.trim()||'Presentacion')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^\w-]+/g,'_').slice(0,60)||'Presentacion';
+  return base+'.'+ext;
+}
+function triggerDownload(blob,filename){
+  if(downloads && typeof downloads.save==='function'){
+    return downloads.save({filename,data:blob});
+  }
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=filename;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function getSlides(){
+  const title=$('pTitle').value.trim()||'Presentación Académica';
+  const sub=$('pSub').value.trim()||'W(tesis)';
+  const res=[{t:title,b:sub,cover:true,img:topic,kind:'cover'}];
+  items.forEach((s,i)=>res.push({t:s.t,b:s.b,img:s.img||topic,kind:'item',itemIdx:i}));
+  if($('pThanks').checked){
+    res.push({t:'Gracias por su atención',b:sub||title,cover:true,img:null,kind:'thanks'});
+  }
+  return res;
+}
+function parse(text){
+  const clean=text.replace(/\r/g,'').trim();
+  if(!clean) return [];
+  const blocks=/\n\s*\n/.test(clean)?clean.split(/\n\s*\n+/):clean.split('\n');
+  const out=[];
+  blocks.map(x=>x.trim()).filter(Boolean).forEach(block=>{
+    const lines=block.split('\n').map(x=>x.trim()).filter(Boolean);
+    let t,body;
+    if(lines.length>1){t=lines[0];body=lines.slice(1)}
+    else if(lines[0].includes('|')){const p=lines[0].indexOf('|');t=lines[0].slice(0,p).trim();body=[lines[0].slice(p+1).trim()]}
+    else if(lines[0].length<=60){t=lines[0];body=[]}
+    else{t=$('pTitle').value.trim()||'Tema';body=lines}
+    const parts=[]; let cur='';
+    body.forEach(line=>line.split(/\s+/).forEach((w,i)=>{
+      const sep=cur?(i?' ':'\n'):'';
+      if(cur && (cur+sep+w).length>420){parts.push(cur);cur=w}
+      else cur+=sep+w;
+    }));
+    parts.push(cur);
+    parts.forEach((b,i)=>out.push({t:i?t+' (cont.)':t,b,img:null}));
+  });
+  return out;
+}
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify({
+      pTitle:$('pTitle').value,
+      pSub:$('pSub').value,
+      pTheme:$('pTheme').value,
+      pFont:$('pFont').value,
+      pThanks:$('pThanks').checked,
+      items:items.map(s=>({t:s.t,b:s.b,img:null}))
+    }));
+  }catch(_){}
+}
+function switchTab(n){
+  tab=n;
+  document.querySelectorAll('section').forEach((s,i)=>s.classList.toggle('on',i===n));
+  [...$('tabs').children].forEach((b,i)=>b.classList.toggle('on',i===n));
+}
+function syncEditor(){
+  const list=getSlides(), s=list[idx];
+  if(!s) return;
+  syncing=true;
+  $('editTitle').value=s.t;
+  $('editBody').value=s.b;
+  $('editTitle').disabled=s.kind==='thanks';
+  $('editBody').disabled=s.kind==='thanks';
+  syncing=false;
+}
+function renderSelectors(scrollActive){
+  const list=getSlides();
+  const d=DESIGNS[$('pTheme').value]||DESIGNS.blue;
+
+  // Select
+  const pick=$('slidePick');
+  pick.replaceChildren(...list.map((s,i)=>{
+    const o=document.createElement('option');
+    o.value=String(i);
+    o.textContent=(i+1)+'. '+(s.t||'Sin título').slice(0,48);
+    if(i===idx) o.selected=true;
+    return o;
+  }));
+
+  // Strip (miniaturas)
+  const strip=$('strip');
+  strip.replaceChildren(...list.map((s,i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='thumb'+(i===idx?' on':'');
+    const isDark=s.cover && d.cover!=='FFFFFF';
+    b.style.background='#'+(s.cover?d.cover:d.bg);
+    b.style.color=isDark?'#fff':'#'+d.title;
+    const n=document.createElement('span');n.className='num';n.textContent=i+1;
+    const t=document.createElement('span');t.className='tt';t.textContent=s.t||'Slide';
+    b.append(n,t);
+    b.onclick=()=>selectSlide(i,true);
+    return b;
+  }));
+  if(scrollActive && strip.children[idx]){
+    strip.children[idx].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  }
+
+  $('stripCount').textContent='Total: '+list.length;
+  $('hdrTotal').textContent='Sin límite · '+list.length+' diap.';
+}
+function renderList(){
+  $('list').replaceChildren(...items.map((s,i)=>{
+    const row=document.createElement('div');
+    row.className='item'+(idx===i+1?' sel':'');
+    const tbtn=document.createElement('button');
+    tbtn.type='button'; tbtn.className='t';
+    tbtn.textContent=(i+2)+'. '+s.t;
+    tbtn.onclick=()=>selectSlide(i+1,true);
+    row.append(tbtn);
+    const m=s.img||topic;
+    if(m){const im=new Image();im.src=m.data;im.alt='';row.append(im)}
+    const xbtn=document.createElement('button');
+    xbtn.type='button'; xbtn.className='x'; xbtn.textContent='✕';
+    xbtn.onclick=()=>{
+      items.splice(i,1);
+      if(idx>i+1) idx--;
+      else if(idx===i+1) idx=Math.max(0,idx-1);
+      paint(); say('Diapositiva eliminada.');
+    };
+    row.append(xbtn);
+    return row;
+  }));
+}
+function show(skipEditor){
+  const list=getSlides();
+  idx=Math.max(0,Math.min(idx,list.length-1));
+  const s=list[idx], d=DESIGNS[$('pTheme').value]||DESIGNS.blue;
+  const f=$('pFont').value.split('|');
+  const white=s.cover && d.cover!=='FFFFFF';
+  const el=$('slide');
+  el.className='slide'+(s.cover?' cover':'');
+  el.style.background='#'+(s.cover?d.cover:d.bg);
+  el.style.borderColor='#'+d.main;
+  el.style.color=white?'#fff':'#'+d.text;
+  el.style.fontFamily=f[1];
+  $('sTitle').style.color=white?'#fff':'#'+d.title;
+  $('sTitle').style.fontFamily=f[0];
+  $('sTitle').textContent=s.t;
+  $('sText').textContent=s.b;
+  $('sImg').hidden=!s.img;
+  if(s.img) $('sImg').src=s.img.data;
+
+  const txt=(idx+1)+' / '+list.length;
+  $('pos').textContent=txt;
+  $('mPos').textContent='Diapositiva '+txt;
+  $('prev').disabled=$('mPrev').disabled=idx===0;
+  $('next').disabled=$('mNext').disabled=idx===list.length-1;
+  $('delCurrent').disabled=s.kind!=='item';
+  $('slidePick').value=String(idx);
+  if(!skipEditor) syncEditor();
+}
+function selectSlide(targetIdx,scrollActive){
+  idx=Math.max(0,Math.min(targetIdx,getSlides().length-1));
+  show(false);
+  renderSelectors(scrollActive);
+  renderList();
+}
+function paint(){
+  renderList();
+  renderSelectors(false);
+  save();
+  show(false);
+}
+
+// Eventos de navegación y tabs
+[...$('tabs').children].forEach((b,i)=>b.onclick=()=>switchTab(i));
+$('bText').onclick=()=>{switchTab(0);$('editTitle').focus()};
+$('bImg').onclick=()=>switchTab(1);
+$('prev').onclick=$('mPrev').onclick=()=>selectSlide(idx-1,true);
+$('next').onclick=$('mNext').onclick=()=>selectSlide(idx+1,true);
+$('slidePick').onchange=e=>selectSlide(parseInt(e.target.value,10)||0,true);
+
+// Edición en vivo
+function applyEdit(){
+  if(syncing) return;
+  const list=getSlides(), s=list[idx];
+  if(!s || s.kind==='thanks') return;
+  if(s.kind==='cover'){
+    $('pTitle').value=$('editTitle').value;
+    $('pSub').value=$('editBody').value;
+  }else if(s.kind==='item'){
+    items[s.itemIdx].t=$('editTitle').value;
+    items[s.itemIdx].b=$('editBody').value;
+    renderList();
+  }
+  save();
+  show(true);
+  const pick=$('slidePick');
+  if(pick.options[idx]) pick.options[idx].textContent=(idx+1)+'. '+($('editTitle').value||'Sin título').slice(0,48);
+  const thumb=$('strip').children[idx];
+  if(thumb){const tt=thumb.querySelector('.tt');if(tt)tt.textContent=$('editTitle').value||'Slide'}
+}
+$('editTitle').addEventListener('input',applyEdit);
+$('editBody').addEventListener('input',applyEdit);
+
+// Agregar y Hacer diapositivas (SIN LÍMITE)
+$('addBlank').onclick=()=>{
+  const n=items.length+1;
+  items.push({t:'Diapositiva '+n,b:'Escribe tu contenido aquí...',img:null});
+  paint();
+  selectSlide(items.length,true);
+  say('Diapositiva agregada.');
+};
+$('delCurrent').onclick=()=>{
+  const s=getSlides()[idx];
+  if(!s || s.kind!=='item') return;
+  items.splice(s.itemIdx,1);
+  idx=Math.max(0,idx-1);
+  paint(); say('Diapositiva eliminada.');
+};
+$('addFromText').onclick=()=>{
+  const parsed=parse($('pBody').value);
+  if(!parsed.length){say('Escribe o pega un texto primero.',true);return}
+  items.push(...parsed);
+  $('pBody').value='';
+  paint();
+  selectSlide(items.length,true);
+  say('Se agregaron '+parsed.length+' diapositivas.');
+};
+$('mMake').onclick=()=>{
+  const qty=Math.max(1,parseInt($('mQty').value,10)||1);
+  $('mQty').value=qty;
+  const parsed=parse($('pBody').value);
+  if(parsed.length){
+    items.push(...parsed);
+    $('pBody').value='';
+    paint();
+    selectSlide(items.length,true);
+    say('¡Listo! Se hicieron '+parsed.length+' diapositivas con tu texto.');
+  }else{
+    const base=$('pTitle').value.trim()||'Tema';
+    for(let i=0;i<qty;i++){
+      const num=items.length+1;
+      items.push({t:base+' - Parte '+num,b:'Contenido de la diapositiva '+num,img:null});
+    }
+    paint();
+    selectSlide(items.length-qty+1,true);
+    say('¡Listo! Se hicieron '+qty+' diapositivas.');
+  }
+};
+
+// Imágenes con recorte de fondo
+function removeBg(g,w,h,tol){
+  const img=g.getImageData(0,0,w,h),p=img.data,seen=new Uint8Array(w*h),stack=[];
+  const corners=[0,w-1,(h-1)*w,w*h-1].map(i=>[p[i*4],p[i*4+1],p[i*4+2]]);
+  const near=i=>p[i*4+3]<10||corners.some(c=>Math.hypot(p[i*4]-c[0],p[i*4+1]-c[1],p[i*4+2]-c[2])<=tol);
+  const push=i=>{if(!seen[i]){seen[i]=1;if(near(i))stack.push(i)}};
+  for(let x=0;x<w;x++){push(x);push((h-1)*w+x)}
+  for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
+  while(stack.length){
+    const i=stack.pop(),x=i%w; p[i*4+3]=0;
+    if(x>0)push(i-1);if(x<w-1)push(i+1);if(i>=w)push(i-w);if(i<w*(h-1))push(i+w);
+  }
+  g.putImageData(img,0,0);
+}
+function readImage(file){
+  return new Promise((ok,no)=>{
+    const url=URL.createObjectURL(file), im=new Image();
+    im.onload=()=>{
+      const k=Math.min(1,1200/Math.max(im.width,im.height));
+      const c=document.createElement('canvas');
+      c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+      const g=c.getContext('2d'); g.drawImage(im,0,0,c.width,c.height);
+      if($('cut').checked) removeBg(g,c.width,c.height,+$('tol').value);
+      URL.revokeObjectURL(url);
+      ok({data:c.toDataURL('image/png'),w:c.width,h:c.height});
+    };
+    im.onerror=()=>{URL.revokeObjectURL(url);no()};
+    im.src=url;
+  });
+}
+$('files').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  say('Procesando imagen...');
+  try{
+    const m=await readImage(f);
+    const s=getSlides()[idx];
+    if(s && s.kind==='item'){items[s.itemIdx].img=m;say('Imagen asignada a la diapositiva '+(idx+1)+'.')}
+    else{topic=m;say('Imagen puesta para todo el tema.')}
+    paint();
+  }catch(_){say('No se pudo leer esa imagen.',true)}
+  e.target.value='';
+};
+$('noimg').onclick=()=>{
+  const s=getSlides()[idx];
+  if(s && s.kind==='item') items[s.itemIdx].img=null;
+  else topic=null;
+  paint(); say('Imagen quitada.');
+};
+
+// Configuración general
+['pTitle','pSub','pTheme','pFont'].forEach(f=>$(f).addEventListener('input',()=>{save();renderSelectors(false);show(false)}));
+$('pThanks').addEventListener('change',()=>{save();renderSelectors(false);show(false)});
+
+let armed=0;
+$('clear').onclick=()=>{
+  if(Date.now()-armed>4000){armed=Date.now();say('Toca Borrar todo otra vez para confirmar.',true);return}
+  armed=0; items=[]; topic=null; idx=0; $('pBody').value=''; paint(); say('Todo borrado.');
+};
+
+// 1. DESCARGAR POWERPOINT (.PPTX)
+$('dlPptx').onclick=async()=>{
+  if(typeof PptxGenJS==='undefined'){say('No cargó el generador PPTX. Revisa tu conexión.',true);return}
+  say('Generando PowerPoint...');
+  try{
+    const list=getSlides(), d=DESIGNS[$('pTheme').value]||DESIGNS.blue;
+    const [head,font]=$('pFont').value.split('|');
+    const pptx=new PptxGenJS(); pptx.layout='LAYOUT_WIDE';
+    const place=(sl,m)=>{const k=Math.min(4.8/m.w,4.8/m.h);sl.addImage({data:m.data,x:7.9+(4.8-m.w*k)/2,y:1.6+(4.8-m.h*k)/2,w:m.w*k,h:m.h*k})};
+    list.forEach(s=>{
+      const sl=pptx.addSlide();
+      if(s.cover){
+        const white=d.cover==='FFFFFF'; sl.background={color:d.cover};
+        const m=s.img, x=m?0.7:1, w2=m?7:11.3;
+        sl.addText(s.t,{x,y:2.1,w:w2,h:1.6,fontFace:head,fontSize:40,bold:true,align:'center',color:white?d.title:'FFFFFF',fit:'shrink'});
+        if(s.b) sl.addText(s.b,{x,y:3.9,w:w2,h:1,fontFace:font,fontSize:20,align:'center',color:white?d.text:'E2E8F0'});
+        if(m) place(sl,m);
+      }else{
+        sl.background={color:d.bg};
+        sl.addText(s.t,{x:.7,y:.5,w:11.9,h:.9,fontFace:head,fontSize:30,bold:true,color:d.title,fit:'shrink'});
+        const m=s.img;
+        sl.addText(s.b,{x:.7,y:1.6,w:m?6.8:11.9,h:4.8,fontFace:font,fontSize:20,paraSpaceAfter:8,color:d.text,valign:'top',fit:'shrink'});
+        if(m) place(sl,m);
+      }
+    });
+    const blob=await pptx.write({outputType:'blob'});
+    await triggerDownload(blob,safeName('pptx'));
+    say('PowerPoint descargado ('+list.length+' diapositivas).');
+  }catch(_){say('Error al generar PowerPoint.',true)}
+};
+
+// 2. DESCARGAR PDF (.PDF)
+$('dlPdf').onclick=async()=>{
+  if(!window.jspdf || !window.jspdf.jsPDF){say('No cargó el generador PDF. Revisa tu conexión.',true);return}
+  say('Generando PDF...');
+  try{
+    const {jsPDF}=window.jspdf;
+    const list=getSlides(), d=DESIGNS[$('pTheme').value]||DESIGNS.blue;
+    const pdf=new jsPDF({orientation:'landscape',unit:'pt',format:'a4'});
+    const W=pdf.internal.pageSize.getWidth(), H=pdf.internal.pageSize.getHeight();
+    list.forEach((s,i)=>{
+      if(i>0) pdf.addPage();
+      const hexBg='#'+(s.cover?d.cover:d.bg);
+      pdf.setFillColor(hexBg);
+      pdf.rect(0,0,W,H,'F');
+      const isWhiteText=s.cover && d.cover!=='FFFFFF';
+      pdf.setTextColor(isWhiteText?'#FFFFFF':'#'+(s.cover?d.title:d.title));
+      pdf.setFont('helvetica','bold');
+      pdf.setFontSize(s.cover?34:26);
+      if(s.cover){
+        pdf.text(pdf.splitTextToSize(s.t,W-100),W/2,H/2-20,{align:'center'});
+        if(s.b){
+          pdf.setFont('helvetica','normal'); pdf.setFontSize(18);
+          pdf.setTextColor(isWhiteText?'#E2E8F0':'#'+d.text);
+          pdf.text(pdf.splitTextToSize(s.b,W-140),W/2,H/2+40,{align:'center'});
+        }
+      }else{
+        pdf.text(pdf.splitTextToSize(s.t,W-80),40,60);
+        pdf.setFont('helvetica','normal'); pdf.setFontSize(16);
+        pdf.setTextColor('#'+d.text);
+        const textW=s.img?(W-340):(W-80);
+        pdf.text(pdf.splitTextToSize(s.b||'',textW),40,115);
+        if(s.img){
+          try{
+            const k=Math.min(250/s.img.w,250/s.img.h);
+            pdf.addImage(s.img.data,'PNG',W-40-s.img.w*k,115,s.img.w*k,s.img.h*k);
+          }catch(_){}
+        }
+      }
+    });
+    const blob=pdf.output('blob');
+    await triggerDownload(blob,safeName('pdf'));
+    say('PDF descargado ('+list.length+' páginas).');
+  }catch(_){say('Error al generar PDF.',true)}
+};
+
+// 3. DESCARGAR WORD (.DOCX)
+$('dlWord').onclick=async()=>{
+  if(!window.docx){say('No cargó el generador Word. Revisa tu conexión.',true);return}
+  say('Generando Word...');
+  try{
+    const {Document,Packer,Paragraph,TextRun,HeadingLevel,PageBreak}=window.docx;
+    const list=getSlides();
+    const children=[];
+    list.forEach((s,i)=>{
+      if(i>0) children.push(new Paragraph({children:[new PageBreak()]}));
+      children.push(new Paragraph({
+        text:s.t||'',
+        heading:s.cover?HeadingLevel.TITLE:HeadingLevel.HEADING_1,
+        spacing:{after:200}
+      }));
+      (s.b||'').split('\n').forEach(line=>{
+        children.push(new Paragraph({
+          children:[new TextRun({text:line,size:24})],
+          spacing:{after:120}
+        }));
+      });
+    });
+    const doc=new Document({sections:[{children}]});
+    const blob=await Packer.toBlob(doc);
+    await triggerDownload(blob,safeName('docx'));
+    say('Word descargado ('+list.length+' secciones).');
+  }catch(_){say('Error al generar Word.',true)}
+};
+
+// Inicio
+try{
+  const d=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(d){
+    ['pTitle','pSub','pTheme','pFont'].forEach(f=>{if(typeof d[f]==='string')$(f).value=d[f]});
+    if(typeof d.pThanks==='boolean') $('pThanks').checked=d.pThanks;
+    items=Array.isArray(d.items)?d.items:[];
+  }
+}catch(_){}
+paint();
+window.claude?.use?.('downloads').then(x=>downloads=x).catch(()=>{});
+})();
+</script>
+</body>
+</html>
