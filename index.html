@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f172a'/%3E%3Ccircle cx='256' cy='256' r='160' fill='%230284c7'/%3E%3Ctext x='256' y='285' text-anchor='middle' fill='%23fff' font-family='Arial,sans-serif' font-size='140' font-weight='900'%3EW%3C/text%3E%3C/svg%3E">
+<title>W · Emisora & TV Gratis</title>
+<style>
+:root{
+  --bg:#090d16;--card:#131a2b;--line:#232d45;--ink:#f8fafc;--muted:#94a3b8;
+  --cyan:#22d3ee;--ok:#4ade80;--off:#fb7185;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:radial-gradient(circle at top,#1e1b4b,#090d16 65%);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+body{padding-bottom:84px}
+header{
+  position:sticky;top:0;z-index:40;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px
+}
+.brand{font-weight:900;font-size:18px;white-space:nowrap}
+.brand span{color:var(--cyan)}
+.pill{
+  font-size:11px;font-weight:800;background:#090d16;border:1px solid #334155;
+  color:#cbd5e1;padding:5px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--off)}
+.dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+
+.main{padding:12px;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.panel{display:none;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.panel.active{display:block}
+label{display:block;font-size:11px;font-weight:800;color:#cbd5e1;margin:8px 0 3px}
+input[type="text"],input[type="range"]{
+  width:100%;border:1.5px solid #334155;border-radius:10px;
+  padding:10px;font-size:14px;background:#090d16;color:#fff;font-family:inherit
+}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{
+  border:0;border-radius:12px;padding:12px 10px;font-size:13.5px;font-weight:900;
+  color:#fff;cursor:pointer;flex:1 1 46%;text-align:center;text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .09s
+}
+.btn:active{transform:scale(.96)}
+.btn.find{background:linear-gradient(135deg,#0ea5e9,#0284c7)}
+.btn.teal{background:#0f766e}
+.btn.dark{background:#1e293b;border:1px solid #334155}
+.btn.purple{background:linear-gradient(135deg,#7c3aed,#4f46e5)}
+
+.screen{background:#090d16;border:1.5px solid #334155;border-radius:16px;padding:14px;text-align:center}
+.st-name{font-size:18px;font-weight:900;margin:6px 0 2px}
+.st-meta{font-size:12px;color:var(--muted);font-weight:700}
+.status{font-size:12px;color:var(--cyan);font-weight:700;margin-top:8px;text-align:center;min-height:18px}
+
+.list{max-height:290px;overflow:auto;display:grid;gap:6px;margin-top:10px}
+.item{
+  text-align:left;background:#090d16;color:#fff;border:1.5px solid #232d45;
+  border-radius:12px;padding:10px 12px;font-size:13px;cursor:pointer
+}
+.item.active{border-color:var(--ok);background:#052e16}
+.item small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+
+.tv-frame{
+  width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;
+  border:1.5px solid #334155;overflow:hidden;position:relative
+}
+.tv-frame video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+
+.dock{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:#0f172a;border-top:1px solid var(--line);
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  display:grid;grid-template-columns:1fr 1fr;gap:10px
+}
+.dock button{
+  border:0;border-radius:14px;background:#1e293b;color:#cbd5e1;
+  padding:12px;font-size:14px;font-weight:900;cursor:pointer
+}
+.dock button.on{background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">W · <span>Emisora & TV Gratis</span></div>
+  <div class="pill"><span class="dot" id="hdrDot"></span> <span id="hdrTxt">OFF</span></div>
+</header>
+
+<div class="main">
+  <!-- 1. EMISORAS (SEGUNDO PLANO) -->
+  <section class="panel active" id="panelRadio">
+    <div class="screen">
+      <div class="st-meta">RADIO EN VIVO · SEGUNDO PLANO</div>
+      <div class="st-name" id="stName">Elige una emisora</div>
+      <div class="st-meta" id="stMeta">Presiona Buscar para cargar emisoras</div>
+      <div class="row">
+        <button type="button" class="btn teal" id="radioPlayPause">▶ Play</button>
+        <button type="button" class="btn dark" id="radioStop">⏹ Stop</button>
+      </div>
+      <label for="radioVolume" style="margin-top:10px;text-align:left">Volumen: <span id="volTxt">85%</span></label>
+      <input type="range" id="radioVolume" min="0" max="1" step="0.05" value="0.85">
+    </div>
+
+    <div class="row">
+      <input type="text" id="radioSearch" placeholder="Buscar emisora (ej: z101, salsa, merengue)..." style="flex:1 1 65%">
+      <button type="button" class="btn find" id="searchStations" style="flex:0 0 auto;padding:10px 14px">Buscar</button>
+    </div>
+
+    <div class="status" id="radioStatus">Listo para reproducir en segundo plano.</div>
+    <div class="list" id="radioList"></div>
+  </section>
+
+  <!-- 2. TV GRATIS -->
+  <section class="panel" id="panelTv">
+    <div class="tv-frame">
+      <video id="tvVideo" controls playsinline preload="none"></video>
+    </div>
+    <div class="status" id="tvStatus">Elige un canal gratuito o pega un enlace .m3u8 público.</div>
+
+    <div class="row">
+      <input type="text" id="tvFilter" placeholder="Filtrar canales (noticias, música, deportes)..." style="flex:1 1 60%">
+      <button type="button" class="btn purple" id="loadIptv" style="flex:0 0 auto;padding:10px 12px">IPTV Global</button>
+    </div>
+    <div class="row">
+      <input type="text" id="tvCustomUrl" placeholder="Pegar enlace directo .m3u8 / .mp4..." style="flex:1 1 65%">
+      <button type="button" class="btn teal" id="playCustomTv" style="flex:0 0 auto;padding:10px 12px">Ver</button>
+    </div>
+
+    <div class="list" id="tvList"></div>
+  </section>
+</div>
+
+<nav class="dock" aria-label="Navegación principal">
+  <button type="button" class="on" data-tab="panelRadio">📻 Emisoras</button>
+  <button type="button" data-tab="panelTv">📺 TV Gratis</button>
+</nav>
+
+<audio id="radioAudio" preload="none" playsinline x-webkit-airplay="allow" crossorigin="anonymous"></audio>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  document.querySelectorAll('.dock button[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.dock button').forEach(b => b.classList.remove('on'));
+      $(btn.dataset.tab).classList.add('active');
+      btn.classList.add('on');
+    });
+  });
+
+  // --- EMISORAS EN SEGUNDO PLANO ---
+  const audio = $('radioAudio');
+  let stationList = [], currentStation = null, userWantedRadio = false, reconnectTimer = null;
+  audio.volume = parseFloat($('radioVolume').value) || 0.85;
+
+  function setHeader(on){
+    $('hdrDot').classList.toggle('on', on);
+    $('hdrTxt').textContent = on ? 'AL AIRE' : 'OFF';
+  }
+
+  function syncMediaSession(state){
+    if (!('mediaSession' in navigator) || !currentStation) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: currentStation.name || 'W Radio',
+      artist: currentStation.tags || 'En vivo',
+      album: 'W Emisora & TV Gratis'
+    });
+    navigator.mediaSession.playbackState = state;
+  }
+
+  function tuneStation(st, index){
+    if (!st) return;
+    currentStation = st;
+    userWantedRadio = true;
+    clearTimeout(reconnectTimer);
+    $('stName').textContent = st.name || 'Emisora';
+    $('stMeta').textContent = st.tags || 'En vivo';
+    $('radioList').querySelectorAll('.item').forEach((x, i) => x.classList.toggle('active', i === index));
+    audio.pause();
+    audio.src = st.url_resolved;
+    audio.load();
+    audio.play().then(() => {
+      $('radioStatus').textContent = 'En vivo (2.º plano): ' + st.name;
+      $('radioPlayPause').textContent = '⏸ Pausa';
+      setHeader(true);
+      syncMediaSession('playing');
+    }).catch(() => {
+      $('radioStatus').textContent = 'Bloqueada o sin señal.';
+      setHeader(false);
+      syncMediaSession('paused');
+    });
+  }
+
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.setActionHandler('play', () => {
+      if (!currentStation && stationList.length) { tuneStation(stationList[0], 0); return; }
+      if (currentStation) { userWantedRadio = true; audio.play().catch(() => {}); }
+    });
+    navigator.mediaSession.setActionHandler('pause', () => { userWantedRadio = false; audio.pause(); });
+    navigator.mediaSession.setActionHandler('stop', () => $('radioStop').click());
+    navigator.mediaSession.setActionHandler('nexttrack', () => {
+      if (!stationList.length) return;
+      const next = (stationList.indexOf(currentStation) + 1) % stationList.length;
+      tuneStation(stationList[next], next);
+    });
+    navigator.mediaSession.setActionHandler('previoustrack', () => {
+      if (!stationList.length) return;
+      const prev = (stationList.indexOf(currentStation) - 1 + stationList.length) % stationList.length;
+      tuneStation(stationList[prev], prev);
+    });
+  }
+
+  audio.addEventListener('play', () => { $('radioPlayPause').textContent = '⏸ Pausa'; setHeader(true); syncMediaSession('playing'); });
+  audio.addEventListener('pause', () => { if (!userWantedRadio) { $('radioPlayPause').textContent = '▶ Play'; setHeader(false); syncMediaSession('paused'); } });
+  audio.addEventListener('stalled', () => {
+    if (!userWantedRadio || !currentStation) return;
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(() => { if (userWantedRadio) { audio.load(); audio.play().catch(() => {}); } }, 2500);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && userWantedRadio && currentStation && audio.paused) {
+      audio.play().catch(() => {});
+    }
+  });
+
+  $('radioVolume').oninput = e => {
+    audio.volume = parseFloat(e.target.value);
+    $('volTxt').textContent = Math.round(audio.volume * 100) + '%';
+  };
+  $('radioPlayPause').onclick = () => {
+    if (!currentStation) {
+      if (stationList.length) tuneStation(stationList[0], 0);
+      else $('radioStatus').textContent = 'Primero presiona Buscar.';
+      return;
+    }
+    if (audio.paused) { userWantedRadio = true; audio.play().catch(() => {}); }
+    else { userWantedRadio = false; audio.pause(); }
+  };
+  $('radioStop').onclick = () => {
+    userWantedRadio = false;
+    clearTimeout(reconnectTimer);
+    audio.pause(); audio.removeAttribute('src'); audio.load();
+    $('radioPlayPause').textContent = '▶ Play';
+    $('radioStatus').textContent = 'Detenida.';
+    setHeader(false);
+    syncMediaSession('none');
+  };
+
+  $('searchStations').onclick = async () => {
+    const q = encodeURIComponent($('radioSearch').value.trim());
+    $('radioStatus').textContent = 'Buscando emisoras...';
+    $('radioList').innerHTML = '';
+    try {
+      const r = await fetch(`https://de1.api.radio-browser.info/json/stations/search?limit=25&hidebroken=true&country=Dominican%20Republic&name=${q}`);
+      stationList = (await r.json()).filter(s => s.url_resolved && /^https?:\/\//i.test(s.url_resolved));
+      $('radioStatus').textContent = `${stationList.length} emisoras encontradas.`;
+      stationList.forEach((st, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'item' + (currentStation && currentStation.url_resolved === st.url_resolved ? ' active' : '');
+        b.innerHTML = `<strong>${escapeHtml(st.name || 'Emisora')}</strong><small>${escapeHtml(st.tags || 'Radio pública')}</small>`;
+        b.onclick = () => tuneStation(st, i);
+        $('radioList').appendChild(b);
+      });
+    } catch (_) {
+      $('radioStatus').textContent = 'Sin conexión para cargar emisoras.';
+    }
+  };
+
+  // --- TV GRATIS (IPTV-ORG + HLS.JS) ---
+  const tvVideo = $('tvVideo');
+  let hls = null, tvChannels = [];
+
+  const STARTER_TV = [
+    { name: 'DW Español', group: 'Noticias', url: 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8' },
+    { name: 'France 24 Español', group: 'Noticias', url: 'https://stream.france24.com/hls/live/2037218/F24_ES_HI_HLS/master.m3u8' },
+    { name: 'NASA TV Public', group: 'Ciencia', url: 'https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8' }
+  ];
+
+  function playTvStream(name, url){
+    if (!url) return;
+    $('tvStatus').textContent = 'Cargando canal: ' + name + '...';
+    if (hls) { hls.destroy(); hls = null; }
+    if (url.includes('.m3u8') && window.Hls && Hls.isSupported()) {
+      hls = new Hls({ enableWorker: true });
+      hls.loadSource(url);
+      hls.attachMedia(tvVideo);
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        tvVideo.play().then(() => { $('tvStatus').textContent = 'Viendo: ' + name; }).catch(() => { $('tvStatus').textContent = 'Listo: toca Play en el video.'; });
+      });
+      hls.on(Hls.Events.ERROR, (_, data) => {
+        if (data.fatal) $('tvStatus').textContent = 'Canal bloqueado por CORS o fuera de línea.';
+      });
+    } else {
+      tvVideo.src = url;
+      tvVideo.play().then(() => { $('tvStatus').textContent = 'Viendo: ' + name; }).catch(() => { $('tvStatus').textContent = 'No se pudo reproducir este enlace.'; });
+    }
+  }
+
+  function renderTvList(){
+    const filter = ($('tvFilter').value || '').trim().toLowerCase();
+    const list = tvChannels.filter(c => !filter || c.name.toLowerCase().includes(filter) || c.group.toLowerCase().includes(filter));
+    const box = $('tvList');
+    box.innerHTML = '';
+    list.slice(0, 60).forEach(ch => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'item';
+      b.innerHTML = `<strong>${escapeHtml(ch.name)}</strong><small>${escapeHtml(ch.group || 'TV Gratis')}</small>`;
+      b.onclick = () => {
+        box.querySelectorAll('.item').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        playTvStream(ch.name, ch.url);
+      };
+      box.appendChild(b);
+    });
+  }
+
+  function parseM3u(text){
+    const lines = text.split(/\r?\n/);
+    const out = [];
+    let cur = null;
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (line.startsWith('#EXTINF:')) {
+        const grp = (line.match(/group-title="([^"]*)"/i) || [])[1] || 'IPTV';
+        const name = (line.split(',').pop() || 'Canal').trim();
+        cur = { name, group: grp, url: '' };
+      } else if (line && !line.startsWith('#') && cur) {
+        cur.url = line;
+        out.push(cur);
+        cur = null;
+      }
+    }
+    return out;
+  }
+
+  $('loadIptv').onclick = async () => {
+    $('tvStatus').textContent = 'Cargando lista IPTV pública...';
+    try {
+      const r = await fetch('https://iptv-org.github.io/iptv/languages/spa.m3u');
+      if (!r.ok) throw new Error('HTTP');
+      const parsed = parseM3u(await r.text());
+      tvChannels = parsed.length ? parsed : STARTER_TV;
+      renderTvList();
+      $('tvStatus').textContent = `${tvChannels.length} canales en español cargados.`;
+    } catch (_) {
+      tvChannels = STARTER_TV;
+      renderTvList();
+      $('tvStatus').textContent = 'Mostrando canales base (sin acceso a lista externa).';
+    }
+  };
+
+  $('tvFilter').oninput = renderTvList;
+  $('playCustomTv').onclick = () => {
+    const u = $('tvCustomUrl').value.trim();
+    if (u) playTvStream('Canal directo', u);
+  };
+
+  tvChannels = STARTER_TV;
+  renderTvList();
+})();
+</script>
+</body>
+</html>
