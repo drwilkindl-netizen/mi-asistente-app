@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radio W Metálica — Global</title>
+  <meta name="theme-color" content="#2C3A47" />
+  <meta name="background-color" content="#18222D" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=18" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=18" />
+  <link rel="manifest" href="./manifest.json?v=18" />
+
+  <style>
+    :root {
+      --bg-deep: #18222D;
+      --steel-dark: #2C3A47;
+      --copper: #E59A6B;
+      --copper-dark: #B86E3E;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100svh;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      border: 2px solid rgba(229, 154, 107, 0.16);
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+    }
+
+    body.playing::before { animation: radioWave 2.6s ease-out infinite; }
+    body.playing::after { animation: radioWave 2.6s ease-out 1.3s infinite; }
+
+    @keyframes radioWave {
+      0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.75; }
+      100% { transform: translate(-50%, -50%) scale(3.5); opacity: 0; }
+    }
+
+    .radio-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      padding-top: 36px;
+    }
+
+    .antenna {
+      position: absolute;
+      top: 20px;
+      left: 12%;
+      width: 65%;
+      height: 6px;
+      background: linear-gradient(90deg, #64748B, #CBD5E1, #475569);
+      border-radius: 99px;
+      transform: rotate(-10deg);
+      transform-origin: left center;
+    }
+
+    .antenna::after {
+      content: "";
+      position: absolute;
+      right: -5px;
+      top: -3px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--copper);
+    }
+
+    body.playing .antenna::after {
+      box-shadow: 0 0 14px var(--copper), 0 0 28px rgba(229, 154, 107, 0.7);
+    }
+
+    .radio-body {
+      position: relative;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.02) 0px,
+          rgba(255, 255, 255, 0.02) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        linear-gradient(155deg, #2C3A47 0%, #1C2733 100%);
+      border: 2px solid rgba(229, 154, 107, 0.48);
+      border-radius: 28px;
+      padding: 20px 18px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .radio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .brand { display: flex; align-items: baseline; gap: 6px; }
+    .brand-mark { font-size: 1.45rem; font-weight: 800; color: var(--copper); }
+    .brand-sub { font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); }
+
+    .led-wrap { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; }
+    .led { width: 10px; height: 10px; border-radius: 50%; background: #334155; }
+    .led.on { background: var(--copper); box-shadow: 0 0 12px var(--copper); animation: ledBlink 1.5s ease-in-out infinite; }
+    @keyframes ledBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    .radio-face {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .speaker {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 5px solid var(--copper);
+      background-color: #141C25;
+      background-image: radial-gradient(#0A0F14 40%, transparent 45%);
+      background-size: 10px 10px;
+    }
+    body.playing .speaker { animation: bassPulse 0.85s ease-in-out infinite; }
+    @keyframes bassPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+
+    .dial {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 5px solid var(--copper);
+      background: radial-gradient(circle, #22303E 0%, #121A22 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .dial-needle {
+      position: absolute;
+      width: 3px;
+      height: 44%;
+      background: var(--copper);
+      top: 6%;
+      left: calc(50% - 1.5px);
+      transform-origin: bottom center;
+      transform: rotate(-35deg);
+      transition: transform 0.35s ease;
+      z-index: 1;
+    }
+    .dial-knob {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E59A6B 0%, #8C4E27 100%);
+      border: 3px solid #18222D;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #18222D;
+    }
+
+    .display {
+      background: #0F1720;
+      border: 1px solid rgba(229, 154, 107, 0.28);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .station-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .freq { font-size: 1.15rem; font-weight: 800; color: var(--copper); }
+    .station-name { font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .eq { display: flex; align-items: flex-end; gap: 4px; height: 24px; flex-shrink: 0; }
+    .eq span { width: 4px; height: 6px; border-radius: 4px; background: var(--copper); }
+    body.playing .eq span:nth-child(1) { animation: eqBar 0.7s ease-in-out infinite alternate; }
+    body.playing .eq span:nth-child(2) { animation: eqBar 0.55s ease-in-out 0.1s infinite alternate; }
+    body.playing .eq span:nth-child(3) { animation: eqBar 0.8s ease-in-out 0.2s infinite alternate; }
+    body.playing .eq span:nth-child(4) { animation: eqBar 0.6s ease-in-out 0.05s infinite alternate; }
+    body.playing .eq span:nth-child(5) { animation: eqBar 0.75s ease-in-out 0.15s infinite alternate; }
+    @keyframes eqBar { 0% { height: 5px; opacity: 0.55; } 100% { height: 24px; opacity: 1; } }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid rgba(229, 154, 107, 0.28);
+      background: #141D27;
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active {
+      background: var(--copper);
+      color: #18222D;
+      border-color: transparent;
+    }
+
+    .station-list {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding-right: 2px;
+    }
+    .station-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #111A24;
+      border: 1px solid rgba(229, 154, 107, 0.16);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-main);
+    }
+    .station-item.active {
+      border-color: var(--copper);
+      background: rgba(229, 154, 107, 0.14);
+    }
+    .station-meta { color: var(--text-muted); font-size: 0.68rem; }
+
+    .controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .slider-row { display: flex; align-items: center; gap: 10px; font-size: 0.74rem; color: var(--text-muted); font-weight: 700; }
+    .slider-row span:first-child { width: 34px; }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--copper); cursor: pointer; }
+
+    .btn-row { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 8px; }
+    .btn {
+      padding: 12px 10px;
+      border: 1px solid rgba(229, 154, 107, 0.3);
+      border-radius: 14px;
+      background: linear-gradient(135deg, #3B4C5E 0%, #24313D 100%);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-power.active {
+      background: linear-gradient(135deg, var(--copper) 0%, var(--copper-dark) 100%);
+      color: #18222D;
+      border-color: transparent;
+    }
+  </style>
+</head>
+<body>
+  <div class="radio-wrapper">
+    <div class="antenna" aria-hidden="true"></div>
+
+    <main class="radio-body">
+      <div class="radio-header">
+        <div class="brand">
+          <span class="brand-mark">W</span>
+          <span class="brand-sub">Radio Global</span>
+        </div>
+        <div class="led-wrap">
+          <span id="ledStatus">Apagada</span>
+          <span class="led" id="ledDot"></span>
+        </div>
+      </div>
+
+      <div class="radio-face">
+        <div class="speaker" id="speaker"></div>
+        <div class="dial">
+          <div class="dial-needle" id="needle"></div>
+          <div class="dial-knob">FM</div>
+        </div>
+      </div>
+
+      <div class="display">
+        <div class="station-info">
+          <span class="freq" id="freqDisplay">92.5 FM</span>
+          <span class="station-name" id="stationDisplay">Selecciona una emisora</span>
+        </div>
+        <div class="eq" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div class="filters" id="regionFilters">
+        <button class="chip active" data-region="Todas" type="button">Todas</button>
+        <button class="chip" data-region="Latina" type="button">Latina / Caribe</button>
+        <button class="chip" data-region="EE. UU." type="button">EE. UU.</button>
+        <button class="chip" data-region="Europa" type="button">Europa</button>
+        <button class="chip" data-region="Asia" type="button">Asia</button>
+        <button class="chip" data-region="Rock" type="button">Rock / Metal</button>
+      </div>
+
+      <div class="station-list" id="stationList"></div>
+
+      <div class="controls">
+        <label class="slider-row">
+          <span>DIAL</span>
+          <input type="range" id="stationSlider" min="0" max="0" step="1" value="0" />
+        </label>
+        <label class="slider-row">
+          <span>VOL</span>
+          <input type="range" id="volume" min="0" max="1" step="0.05" value="0.8" />
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="prevBtn" type="button">◀ Ant</button>
+        <button class="btn btn-power" id="powerBtn" type="button" aria-pressed="false">Encender</button>
+        <button class="btn" id="nextBtn" type="button">Sig ▶</button>
+      </div>
+    </main>
+  </div>
+
+  <audio id="audioPlayer" preload="none" playsinline></audio>
+
+  <script>
+    const ALL_STATIONS = [
+      { freq: "88.5 FM", name: "Salsa / Tropical Global", region: "Latina", urls: ["https://ice1.somafm.com/secretagent-128-mp3", "https://ice2.somafm.com/secretagent-128-mp3"], notes: [261.63, 329.63, 392.0, 493.88] },
+      { freq: "92.5 FM", name: "Groove Salad — Chill", region: "EE. UU.", urls: ["https://ice1.somafm.com/groovesalad-128-mp3", "https://ice2.somafm.com/groovesalad-128-mp3"], notes: [220, 277.18, 329.63, 440] },
+      { freq: "95.1 FM", name: "FIP / París — Eclectica", region: "Europa", urls: ["https://icecast.radiofrance.fr/fip-midfi.mp3", "https://ice1.somafm.com/indiepop-128-mp3"], notes: [293.66, 369.99, 440, 587.33] },
+      { freq: "98.7 FM", name: "Metal Detector — Rock", region: "Rock", urls: ["https://ice1.somafm.com/metal-128-mp3", "https://ice2.somafm.com/metal-128-mp3"], notes: [146.83, 174.61, 220, 293.66] },
+      { freq: "100.3 FM", name: "Tokyo / City Pop & Synth", region: "Asia", urls: ["https://ice1.somafm.com/synphaera-128-mp3", "https://ice2.somafm.com/synphaera-128-mp3"], notes: [329.63, 415.3, 493.88, 659.25] },
+      { freq: "102.9 FM", name: "BBC Radio 1 / UK Pulse", region: "Europa", urls: ["https://ice1.somafm.com/beatblender-128-mp3", "https://ice2.somafm.com/beatblender-128-mp3"], notes: [246.94, 311.13, 369.99, 493.88] },
+      { freq: "104.3 FM", name: "70s Retro — Clásicos", region: "EE. UU.", urls: ["https://ice1.somafm.com/seventies-128-mp3", "https://ice2.somafm.com/seventies-128-mp3"], notes: [261.63, 329.63, 392.0, 523.25] },
+      { freq: "106.5 FM", name: "Dub / Reggae Caribe", region: "Latina", urls: ["https://ice1.somafm.com/dubstep-128-mp3", "https://ice2.somafm.com/dubstep-128-mp3"], notes: [174.61, 220, 261.63, 349.23] }
+    ];
+
+    let filteredStations = [...ALL_STATIONS];
+    let currentIndex = 0;
+    let activeRegion = "Todas";
+    let isPlaying = false;
+    let audioCtx = null;
+    let gainNode = null;
+    let synthTimer = null;
+
+    const audio = document.getElementById("audioPlayer");
+    const stationList = document.getElementById("stationList");
+    const regionFilters = document.getElementById("regionFilters");
+    const stationSlider = document.getElementById("stationSlider");
+    const volumeSlider = document.getElementById("volume");
+    const powerBtn = document.getElementById("powerBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const freqDisplay = document.getElementById("freqDisplay");
+    const stationDisplay = document.getElementById("stationDisplay");
+    const ledDot = document.getElementById("ledDot");
+    const ledStatus = document.getElementById("ledStatus");
+    const needle = document.getElementById("needle");
+
+    audio.volume = parseFloat(volumeSlider.value);
+
+    function renderStations() {
+      stationList.innerHTML = "";
+      filteredStations.forEach((s, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `station-item ${idx === currentIndex ? "active" : ""}`;
+        btn.innerHTML = `<span><strong>${s.freq}</strong> · ${s.name}</span><span class="station-meta">${s.region}</span>`;
+        btn.addEventListener("click", () => {
+          currentIndex = idx;
+          updateUI();
+          playCurrent();
+        });
+        stationList.appendChild(btn);
+      });
+      stationSlider.max = String(Math.max(0, filteredStations.length - 1));
+      stationSlider.value = String(currentIndex);
+    }
+
+    function updateUI(msg) {
+      const s = filteredStations[currentIndex];
+      if (!s) return;
+      freqDisplay.textContent = s.freq;
+      stationDisplay.textContent = msg || `${s.name} (${s.region})`;
+      stationSlider.value = String(currentIndex);
+      const deg = -60 + (currentIndex / Math.max(1, filteredStations.length - 1)) * 120;
+      needle.style.transform = `rotate(${deg}deg)`;
+      document.querySelectorAll(".station-item").forEach((el, i) => {
+        el.classList.toggle("active", i === currentIndex);
+      });
+    }
+
+    function setPlaying(active, msg) {
+      isPlaying = active;
+      document.body.classList.toggle("playing", active);
+      ledDot.classList.toggle("on", active);
+      powerBtn.classList.toggle("active", active);
+      powerBtn.setAttribute("aria-pressed", String(active));
+      powerBtn.textContent = active ? "Apagar" : "Encender";
+      ledStatus.textContent = active ? "Al aire" : "Apagada";
+      if (msg) stationDisplay.textContent = msg;
+    }
+
+    function stopSynth() {
+      if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+      if (gainNode && audioCtx) gainNode.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
+    }
+
+    function startSynth(station) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+        gainNode = audioCtx.createGain();
+        gainNode.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      gainNode.gain.setTargetAtTime(Math.max(0.01, audio.volume * 0.14), audioCtx.currentTime, 0.05);
+
+      stopSynth();
+      let step = 0;
+      synthTimer = setInterval(() => {
+        if (!isPlaying || !audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const noteGain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = station.notes[step % station.notes.length];
+        noteGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        noteGain.gain.exponentialRampToValueAtTime(0.26, audioCtx.currentTime + 0.04);
+        noteGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.34);
+        osc.connect(noteGain);
+        noteGain.connect(gainNode);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.35);
+        step += 1;
+      }, 420);
+    }
+
+    async function tryUrls(urls) {
+      for (const url of urls) {
+        audio.src = url;
+        try {
+          await audio.play();
+          return true;
+        } catch (_) {}
+      }
+      return false;
+    }
+
+    async function playCurrent() {
+      const s = filteredStations[currentIndex];
+      if (!s) return;
+      stopSynth();
+      setPlaying(true, `Conectando ${s.freq}...`);
+      const ok = await tryUrls(s.urls);
+      if (ok) setPlaying(true, `${s.name} · ${s.region}`);
+      else {
+        startSynth(s);
+        setPlaying(true, `${s.name} (Modo local)`);
+      }
+    }
+
+    function stopAudio() {
+      stopSynth();
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      setPlaying(false, "Señal en espera");
+    }
+
+    regionFilters.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      activeRegion = chip.dataset.region;
+      document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c === chip));
+      filteredStations = activeRegion === "Todas"
+        ? [...ALL_STATIONS]
+        : ALL_STATIONS.filter((s) => s.region === activeRegion);
+      currentIndex = 0;
+      renderStations();
+      updateUI();
+      if (isPlaying) playCurrent();
+    });
+
+    powerBtn.addEventListener("click", () => (isPlaying ? stopAudio() : playCurrent()));
+    prevBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex - 1 + filteredStations.length) % filteredStations.length;
+      updateUI();
+      if (isPlaying) playCurrent();
+    });
+    nextBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % filteredStations.length;
+      updateUI();
+      if (isPlaying) playCurrent();
+    });
+    stationSlider.addEventListener("input", () => {
+      currentIndex = parseInt(stationSlider.value, 10);
+      updateUI();
+    });
+    stationSlider.addEventListener("change", () => { if (isPlaying) playCurrent(); });
+    volumeSlider.addEventListener("input", () => {
+      const v = parseFloat(volumeSlider.value);
+      audio.volume = v;
+      if (gainNode && audioCtx) gainNode.gain.setTargetAtTime(Math.max(0.0001, v * 0.14), audioCtx.currentTime, 0.05);
+    });
+
+    renderStations();
+    updateUI();
+  </script>
+</body>
+</html>
