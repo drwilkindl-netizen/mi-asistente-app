@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radio W Metálica — Global & YouTube</title>
+  <meta name="theme-color" content="#2C3A47" />
+  <meta name="background-color" content="#18222D" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=22" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=22" />
+  <link rel="manifest" href="./manifest.json?v=22" />
+
+  <style>
+    :root {
+      --bg-deep: #18222D;
+      --steel-dark: #2C3A47;
+      --copper: #E59A6B;
+      --copper-dark: #B86E3E;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100svh;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ondas radiales animadas al aire */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      border: 2px solid rgba(229, 154, 107, 0.18);
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+    }
+    body.playing::before { animation: radioWave 2.6s ease-out infinite; }
+    body.playing::after { animation: radioWave 2.6s ease-out 1.3s infinite; }
+    @keyframes radioWave {
+      0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.78; }
+      100% { transform: translate(-50%, -50%) scale(3.5); opacity: 0; }
+    }
+
+    .radio-wrapper { position: relative; z-index: 1; width: 100%; max-width: 450px; padding-top: 36px; }
+
+    .antenna {
+      position: absolute;
+      top: 20px;
+      left: 12%;
+      width: 65%;
+      height: 6px;
+      background: linear-gradient(90deg, #64748B, #CBD5E1, #475569);
+      border-radius: 99px;
+      transform: rotate(-10deg);
+      transform-origin: left center;
+      transition: transform 0.35s ease;
+    }
+    .antenna::after {
+      content: "";
+      position: absolute;
+      right: -5px;
+      top: -3px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--copper);
+    }
+    body.playing .antenna { transform: rotate(-15deg); }
+    body.playing .antenna::after { box-shadow: 0 0 14px var(--copper), 0 0 28px rgba(229, 154, 107, 0.75); }
+
+    .radio-body {
+      position: relative;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.02) 0px,
+          rgba(255, 255, 255, 0.02) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        linear-gradient(155deg, #2C3A47 0%, #1C2733 100%);
+      border: 2px solid rgba(229, 154, 107, 0.48);
+      border-radius: 28px;
+      padding: 20px 18px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .screw {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E59A6B, #6E4226);
+      border: 1px solid #121921;
+      opacity: 0.75;
+    }
+    .screw.tl { top: 10px; left: 10px; }
+    .screw.tr { top: 10px; right: 10px; }
+    .screw.bl { bottom: 10px; left: 10px; }
+    .screw.br { bottom: 10px; right: 10px; }
+
+    .radio-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 0 4px; }
+    .brand { display: flex; align-items: baseline; gap: 6px; }
+    .brand-mark { font-size: 1.45rem; font-weight: 800; color: var(--copper); }
+    .brand-sub { font-size: 0.74rem; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); }
+
+    .led-wrap { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; }
+    .led { width: 10px; height: 10px; border-radius: 50%; background: #334155; }
+    .led.on { background: var(--copper); box-shadow: 0 0 12px var(--copper); animation: ledBlink 1.4s ease-in-out infinite; }
+    @keyframes ledBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+    .radio-face { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: center; margin-bottom: 14px; }
+
+    .speaker {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 5px solid var(--copper);
+      background-color: #141C25;
+      background-image: radial-gradient(#0A0F14 40%, transparent 45%);
+      background-size: 10px 10px;
+    }
+    body.playing .speaker { animation: bassPulse 0.85s ease-in-out infinite; }
+    @keyframes bassPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+
+    .dial {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 5px solid var(--copper);
+      background: radial-gradient(circle, #22303E 0%, #121A22 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .dial::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(from -90deg, rgba(229, 154, 107, 0.55) 0deg 2deg, transparent 2deg 15deg);
+      -webkit-mask: radial-gradient(transparent 58%, #000 60%);
+      mask: radial-gradient(transparent 58%, #000 60%);
+    }
+    .dial-needle {
+      position: absolute;
+      width: 3px;
+      height: 44%;
+      background: var(--copper);
+      top: 6%;
+      left: calc(50% - 1.5px);
+      transform-origin: bottom center;
+      transform: rotate(-35deg);
+      transition: transform 0.35s ease;
+      z-index: 1;
+    }
+    .dial-knob {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E59A6B 0%, #8C4E27 100%);
+      border: 3px solid #18222D;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #18222D;
+    }
+
+    .display {
+      background: #0F1720;
+      border: 1px solid rgba(229, 154, 107, 0.28);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .station-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .freq { font-size: 1.15rem; font-weight: 800; color: var(--copper); font-variant-numeric: tabular-nums; }
+    .station-name { font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .diag { font-size: 0.7rem; color: #CBD5E1; margin-bottom: 10px; min-height: 16px; }
+
+    .eq { display: flex; align-items: flex-end; gap: 4px; height: 24px; flex-shrink: 0; }
+    .eq span { width: 4px; height: 6px; border-radius: 4px; background: var(--copper); }
+    body.playing .eq span:nth-child(1) { animation: eqBar 0.7s ease-in-out infinite alternate; }
+    body.playing .eq span:nth-child(2) { animation: eqBar 0.55s ease-in-out 0.1s infinite alternate; }
+    body.playing .eq span:nth-child(3) { animation: eqBar 0.8s ease-in-out 0.2s infinite alternate; }
+    body.playing .eq span:nth-child(4) { animation: eqBar 0.6s ease-in-out 0.05s infinite alternate; }
+    body.playing .eq span:nth-child(5) { animation: eqBar 0.75s ease-in-out 0.15s infinite alternate; }
+    @keyframes eqBar { 0% { height: 5px; opacity: 0.55; } 100% { height: 24px; opacity: 1; } }
+
+    .panel {
+      background: #111A24;
+      border: 1px dashed rgba(229, 154, 107, 0.42);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .panel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .panel-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .panel-row input[type="checkbox"] { accent-color: var(--copper); }
+    .input, .select {
+      flex: 1;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(229, 154, 107, 0.35);
+      background: #0F1720;
+      color: var(--text-main);
+      font-size: 0.76rem;
+    }
+
+    .controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .slider-row { display: flex; align-items: center; gap: 10px; font-size: 0.74rem; color: var(--text-muted); font-weight: 700; }
+    .slider-row span:first-child { width: 34px; }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--copper); cursor: pointer; }
+
+    .btn-row { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .btn-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .btn {
+      padding: 12px 10px;
+      border: 1px solid rgba(229, 154, 107, 0.3);
+      border-radius: 14px;
+      background: linear-gradient(135deg, #3B4C5E 0%, #24313D 100%);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-power.active {
+      background: linear-gradient(135deg, var(--copper) 0%, var(--copper-dark) 100%);
+      color: #18222D;
+      border-color: transparent;
+    }
+    .btn-sub {
+      padding: 8px 9px;
+      font-size: 0.74rem;
+      background: #0F1720;
+      color: var(--copper);
+      text-decoration: none;
+      text-align: center;
+      display: inline-block;
+    }
+    .btn-unlock {
+      width: 100%;
+      padding: 8px;
+      font-size: 0.76rem;
+      background: rgba(229, 154, 107, 0.15);
+      color: var(--copper);
+      border-color: rgba(229, 154, 107, 0.5);
+    }
+    .yt-wrap {
+      display: none;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(229, 154, 107, 0.35);
+    }
+    .yt-wrap iframe { width: 100%; height: 180px; border: 0; display: block; background: #0F1720; }
+  </style>
+</head>
+<body>
+  <div class="radio-wrapper">
+    <div class="antenna" aria-hidden="true"></div>
+
+    <main class="radio-body">
+      <span class="screw tl" aria-hidden="true"></span>
+      <span class="screw tr" aria-hidden="true"></span>
+      <span class="screw bl" aria-hidden="true"></span>
+      <span class="screw br" aria-hidden="true"></span>
+
+      <div class="radio-header">
+        <div class="brand">
+          <span class="brand-mark">W</span>
+          <span class="brand-sub">Radio W Metálica</span>
+        </div>
+        <div class="led-wrap">
+          <span id="ledStatus">Apagada</span>
+          <span class="led" id="ledDot"></span>
+        </div>
+      </div>
+
+      <div class="radio-face">
+        <div class="speaker" id="speaker"></div>
+        <div class="dial">
+          <div class="dial-needle" id="needle"></div>
+          <div class="dial-knob">FM</div>
+        </div>
+      </div>
+
+      <div class="display">
+        <div class="station-info">
+          <span class="freq" id="freqDisplay">92.5 FM</span>
+          <span class="station-name" id="stationDisplay">Selecciona una emisora</span>
+        </div>
+        <div class="eq" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="diag" id="diagText">Estado: listo para reproducir</div>
+
+      <!-- 1) Desbloqueador de stream + proxy CORS -->
+      <div class="panel">
+        <div class="panel-row">
+          <label>
+            <input type="checkbox" id="useProxyToggle" />
+            Proxy CORS si falla el stream
+          </label>
+          <span id="unlockBadge">🔒 Bloqueado</span>
+        </div>
+        <button class="btn btn-unlock" id="unlockBtn" type="button">🔓 Desbloquear stream y audio</button>
+      </div>
+
+      <!-- 2) Buscador de emisoras libres (Radio Browser) -->
+      <div class="panel">
+        <div class="panel-row">
+          <input class="input" id="radioQuery" type="text" placeholder="Buscar: merengue, salsa, rock, DO..." />
+          <button class="btn btn-sub" id="searchStationsBtn" type="button">🔎 Buscar</button>
+        </div>
+        <div class="panel-row">
+          <select class="select" id="foundStationsSelect">
+            <option value="">Emisoras libres (cargando...)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 3) Puente de YouTube -->
+      <div class="panel">
+        <div class="panel-row">
+          <input class="input" id="ytInput" type="text" placeholder="URL o ID de YouTube (ej: TYXpPxwBsXM)" />
+          <button class="btn btn-sub" id="ytLoadBtn" type="button">▶ YouTube</button>
+        </div>
+        <div class="yt-wrap" id="ytPlayerWrap">
+          <iframe id="ytFrame" src="" title="YouTube Radio" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label class="slider-row">
+          <span>DIAL</span>
+          <input type="range" id="stationSlider" min="0" max="4" step="1" value="0" />
+        </label>
+        <label class="slider-row">
+          <span>VOL</span>
+          <input type="range" id="volume" min="0" max="1" step="0.05" value="0.9" />
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="prevBtn" type="button">◀ Ant</button>
+        <button class="btn btn-power" id="powerBtn" type="button" aria-pressed="false">Encender</button>
+        <button class="btn" id="nextBtn" type="button">Sig ▶</button>
+      </div>
+
+      <div class="btn-tools">
+        <button class="btn btn-sub" id="wavTestBtn" type="button">🔊 WAV local</button>
+        <button class="btn btn-sub" id="synthTestBtn" type="button">🎛 Sintetizador</button>
+      </div>
+      <a class="btn btn-sub" id="openStreamLink" href="https://ice1.somafm.com/groovesalad-128-mp3" target="_blank" rel="noopener" style="width:100%;">
+        Abrir stream en pestaña nueva ↗
+      </a>
+    </main>
+  </div>
+
+  <audio id="audioPlayer" preload="none" playsinline></audio>
+
+  <script>
+    const STATIONS = [
+      { freq: "92.5 FM", name: "Groove Salad — SomaFM", region: "EE. UU.", urls: ["https://ice1.somafm.com/groovesalad-128-mp3", "https://ice2.somafm.com/groovesalad-128-mp3"], notes: [220, 277.18, 329.63, 440] },
+      { freq: "95.1 FM", name: "FIP — París", region: "Europa", urls: ["https://icecast.radiofrance.fr/fip-midfi.mp3", "https://ice1.somafm.com/indiepop-128-mp3"], notes: [293.66, 369.99, 440, 587.33] },
+      { freq: "98.7 FM", name: "Metal Detector — Rock", region: "Global", urls: ["https://ice1.somafm.com/metal-128-mp3", "https://ice2.somafm.com/metal-128-mp3"], notes: [146.83, 174.61, 220, 293.66] },
+      { freq: "101.9 FM", name: "Drone Zone — Ambient", region: "Global", urls: ["https://ice1.somafm.com/dronezone-128-mp3", "https://ice2.somafm.com/dronezone-128-mp3"], notes: [130.81, 196.0, 261.63, 329.63] },
+      { freq: "104.3 FM", name: "70s Retro — Clásicos", region: "EE. UU.", urls: ["https://ice1.somafm.com/seventies-128-mp3", "https://ice2.somafm.com/seventies-128-mp3"], notes: [261.63, 329.63, 392.0, 523.25] }
+    ];
+
+    const RADIO_BROWSER_MIRRORS = [
+      "https://de1.api.radio-browser.info",
+      "https://nl1.api.radio-browser.info",
+      "https://at1.api.radio-browser.info"
+    ];
+
+    const CORS_PROXIES = [
+      (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+      (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`
+    ];
+
+    const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
+    const audio = document.getElementById("audioPlayer");
+    const powerBtn = document.getElementById("powerBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const unlockBadge = document.getElementById("unlockBadge");
+    const useProxyToggle = document.getElementById("useProxyToggle");
+    const radioQueryInput = document.getElementById("radioQuery");
+    const searchStationsBtn = document.getElementById("searchStationsBtn");
+    const foundStationsSelect = document.getElementById("foundStationsSelect");
+    const ytInput = document.getElementById("ytInput");
+    const ytLoadBtn = document.getElementById("ytLoadBtn");
+    const ytPlayerWrap = document.getElementById("ytPlayerWrap");
+    const ytFrame = document.getElementById("ytFrame");
+    const wavTestBtn = document.getElementById("wavTestBtn");
+    const synthTestBtn = document.getElementById("synthTestBtn");
+    const openStreamLink = document.getElementById("openStreamLink");
+    const stationSlider = document.getElementById("stationSlider");
+    const volumeSlider = document.getElementById("volume");
+    const freqDisplay = document.getElementById("freqDisplay");
+    const stationDisplay = document.getElementById("stationDisplay");
+    const diagText = document.getElementById("diagText");
+    const ledDot = document.getElementById("ledDot");
+    const ledStatus = document.getElementById("ledStatus");
+    const needle = document.getElementById("needle");
+
+    let currentIndex = 0;
+    let isPlaying = false;
+    let audioCtx = null;
+    let masterGain = null;
+    let synthTimer = null;
+
+    audio.volume = parseFloat(volumeSlider.value);
+
+    function createLoopWavUrl(freq = 293.66, seconds = 2) {
+      const sampleRate = 22050;
+      const length = sampleRate * seconds;
+      const buffer = new ArrayBuffer(44 + length * 2);
+      const view = new DataView(buffer);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + length * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, length * 2, true);
+
+      for (let i = 0; i < length; i++) {
+        const t = i / sampleRate;
+        const env = 0.45 + 0.55 * Math.sin(Math.PI * 2 * 1.5 * t);
+        const sample = Math.sin(Math.PI * 2 * freq * t) * 0.28 * env;
+        view.setInt16(44 + i * 2, sample * 32767, true);
+      }
+      return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+    }
+
+    const localWavUrl = createLoopWavUrl(293.66, 2);
+
+    function ensureAudioContext() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) {
+        audioCtx = new Ctx();
+        masterGain = audioCtx.createGain();
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      masterGain.gain.setTargetAtTime(Math.max(0.02, audio.volume * 0.28), audioCtx.currentTime, 0.03);
+      return audioCtx;
+    }
+
+    function stopSynth() {
+      if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+      if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.04);
+    }
+
+    function clearYouTube() {
+      ytFrame.src = "";
+      ytPlayerWrap.style.display = "none";
+    }
+
+    function syncSelect() {
+      foundStationsSelect.innerHTML = STATIONS.map(
+        (st, idx) => `<option value="${idx}">${st.name} (${st.region})</option>`
+      ).join("");
+      foundStationsSelect.value = String(currentIndex);
+      stationSlider.max = String(Math.max(0, STATIONS.length - 1));
+      stationSlider.value = String(currentIndex);
+    }
+
+    function updateUI(msg) {
+      const s = STATIONS[currentIndex];
+      if (!s) return;
+      freqDisplay.textContent = s.freq;
+      stationDisplay.textContent = msg || `${s.name} · ${s.region}`;
+      openStreamLink.href = s.urls[0] || "#";
+      openStreamLink.textContent = "Abrir stream en pestaña nueva ↗";
+      stationSlider.value = String(currentIndex);
+      foundStationsSelect.value = String(currentIndex);
+      const deg = -60 + (currentIndex / Math.max(1, STATIONS.length - 1)) * 120;
+      needle.style.transform = `rotate(${deg}deg)`;
+    }
+
+    function setPlaying(active, statusMsg, diagMsg) {
+      isPlaying = active;
+      document.body.classList.toggle("playing", active);
+      ledDot.classList.toggle("on", active);
+      powerBtn.classList.toggle("active", active);
+      powerBtn.setAttribute("aria-pressed", String(active));
+      powerBtn.textContent = active ? "Apagar" : "Encender";
+      ledStatus.textContent = active ? "Al aire" : "Apagada";
+      if (statusMsg) stationDisplay.textContent = statusMsg;
+      if (diagMsg) diagText.textContent = diagMsg;
+    }
+
+    function startSynth(station) {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      stopSynth();
+      let step = 0;
+      const playNote = () => {
+        if (!isPlaying || !audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const noteGain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = station.notes[step % station.notes.length];
+        noteGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        noteGain.gain.exponentialRampToValueAtTime(0.45, audioCtx.currentTime + 0.03);
+        noteGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.36);
+        osc.connect(noteGain);
+        noteGain.connect(masterGain);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.38);
+        step += 1;
+      };
+      playNote();
+      synthTimer = setInterval(playNote, 430);
+    }
+
+    function tryStreamWithTimeout(url, ms = 6000) {
+      return new Promise((resolve) => {
+        let settled = false;
+        const done = (ok) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          audio.removeEventListener("playing", onOk);
+          audio.removeEventListener("error", onErr);
+          resolve(ok);
+        };
+        const onOk = () => done(true);
+        const onErr = () => done(false);
+        const timer = setTimeout(() => done(false), ms);
+
+        audio.loop = false;
+        audio.addEventListener("playing", onOk, { once: true });
+        audio.addEventListener("error", onErr, { once: true });
+        audio.src = url;
+        audio.play().catch(() => done(false));
+      });
+    }
+
+    async function unlockAudioAndStream() {
+      try {
+        ensureAudioContext();
+        audio.src = SILENT_WAV;
+        await audio.play();
+        audio.pause();
+        unlockBadge.textContent = "🔓 Desbloqueado";
+        diagText.textContent = "Estado: canal multimedia desbloqueado";
+        return true;
+      } catch (_) {
+        unlockBadge.textContent = "⚠️ Silencio/Bloqueo";
+        diagText.textContent = "Estado: revisa el modo silencio o volumen del dispositivo";
+        return false;
+      }
+    }
+
+    async function playCurrent() {
+      const s = STATIONS[currentIndex];
+      if (!s) return;
+      clearYouTube();
+      ensureAudioContext();
+      stopSynth();
+      setPlaying(true, `Conectando ${s.freq}...`, "Estado: probando stream directo...");
+
+      for (const url of s.urls) {
+        const ok = await tryStreamWithTimeout(url, 6000);
+        if (ok && isPlaying) {
+          unlockBadge.textContent = "🔓 En vivo";
+          setPlaying(true, `${s.name} · ${s.region}`, "Estado: stream en vivo activo");
+          return;
+        }
+      }
+
+      if (isPlaying && useProxyToggle.checked) {
+        setPlaying(true, `Desbloqueando ${s.freq}...`, "Estado: intentando vía proxy CORS...");
+        for (const url of s.urls) {
+          for (const wrap of CORS_PROXIES) {
+            const ok = await tryStreamWithTimeout(wrap(url), 6000);
+            if (ok && isPlaying) {
+              unlockBadge.textContent = "🔓 Vía proxy";
+              setPlaying(true, `${s.name} · ${s.region}`, "Estado: stream desbloqueado vía proxy CORS");
+              return;
+            }
+          }
+        }
+      }
+
+      if (isPlaying) {
+        startSynth(s);
+        setPlaying(true, `${s.name} (Sintetizador)`, "Estado: stream bloqueado/sin red → sintetizador activo");
+      }
+    }
+
+    function stopAll() {
+      stopSynth();
+      clearYouTube();
+      audio.pause();
+      audio.loop = false;
+      audio.removeAttribute("src");
+      audio.load();
+      setPlaying(false, "Señal en espera", "Estado: apagada");
+    }
+
+    async function fetchJsonWithTimeout(url, ms = 5500) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    async function searchFreeStations(query = "") {
+      const clean = encodeURIComponent(query.trim());
+      const params = clean
+        ? `name=${clean}&hidebroken=true&order=votes&reverse=true&limit=25`
+        : `countrycode=DO&hidebroken=true&order=clickcount&reverse=true&limit=25`;
+
+      diagText.textContent = "Estado: buscando emisoras libres...";
+      for (const host of RADIO_BROWSER_MIRRORS) {
+        try {
+          const data = await fetchJsonWithTimeout(`${host}/json/stations/search?${params}`, 5500);
+          const valid = (Array.isArray(data) ? data : [])
+            .map((st) => ({
+              freq: st.bitrate ? `${st.bitrate}k` : "WEB",
+              name: (st.name || "Emisora libre").trim(),
+              region: st.countrycode || "Libre",
+              urls: [st.url_resolved, st.url].filter((u) => typeof u === "string" && u.startsWith("https://")),
+              notes: [220, 277.18, 329.63, 440]
+            }))
+            .filter((st) => st.urls.length > 0);
+
+          if (valid.length > 0) {
+            STATIONS.splice(0, STATIONS.length, ...valid.slice(0, 25));
+            currentIndex = 0;
+            syncSelect();
+            updateUI();
+            diagText.textContent = `Estado: ${STATIONS.length} emisoras libres listas`;
+            return;
+          }
+        } catch (_) {}
+      }
+      diagText.textContent = "Estado: directorio no disponible; usando emisoras base";
+    }
+
+    function extractYouTubeId(input = "") {
+      const raw = input.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+      const m = raw.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : "";
+    }
+
+    function playYouTube(input) {
+      const id = extractYouTubeId(input);
+      if (!id) {
+        diagText.textContent = "Estado: pega un enlace o ID válido de YouTube";
+        return;
+      }
+      stopSynth();
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+
+      ytPlayerWrap.style.display = "block";
+      ytFrame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+      openStreamLink.href = `https://www.youtube.com/watch?v=${id}`;
+      openStreamLink.textContent = "Abrir en YouTube app / pestaña ↗";
+      freqDisplay.textContent = "YT LIVE";
+      setPlaying(true, `YouTube · ${id}`, "Estado: conectado vía embed oficial de YouTube");
+    }
+
+    unlockBtn.addEventListener("click", async () => {
+      await unlockAudioAndStream();
+      useProxyToggle.checked = true;
+      if (isPlaying) playCurrent();
+    });
+
+    searchStationsBtn.addEventListener("click", () => searchFreeStations(radioQueryInput.value));
+    radioQueryInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); searchFreeStations(radioQueryInput.value); }
+    });
+    foundStationsSelect.addEventListener("change", () => {
+      const idx = parseInt(foundStationsSelect.value, 10);
+      if (!Number.isNaN(idx) && STATIONS[idx]) {
+        currentIndex = idx;
+        updateUI();
+        if (isPlaying) playCurrent();
+      }
+    });
+
+    ytLoadBtn.addEventListener("click", () => playYouTube(ytInput.value));
+    ytInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); playYouTube(ytInput.value); }
+    });
+
+    powerBtn.addEventListener("click", () => (isPlaying ? stopAll() : playCurrent()));
+    prevBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex - 1 + STATIONS.length) % STATIONS.length;
+      updateUI();
+      if (isPlaying) playCurrent();
+    });
+    nextBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % STATIONS.length;
+      updateUI();
+      if (isPlaying) playCurrent();
+    });
+
+    stationSlider.addEventListener("input", () => {
+      currentIndex = parseInt(stationSlider.value, 10);
+      updateUI();
+    });
+    stationSlider.addEventListener("change", () => { if (isPlaying) playCurrent(); });
+
+    volumeSlider.addEventListener("input", () => {
+      const v = parseFloat(volumeSlider.value);
+      audio.volume = v;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(Math.max(0.0001, v * 0.28), audioCtx.currentTime, 0.04);
+      }
+    });
+
+    wavTestBtn.addEventListener("click", async () => {
+      clearYouTube();
+      stopSynth();
+      audio.pause();
+      audio.loop = true;
+      audio.src = localWavUrl;
+      audio.volume = parseFloat(volumeSlider.value);
+      try {
+        await audio.play();
+        setPlaying(true, "WAV local activo", "Estado: audio local garantizado sonando");
+      } catch (_) {
+        diagText.textContent = "Estado: revisa modo silencio o Bluetooth";
+      }
+    });
+
+    synthTestBtn.addEventListener("click", () => {
+      clearYouTube();
+      audio.pause();
+      setPlaying(true, `${STATIONS[currentIndex].name} (Sintetizador)`, "Estado: prueba Web Audio directa");
+      startSynth(STATIONS[currentIndex]);
+    });
+
+    syncSelect();
+    updateUI();
+    searchFreeStations("");
+  </script>
+</body>
+</html>
