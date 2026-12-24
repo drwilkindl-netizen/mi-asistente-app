@@ -1,4 +1,4 @@
-const CACHE_NAME = "asistente-personal-v5";
+const CACHE_NAME = "w-emisora-v5";
 const ASSETS = [
   "./",
   "./index.html",
