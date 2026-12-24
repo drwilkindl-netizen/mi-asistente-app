@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f172a'/%3E%3Ccircle cx='256' cy='256' r='160' fill='%23e11d48'/%3E%3Ctext x='256' y='285' text-anchor='middle' fill='%23fff' font-family='Arial,sans-serif' font-size='140' font-weight='900'%3EW%3C/text%3E%3C/svg%3E">
+<title>W · Carteles & Emisora</title>
+<style>
+:root{
+  --bg:#090d16;--card:#131a2b;--line:#232d45;--ink:#f8fafc;--muted:#94a3b8;
+  --accent:#fb923c;--cyan:#22d3ee;--ok:#4ade80;--off:#fb7185;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:radial-gradient(circle at top,#1e1b4b,#090d16 65%);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+body{padding-bottom:84px}
+header{
+  position:sticky;top:0;z-index:40;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px
+}
+.brand{font-weight:900;font-size:18px;white-space:nowrap}
+.brand span{color:var(--accent)}
+.pill{
+  font-size:11px;font-weight:800;background:#090d16;border:1px solid #334155;
+  color:#cbd5e1;padding:5px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--off)}
+.dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+
+.main{padding:12px;max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.panel{display:none;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.panel.active{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-size:11px;font-weight:800;color:#cbd5e1;margin:6px 0 3px}
+input[type="text"],select,input[type="range"]{
+  width:100%;border:1.5px solid #334155;border-radius:10px;
+  padding:10px;font-size:14px;background:#090d16;color:#fff;font-family:inherit
+}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn,.file-btn{
+  border:0;border-radius:12px;padding:11px 10px;font-size:13px;font-weight:900;
+  color:#fff;cursor:pointer;flex:1 1 30%;text-align:center;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:transform .09s
+}
+.btn:active,.file-btn:active{transform:scale(.96)}
+.btn.find{background:linear-gradient(135deg,#0ea5e9,#0284c7)}
+.btn.paste{background:linear-gradient(135deg,#7c3aed,#4f46e5)}
+.btn.make{background:linear-gradient(135deg,#e11d48,#f97316);flex:1 1 100%;padding:13px}
+.file-btn{background:#1e293b;border:1px solid #475569;color:#e2e8f0}
+.btn.print{background:#334155}
+.btn.png{background:#0369a1}
+.btn.wa{background:#16a34a}
+.btn.teal{background:#0f766e}
+.btn.dark{background:#1e293b;border:1px solid #334155}
+
+.paste-zone{
+  margin-top:10px;padding:12px;border:2px dashed #475569;border-radius:12px;
+  background:#090d16;text-align:center;font-size:12px;font-weight:700;color:#cbd5e1;
+  cursor:pointer;outline:none
+}
+.paste-zone:focus,.paste-zone.over{border-color:var(--ok);background:#052e16;color:#fff}
+
+.status{font-size:12px;color:var(--cyan);font-weight:700;margin-top:8px;text-align:center;min-height:18px}
+.status.err{color:var(--off)}
+.img-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.img-picker img{width:100%;height:74px;object-fit:cover;border-radius:10px;border:2px solid #334155;cursor:pointer;background:#090d16}
+.img-picker img.picked{border-color:var(--ok);box-shadow:0 0 0 2px #0f766e}
+
+/* Cartel generado */
+.poster-wrap{margin-top:12px}
+.poster-sheet{
+  font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+  border-radius:18px;overflow:hidden;border:4px solid #0f172a;
+  background:#0f172a;color:#fff;text-align:center;
+  box-shadow:0 14px 30px rgba(0,0,0,.45);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+.poster-bg{
+  position:relative;min-height:430px;display:flex;flex-direction:column;
+  justify-content:space-between;padding:24px 20px;
+  background-color:#0f172a;background-size:cover;background-position:center
+}
+.poster-bg::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(15,23,42,.58),rgba(15,23,42,.78) 55%,rgba(15,23,42,.94))
+}
+.poster-bg > *{position:relative;z-index:1}
+.poster-badge{display:inline-block;margin:0 auto;padding:6px 14px;border-radius:999px;font-size:10pt;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:#fff}
+.poster-title{margin:12px 0 6px;font-size:26pt;line-height:1.06;font-weight:900;text-transform:uppercase;text-shadow:0 4px 18px rgba(0,0,0,.6);color:#fff}
+.poster-sub{margin:0 auto;max-width:92%;font-size:12.5pt;line-height:1.3;font-weight:700;color:#e2e8f0}
+.poster-img-wrap img{width:100%;max-height:225px;object-fit:cover;border-radius:12px;border:3px solid rgba(255,255,255,.5);margin:14px auto;display:block;background:#1e293b}
+.poster-info{background:rgba(15,23,42,.86);border:1.5px solid rgba(255,255,255,.25);border-radius:14px;padding:12px 14px;font-size:11.5pt;font-weight:800}
+.poster-cta{display:inline-block;margin:10px auto 0;padding:10px 22px;border-radius:12px;font-size:12pt;font-weight:900;text-transform:uppercase;color:#fff}
+
+/* Emisora */
+.radio-screen{background:#090d16;border:1.5px solid #334155;border-radius:16px;padding:14px;text-align:center}
+.st-name{font-size:18px;font-weight:900;margin:6px 0 2px}
+.st-meta{font-size:12px;color:var(--muted);font-weight:700}
+.radio-list{max-height:280px;overflow:auto;display:grid;gap:6px;margin-top:10px}
+.station{
+  text-align:left;background:#090d16;color:#fff;border:1.5px solid #232d45;
+  border-radius:12px;padding:10px 12px;font-size:13px;cursor:pointer
+}
+.station.active{border-color:var(--ok);background:#052e16}
+.station small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+
+.dock{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:#0f172a;border-top:1px solid var(--line);
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  display:grid;grid-template-columns:1fr 1fr;gap:10px
+}
+.dock button{
+  border:0;border-radius:14px;background:#1e293b;color:#cbd5e1;
+  padding:12px;font-size:14px;font-weight:900;cursor:pointer
+}
+.dock button.on{background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff}
+@media(max-width:480px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">W · <span>Carteles & Emisora</span></div>
+  <div class="pill"><span class="dot" id="hdrDot"></span> <span id="hdrTxt">RADIO OFF</span></div>
+</header>
+
+<div class="main">
+  <!-- FUNCIÓN 1: CARTELES -->
+  <section class="panel active" id="panelPoster">
+    <div class="grid2">
+      <div>
+        <label for="psTitle">Título principal</label>
+        <input type="text" id="psTitle" placeholder="Ej: GRAN JORNADA MÉDICA">
+      </div>
+      <div>
+        <label for="psBadge">Etiqueta superior</label>
+        <input type="text" id="psBadge" placeholder="Ej: GRATIS · HOY · AVISO">
+      </div>
+      <div>
+        <label for="psPalette">Estilo de color</label>
+        <select id="psPalette">
+          <option value="#e11d48|#f97316|#9f1239">Rojo Impacto</option>
+          <option value="#0f766e|#0ea5e9|#115e59">Verde Salud</option>
+          <option value="#7c3aed|#ec4899|#4c1d95">Morado Evento</option>
+          <option value="#eab308|#f97316|#1e293b">Dorado Oferta</option>
+        </select>
+      </div>
+      <div>
+        <label for="psCta">Llamado a la acción</label>
+        <input type="text" id="psCta" value="¡Te esperamos!">
+      </div>
+    </div>
+
+    <label for="psSub">Subtítulo o mensaje central</label>
+    <input type="text" id="psSub" placeholder="Ej: Consultas, orientación y prevención para toda la familia">
+
+    <label for="psInfo">Fecha, lugar y contacto</label>
+    <input type="text" id="psInfo" placeholder="Ej: Sábado 9:00 AM · Santo Domingo · Tel: 809-000-0000">
+
+    <!-- ZONA PARA PEGAR IMAGEN -->
+    <div class="paste-zone" id="pasteZone" tabindex="0">
+      📋 Toca aquí y pega una imagen (Ctrl + V), arrástrala aquí o usa el botón "Pegar".
+    </div>
+
+    <div class="row">
+      <button type="button" class="btn paste" id="psPasteBtn">📋 Pegar</button>
+      <button type="button" class="btn find" id="psFindImgs">🔎 Buscar</button>
+      <label class="file-btn">🖼 Subir<input type="file" id="psFile" accept="image/*" hidden></label>
+      <button type="button" class="btn make" id="psGenerate">📣 Crear Cartel</button>
+    </div>
+
+    <div class="status" id="psStatus">Pega, busca o sube una imagen y toca Crear Cartel.</div>
+    <div class="img-picker" id="psImgPicker"></div>
+
+    <div class="poster-wrap" id="posterOutput"></div>
+
+    <div class="row" id="posterActions" style="display:none">
+      <button type="button" class="btn png" id="psPng">⬇ PNG</button>
+      <button type="button" class="btn print" id="psPrint">🖨 Imprimir / PDF</button>
+      <button type="button" class="btn wa" id="psShare">📲 WhatsApp</button>
+    </div>
+  </section>
+
+  <!-- FUNCIÓN 2: EMISORA EN SEGUNDO PLANO -->
+  <section class="panel" id="panelRadio">
+    <div class="radio-screen">
+      <div class="st-meta">RADIO EN VIVO · SEGUNDO PLANO</div>
+      <div class="st-name" id="stName">Elige una emisora</div>
+      <div class="st-meta" id="stMeta">Presiona Buscar para cargar emisoras</div>
+      <div class="row">
+        <button type="button" class="btn teal" id="radioPlayPause">▶ Play</button>
+        <button type="button" class="btn dark" id="radioStop">⏹ Stop</button>
+      </div>
+      <label for="radioVolume" style="margin-top:10px;text-align:left">Volumen: <span id="volTxt">85%</span></label>
+      <input type="range" id="radioVolume" min="0" max="1" step="0.05" value="0.85">
+    </div>
+
+    <div class="row">
+      <input type="text" id="radioSearch" placeholder="Buscar emisora (ej: z101, salsa, merengue)..." style="flex:1 1 65%">
+      <button type="button" class="btn find" id="searchStations" style="flex:0 0 auto;padding:10px 14px">Buscar</button>
+    </div>
+
+    <div class="status" id="radioStatus">Listo para reproducir en segundo plano.</div>
+    <div class="radio-list" id="radioList"></div>
+  </section>
+</div>
+
+<nav class="dock" aria-label="Navegación principal">
+  <button type="button" class="on" data-tab="panelPoster">📣 Carteles</button>
+  <button type="button" data-tab="panelRadio">📻 Emisora</button>
+</nav>
+
+<audio id="radioAudio" preload="none" playsinline x-webkit-airplay="allow" crossorigin="anonymous"></audio>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const cssAttr = s => String(s).replace(/['"\\]/g, '');
+
+  document.querySelectorAll('.dock button[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.dock button').forEach(b => b.classList.remove('on'));
+      $(btn.dataset.tab).classList.add('active');
+      btn.classList.add('on');
+    });
+  });
+
+  // --- CARTELES ---
+  let posterImgs = [], pickedPsImg = '', currentPosterData = null;
+
+  function setPsStatus(msg, isErr=false){
+    const el = $('psStatus');
+    el.textContent = msg;
+    el.className = 'status' + (isErr ? ' err' : '');
+  }
+
+  function addCustomImage(dataUrl, label='Imagen pegada'){
+    pickedPsImg = dataUrl;
+    posterImgs = [{ url: dataUrl, title: label }, ...posterImgs.filter(x => x.url !== dataUrl)];
+    renderPicker();
+    if (currentPosterData) {
+      currentPosterData.imgUrl = dataUrl;
+      paintPoster(currentPosterData);
+    }
+    setPsStatus(`${label} lista en el cartel.`);
+  }
+
+  function readImageBlob(blob, label){
+    const reader = new FileReader();
+    reader.onload = () => addCustomImage(reader.result, label);
+    reader.readAsDataURL(blob);
+  }
+
+  // Botón Pegar desde el portapapeles
+  $('psPasteBtn').onclick = async () => {
+    if (!navigator.clipboard || !navigator.clipboard.read) {
+      $('pasteZone').focus();
+      setPsStatus('Toca el cuadro punteado y presiona Ctrl + V o "Pegar".', true);
+      return;
+    }
+    try {
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const imgType = item.types.find(t => t.startsWith('image/'));
+        if (imgType) {
+          const blob = await item.getType(imgType);
+          readImageBlob(blob, 'Imagen pegada');
+          return;
+        }
+      }
+      setPsStatus('No hay una imagen copiada en el portapapeles.', true);
+    } catch (_) {
+      $('pasteZone').focus();
+      setPsStatus('Permite el acceso al portapapeles o usa Ctrl + V.', true);
+    }
+  };
+
+  // Pegar con Ctrl+V en cualquier parte del panel de carteles
+  document.addEventListener('paste', e => {
+    if (!$('panelPoster').classList.contains('active')) return;
+    const items = e.clipboardData?.items || [];
+    for (const item of items) {
+      if (item.type && item.type.startsWith('image/')) {
+        e.preventDefault();
+        const blob = item.getAsFile();
+        if (blob) readImageBlob(blob, 'Imagen pegada');
+        return;
+      }
+    }
+  });
+
+  // Arrastrar y soltar en la zona punteada
+  const pz = $('pasteZone');
+  pz.addEventListener('dragover', e => { e.preventDefault(); pz.classList.add('over'); });
+  pz.addEventListener('dragleave', () => pz.classList.remove('over'));
+  pz.addEventListener('drop', e => {
+    e.preventDefault();
+    pz.classList.remove('over');
+    const file = [...(e.dataTransfer?.files || [])].find(f => f.type.startsWith('image/'));
+    if (file) readImageBlob(file, file.name);
+  });
+
+  function makeSvgArt(label, c1, c2, variant=0){
+    const safe = String(label || 'AVISO').replace(/[<>&"]/g, '').slice(0, 24);
+    const shapes = [
+      `<circle cx="660" cy="110" r="130" fill="rgba(255,255,255,0.16)"/><circle cx="150" cy="390" r="95" fill="rgba(255,255,255,0.12)"/>`,
+      `<polygon points="800,0 520,0 760,450 800,450" fill="rgba(255,255,255,0.16)"/><circle cx="140" cy="95" r="80" fill="rgba(255,255,255,0.14)"/>`,
+      `<rect x="530" y="-40" width="290" height="290" rx="48" transform="rotate(18 675 105)" fill="rgba(255,255,255,0.15)"/>`
+    ][variant % 3];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/>${shapes}<text x="54" y="218" fill="#fff" font-family="Arial,sans-serif" font-size="56" font-weight="900">${safe}</text><text x="54" y="276" fill="rgba(255,255,255,0.9)" font-family="Arial,sans-serif" font-size="26" font-weight="700">Cartel W · Imagen alusiva</text></svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  async function fetchImages(query, c1, c2){
+    const fallback = [0,1,2].map(v => ({ url: makeSvgArt(query, c1, c2, v), title: query }));
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 6000);
+      const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(query.trim())}&gsrlimit=6&prop=imageinfo&iiprop=url|mime&iiurlwidth=800&format=json&origin=*`;
+      const r = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(t);
+      if (!r.ok) return fallback;
+      const data = await r.json();
+      const list = Object.values(data?.query?.pages || {})
+        .map(p => {
+          const info = p.imageinfo?.[0];
+          if (!info || !/^image\/(jpeg|png|webp)$/i.test(info.mime || '')) return null;
+          return { url: info.thumburl || info.url, title: (p.title || '').replace(/^File:/i, '') };
+        })
+        .filter(Boolean);
+      return list.length ? list.concat(fallback.slice(0, 2)) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function renderPicker(){
+    const box = $('psImgPicker');
+    box.innerHTML = '';
+    posterImgs.forEach(obj => {
+      const im = document.createElement('img');
+      im.src = obj.url;
+      im.alt = obj.title;
+      im.loading = 'lazy';
+      im.onerror = () => {
+        const [c1, c2] = $('psPalette').value.split('|');
+        im.src = makeSvgArt(obj.title || 'AVISO', c1, c2, 1);
+      };
+      if (pickedPsImg === obj.url) im.classList.add('picked');
+      im.onclick = () => {
+        pickedPsImg = obj.url;
+        box.querySelectorAll('img').forEach(x => x.classList.remove('picked'));
+        im.classList.add('picked');
+        if (currentPosterData) {
+          currentPosterData.imgUrl = obj.url;
+          paintPoster(currentPosterData);
+        }
+        setPsStatus('Imagen seleccionada.');
+      };
+      box.appendChild(im);
+    });
+  }
+
+  $('psFile').onchange = e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    readImageBlob(f, f.name);
+    e.target.value = '';
+  };
+
+  $('psFindImgs').onclick = async () => {
+    const title = $('psTitle').value.trim() || 'Evento';
+    const [c1, c2] = $('psPalette').value.split('|');
+    setPsStatus('Buscando imágenes...');
+    posterImgs = await fetchImages(title, c1, c2);
+    pickedPsImg = posterImgs[0]?.url || '';
+    renderPicker();
+    setPsStatus(`${posterImgs.length} opción(es) lista(s).`);
+  };
+
+  function paintPoster(d){
+    currentPosterData = d;
+    const safeUrl = cssAttr(d.imgUrl);
+    $('posterOutput').innerHTML = `
+      <div class="poster-sheet" id="posterCard" style="border-color:${d.c3}">
+        <div class="poster-bg" style="background-image:url('${safeUrl}')">
+          <div>
+            <span class="poster-badge" style="background:linear-gradient(135deg,${d.c1},${d.c2})">${escapeHtml(d.badge)}</span>
+            <h1 class="poster-title">${escapeHtml(d.title)}</h1>
+            <p class="poster-sub">${escapeHtml(d.sub)}</p>
+          </div>
+          <div class="poster-img-wrap">
+            <img id="posterMainImg" src="${escapeHtml(d.imgUrl)}" alt="${escapeHtml(d.title)}">
+          </div>
+          <div>
+            <div class="poster-info"><span>${escapeHtml(d.info)}</span></div>
+            <span class="poster-cta" style="background:linear-gradient(135deg,${d.c1},${d.c2})">${escapeHtml(d.cta)}</span>
+          </div>
+        </div>
+      </div>`;
+    const mainImg = $('posterMainImg');
+    if (mainImg) {
+      mainImg.onerror = () => {
+        const art = makeSvgArt(d.title, d.c1, d.c2, 0);
+        mainImg.src = art;
+        const bg = $('posterOutput').querySelector('.poster-bg');
+        if (bg) bg.style.backgroundImage = `url('${cssAttr(art)}')`;
+      };
+    }
+    $('posterActions').style.display = 'flex';
+  }
+
+  $('psGenerate').onclick = () => {
+    const title = $('psTitle').value.trim() || 'GRAN ANUNCIO';
+    const badge = $('psBadge').value.trim() || 'AVISO IMPORTANTE';
+    const sub = $('psSub').value.trim() || 'Toda la información clave en un solo vistazo.';
+    const info = $('psInfo').value.trim() || new Date().toLocaleDateString('es-DO');
+    const cta = $('psCta').value.trim() || '¡Te esperamos!';
+    const [c1, c2, c3] = $('psPalette').value.split('|');
+
+    const imgUrl = pickedPsImg || makeSvgArt(title, c1, c2, 0);
+    paintPoster({ title, badge, sub, info, cta, c1, c2, c3, imgUrl });
+    setPsStatus(`Cartel "${title}" creado.`);
+  };
+
+  $('psPng').onclick = () => {
+    const d = currentPosterData;
+    if (!d) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+    grad.addColorStop(0, d.c1);
+    grad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    const drawTextAndFinish = () => {
+      ctx.fillStyle = 'rgba(15,23,42,0.72)';
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      ctx.fillStyle = d.c2;
+      ctx.beginPath();
+      ctx.roundRect(340, 70, 400, 62, 31);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 28px Arial,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(d.badge.toUpperCase(), 540, 111);
+
+      ctx.font = '900 68px Arial,sans-serif';
+      ctx.fillText(d.title.toUpperCase().slice(0, 28), 540, 225);
+
+      ctx.font = '700 34px Arial,sans-serif';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(d.sub.slice(0, 56), 540, 292);
+
+      ctx.fillStyle = 'rgba(15,23,42,0.88)';
+      ctx.beginPath();
+      ctx.roundRect(70, 1010, 940, 120, 24);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '800 32px Arial,sans-serif';
+      ctx.fillText(d.info.slice(0, 58), 540, 1082);
+
+      ctx.fillStyle = d.c1;
+      ctx.beginPath();
+      ctx.roundRect(290, 1175, 500, 86, 22);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 38px Arial,sans-serif';
+      ctx.fillText(d.cta.toUpperCase().slice(0, 26), 540, 1231);
+
+      try {
+        const a = document.createElement('a');
+        a.download = 'cartel_w.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        setPsStatus('PNG descargado.');
+      } catch (_) {
+        setPsStatus('Imagen externa bloquea PNG directo; usa Imprimir / PDF.', true);
+      }
+    };
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try { ctx.drawImage(img, 70, 345, 940, 620); } catch (_) {}
+      drawTextAndFinish();
+    };
+    img.onerror = () => {
+      const art = new Image();
+      art.onload = () => {
+        try { ctx.drawImage(art, 70, 345, 940, 620); } catch (_) {}
+        drawTextAndFinish();
+      };
+      art.src = makeSvgArt(d.title, d.c1, d.c2, 0);
+    };
+    img.src = d.imgUrl;
+  };
+
+  $('psPrint').onclick = () => {
+    const html = $('posterOutput').innerHTML;
+    if (!html) return;
+    const w = window.open('', '_blank');
+    if (!w) { setPsStatus('Permite ventanas emergentes para imprimir.', true); return; }
+    w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Cartel</title><style>
+      body{margin:0;padding:16px;font-family:system-ui,-apple-system,Arial,sans-serif;background:#fff}
+      .poster-sheet{border-radius:18px;overflow:hidden;border:4px solid #0f172a;background:#0f172a;color:#fff;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .poster-bg{position:relative;min-height:460px;display:flex;flex-direction:column;justify-content:space-between;padding:24px 20px;background-size:cover;background-position:center}
+      .poster-bg::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.58),rgba(15,23,42,.78) 55%,rgba(15,23,42,.94))}
+      .poster-bg>*{position:relative;z-index:1}
+      .poster-badge{display:inline-block;padding:6px 14px;border-radius:999px;font-size:10pt;font-weight:900;text-transform:uppercase;color:#fff}
+      .poster-title{margin:12px 0 6px;font-size:28pt;font-weight:900;text-transform:uppercase;color:#fff}
+      .poster-sub{margin:0 auto;font-size:13pt;font-weight:700;color:#e2e8f0}
+      .poster-img-wrap img{width:100%;max-height:240px;object-fit:cover;border-radius:12px;border:3px solid rgba(255,255,255,.5);margin:14px auto;display:block}
+      .poster-info{background:rgba(15,23,42,.86);border-radius:14px;padding:12px 14px;font-size:11.5pt;font-weight:800}
+      .poster-cta{display:inline-block;margin:10px auto 0;padding:10px 22px;border-radius:12px;font-size:12pt;font-weight:900;text-transform:uppercase;color:#fff}
+    </style></head><body>${html}</body></html>`);
+    w.document.close(); w.focus(); w.print();
+  };
+
+  $('psShare').onclick = () => {
+    const d = currentPosterData;
+    if (!d) return;
+    const msg = [d.badge, d.title, d.sub, d.info, d.cta].filter(Boolean).join('\n');
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+  };
+
+  // --- EMISORA EN SEGUNDO PLANO ---
+  const audio = $('radioAudio');
+  let stationList = [], currentStation = null, userWantedRadio = false, reconnectTimer = null;
+  audio.volume = parseFloat($('radioVolume').value) || 0.85;
+
+  function setHeader(on){
+    $('hdrDot').classList.toggle('on', on);
+    $('hdrTxt').textContent = on ? 'AL AIRE' : 'RADIO OFF';
+  }
+
+  function syncMediaSession(state){
+    if (!('mediaSession' in navigator) || !currentStation) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: currentStation.name || 'W Radio',
+      artist: currentStation.tags || 'En vivo · República Dominicana',
+      album: 'W Carteles & Emisora'
+    });
+    navigator.mediaSession.playbackState = state;
+  }
+
+  function tuneStation(st, index){
+    if (!st) return;
+    currentStation = st;
+    userWantedRadio = true;
+    clearTimeout(reconnectTimer);
+    $('stName').textContent = st.name || 'Emisora';
+    $('stMeta').textContent = st.tags || 'República Dominicana · En vivo';
+    document.querySelectorAll('.station').forEach((x, i) => x.classList.toggle('active', i === index));
+    audio.pause();
+    audio.src = st.url_resolved;
+    audio.load();
+    audio.play().then(() => {
+      $('radioStatus').textContent = 'En vivo (2.º plano): ' + st.name;
+      $('radioPlayPause').textContent = '⏸ Pausa';
+      setHeader(true);
+      syncMediaSession('playing');
+    }).catch(() => {
+      $('radioStatus').textContent = 'Señal bloqueada o sin respuesta.';
+      setHeader(false);
+      syncMediaSession('paused');
+    });
+  }
+
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.setActionHandler('play', () => {
+      if (!currentStation && stationList.length) { tuneStation(stationList[0], 0); return; }
+      if (currentStation) { userWantedRadio = true; audio.play().catch(() => {}); }
+    });
+    navigator.mediaSession.setActionHandler('pause', () => { userWantedRadio = false; audio.pause(); });
+    navigator.mediaSession.setActionHandler('stop', () => $('radioStop').click());
+    navigator.mediaSession.setActionHandler('nexttrack', () => {
+      if (!stationList.length) return;
+      const next = (stationList.indexOf(currentStation) + 1) % stationList.length;
+      tuneStation(stationList[next], next);
+    });
+    navigator.mediaSession.setActionHandler('previoustrack', () => {
+      if (!stationList.length) return;
+      const prev = (stationList.indexOf(currentStation) - 1 + stationList.length) % stationList.length;
+      tuneStation(stationList[prev], prev);
+    });
+  }
+
+  audio.addEventListener('play', () => { $('radioPlayPause').textContent = '⏸ Pausa'; setHeader(true); syncMediaSession('playing'); });
+  audio.addEventListener('pause', () => { if (!userWantedRadio) { $('radioPlayPause').textContent = '▶ Play'; setHeader(false); syncMediaSession('paused'); } });
+  audio.addEventListener('stalled', () => {
+    if (!userWantedRadio || !currentStation) return;
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(() => { if (userWantedRadio) { audio.load(); audio.play().catch(() => {}); } }, 2500);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && userWantedRadio && currentStation && audio.paused) {
+      audio.play().catch(() => {});
+    }
+  });
+
+  $('radioVolume').oninput = e => {
+    audio.volume = parseFloat(e.target.value);
+    $('volTxt').textContent = Math.round(audio.volume * 100) + '%';
+  };
+  $('radioPlayPause').onclick = () => {
+    if (!currentStation) {
+      if (stationList.length) tuneStation(stationList[0], 0);
+      else $('radioStatus').textContent = 'Primero presiona Buscar.';
+      return;
+    }
+    if (audio.paused) { userWantedRadio = true; audio.play().catch(() => {}); }
+    else { userWantedRadio = false; audio.pause(); }
+  };
+  $('radioStop').onclick = () => {
+    userWantedRadio = false;
+    clearTimeout(reconnectTimer);
+    audio.pause(); audio.removeAttribute('src'); audio.load();
+    $('radioPlayPause').textContent = '▶ Play';
+    $('radioStatus').textContent = 'Detenida.';
+    setHeader(false);
+    syncMediaSession('none');
+  };
+
+  $('searchStations').onclick = async () => {
+    const q = encodeURIComponent($('radioSearch').value.trim());
+    $('radioStatus').textContent = 'Buscando emisoras...';
+    $('radioList').innerHTML = '';
+    try {
+      const r = await fetch(`https://de1.api.radio-browser.info/json/stations/search?limit=25&hidebroken=true&country=Dominican%20Republic&name=${q}`);
+      stationList = (await r.json()).filter(s => s.url_resolved && /^https?:\/\//i.test(s.url_resolved));
+      $('radioStatus').textContent = `${stationList.length} emisoras encontradas.`;
+      stationList.forEach((st, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'station' + (currentStation && currentStation.url_resolved === st.url_resolved ? ' active' : '');
+        b.innerHTML = `<strong>${escapeHtml(st.name || 'Emisora')}</strong><small>${escapeHtml(st.tags || 'Radio pública')}</small>`;
+        b.onclick = () => tuneStation(st, i);
+        $('radioList').appendChild(b);
+      });
+    } catch (_) {
+      $('radioStatus').textContent = 'Sin conexión para cargar emisoras.';
+    }
+  };
+})();
+</script>
+</body>
+</html>
