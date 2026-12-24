@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f172a'/%3E%3Ccircle cx='256' cy='256' r='160' fill='%230f766e'/%3E%3Ctext x='256' y='285' text-anchor='middle' fill='%23fff' font-family='Arial,sans-serif' font-size='140' font-weight='900'%3EW%3C/text%3E%3C/svg%3E">
+<title>W · Emisora (100 Intros) & Médicas</title>
+<style>
+:root{
+  --bg:#090d16;--card:#131a2b;--line:#232d45;--ink:#f8fafc;--muted:#94a3b8;
+  --accent:#2dd4bf;--cyan:#22d3ee;--ok:#4ade80;--off:#fb7185;--orange:#fb923c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:radial-gradient(circle at top,#0f2942,#090d16 65%);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+body{padding-bottom:84px}
+header{
+  position:sticky;top:0;z-index:40;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px
+}
+.brand{font-weight:900;font-size:18px;white-space:nowrap}
+.brand span{color:var(--accent)}
+.pill{
+  font-size:11px;font-weight:800;background:#090d16;border:1px solid #334155;
+  color:#cbd5e1;padding:5px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--off)}
+.dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+
+.main{padding:12px;max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.panel{display:none;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.panel.active{display:block}
+label{display:block;font-size:11px;font-weight:800;color:#cbd5e1;margin:8px 0 4px}
+input[type="text"],select,input[type="range"]{
+  width:100%;border:1.5px solid #334155;border-radius:10px;
+  padding:10px;font-size:14px;background:#090d16;color:#fff;font-family:inherit
+}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{
+  border:0;border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:900;
+  color:#fff;cursor:pointer;flex:1 1 45%;display:inline-flex;align-items:center;justify-content:center;gap:6px
+}
+.btn.teal{background:linear-gradient(135deg,#0f766e,#0d9488)}
+.btn.find{background:linear-gradient(135deg,#0284c7,#0ea5e9)}
+.btn.dark{background:#1e293b;border:1px solid #334155}
+.status{font-size:12px;color:var(--cyan);font-weight:700;margin-top:10px;text-align:center;min-height:18px}
+.status.err{color:var(--off)}
+
+/* Emisora */
+.radio-screen{background:#090d16;border:1.5px solid #334155;border-radius:16px;padding:16px;text-align:center}
+.st-name{font-size:19px;font-weight:900;margin:6px 0 2px}
+.st-meta{font-size:12px;color:var(--muted);font-weight:700}
+.radio-list{max-height:220px;overflow:auto;display:grid;gap:6px;margin-top:10px}
+.station{
+  text-align:left;background:#090d16;color:#fff;border:1.5px solid #232d45;
+  border-radius:12px;padding:10px 12px;font-size:13px;cursor:pointer
+}
+.station.active{border-color:var(--ok);background:#052e16}
+.station small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+
+/* 100 Intros */
+.intros-box{margin-top:14px;background:#090d16;border:1.5px solid #334155;border-radius:16px;padding:12px}
+.intros-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;color:var(--orange);margin-bottom:8px}
+.intros-list{max-height:290px;overflow:auto;display:grid;gap:6px;margin-top:8px}
+.intro-item{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  background:#131a2b;border:1px solid #263248;border-radius:10px;padding:8px 10px;font-size:12.5px
+}
+.intro-item b{color:var(--orange);margin-right:6px}
+.intro-actions{display:flex;gap:4px;flex-shrink:0}
+.mini-btn{
+  border:0;border-radius:8px;padding:6px 8px;font-size:11px;font-weight:800;cursor:pointer;color:#fff;background:#1e293b
+}
+.mini-btn.play{background:#0f766e}
+
+/* Médicas */
+.med-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.qchip{
+  text-decoration:none;font-size:12px;font-weight:800;color:#e2e8f0;
+  background:#090d16;border:1px solid #334155;border-radius:999px;padding:6px 12px
+}
+.qchip:hover{border-color:var(--accent);color:#fff}
+.results{display:grid;gap:8px;margin-top:12px}
+.res-card{background:#090d16;border:1px solid #263248;border-radius:14px;padding:12px}
+.res-card h3{margin:0 0 4px;font-size:14px;line-height:1.3}
+.res-meta{font-size:11px;color:var(--accent);font-weight:800;margin-bottom:6px}
+.res-card p{margin:0 0 8px;font-size:12.5px;color:#cbd5e1;line-height:1.45}
+.res-card a{color:var(--cyan);font-size:12px;font-weight:800;text-decoration:none}
+.res-card a:hover{text-decoration:underline}
+
+.dock{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:#0f172a;border-top:1px solid var(--line);
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  display:grid;grid-template-columns:1fr 1fr;gap:10px
+}
+.dock button{
+  border:0;border-radius:14px;background:#1e293b;color:#cbd5e1;
+  padding:12px;font-size:14px;font-weight:900;cursor:pointer
+}
+.dock button.on{background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff}
+@media(max-width:520px){.med-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">W · <span>Emisora & Médicas</span></div>
+  <div class="pill"><span class="dot" id="hdrDot"></span> <span id="hdrTxt">RADIO OFF</span></div>
+</header>
+
+<div class="main">
+  <!-- FUNCIÓN 1: EMISORA (SOLO MÚSICA + 100 INTROS) -->
+  <section class="panel active" id="panelRadio">
+    <div class="radio-screen">
+      <div class="st-meta">RADIO EN VIVO · SOLO MÚSICA</div>
+      <div class="st-name" id="stName">Elige una emisora</div>
+      <div class="st-meta" id="stMeta">Presiona Buscar para cargar emisoras</div>
+      <div class="row">
+        <button type="button" class="btn teal" id="radioPlayPause">▶ Play</button>
+        <button type="button" class="btn dark" id="radioStop">⏹ Stop</button>
+      </div>
+      <label for="radioVolume" style="margin-top:12px;text-align:left">Volumen: <span id="volTxt">85%</span></label>
+      <input type="range" id="radioVolume" min="0" max="1" step="0.05" value="0.85">
+    </div>
+
+    <div class="row">
+      <input type="text" id="radioSearch" placeholder="Buscar emisora (ej: salsa, balada, merengue, jazz)..." style="flex:1 1 65%">
+      <button type="button" class="btn find" id="searchStations" style="flex:0 0 auto;padding:10px 14px">Buscar</button>
+    </div>
+
+    <div class="status" id="radioStatus">Listo para reproducir música en segundo plano.</div>
+    <div class="radio-list" id="radioList"></div>
+
+    <!-- 100 INTROS -->
+    <div class="intros-box">
+      <div class="intros-head">
+        <span>🎙 100 INTROS DE LA EMISORA</span>
+        <span id="introCount">100 intros</span>
+      </div>
+      <input type="text" id="introFilter" placeholder="Filtrar intro por palabra (ej: Azua, salsa, noche, DJ)...">
+      <div class="intros-list" id="introsList"></div>
+    </div>
+  </section>
+
+  <!-- FUNCIÓN 2: BUSCADOR EN PÁGINAS MÉDICAS -->
+  <section class="panel" id="panelMed">
+    <div class="med-grid">
+      <div>
+        <label for="medQuery">Término, patología o fármaco</label>
+        <input type="text" id="medQuery" placeholder="Ej: sepsis, hipertensión, amoxicilina, Gordis">
+      </div>
+      <div>
+        <label for="medSource">Fuente médica</label>
+        <select id="medSource">
+          <option value="pubmed">PubMed / NCBI (resúmenes reales)</option>
+          <option value="medlineplus">MedlinePlus (español)</option>
+          <option value="who">OMS / WHO</option>
+          <option value="paho">OPS / PAHO</option>
+          <option value="cdc">CDC</option>
+          <option value="mayo">Mayo Clinic</option>
+          <option value="sciencedirect">ScienceDirect / Elsevier</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <button type="button" class="btn teal" id="medSearchBtn">🩺 Buscar en fuente</button>
+      <button type="button" class="btn find" id="medOpenSiteBtn">↗ Abrir portal</button>
+    </div>
+
+    <div class="quick-links">
+      <a class="qchip" href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer">PubMed</a>
+      <a class="qchip" href="https://medlineplus.gov/spanish/" target="_blank" rel="noopener noreferrer">MedlinePlus ES</a>
+      <a class="qchip" href="https://www.who.int/es" target="_blank" rel="noopener noreferrer">OMS</a>
+      <a class="qchip" href="https://www.paho.org/es" target="_blank" rel="noopener noreferrer">OPS/PAHO</a>
+      <a class="qchip" href="https://www.cdc.gov/" target="_blank" rel="noopener noreferrer">CDC</a>
+      <a class="qchip" href="https://www.mayoclinic.org/es" target="_blank" rel="noopener noreferrer">Mayo Clinic</a>
+    </div>
+
+    <div class="status" id="medStatus">Escribe un término médico y busca en PubMed o abre el portal elegido.</div>
+    <div class="results" id="medResults"></div>
+  </section>
+</div>
+
+<nav class="dock" aria-label="Navegación principal">
+  <button type="button" class="on" data-tab="panelRadio">📻 Emisora</button>
+  <button type="button" data-tab="panelMed">🩺 Médicas</button>
+</nav>
+
+<audio id="radioAudio" preload="none" playsinline x-webkit-airplay="allow"></audio>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  document.querySelectorAll('.dock button[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.dock button').forEach(b => b.classList.remove('on'));
+      $(btn.dataset.tab).classList.add('active');
+      btn.classList.add('on');
+    });
+  });
+
+  // --- 100 INTROS ---
+  const INTROS = [
+    "¡Atención! Estás escuchando W Emisora, pura música sin límites.",
+    "Desde Santo Domingo para el mundo, ¡sube el volumen!",
+    "Desde Azua de Compostela, conectando buena vibra las 24 horas.",
+    "La W en el aire: música que acompaña tu día.",
+    "DJ Wilkin presenta: el mejor ritmo sin pausa.",
+    "Estás en sintonía con la frecuencia que nunca duerme.",
+    "Respira, relájate y deja que la música haga su magia.",
+    "Para los que trabajan, estudian o manejan: ¡esta va por ti!",
+    "Baní, Azua y la Capital unidos por una misma señal.",
+    "Sin relleno, solo buena música en W Emisora.",
+    "Arrancamos la jornada con energía positiva.",
+    "Música para el alma, ritmo para el cuerpo.",
+    "¡Qué bueno tenerte conectado con nosotros!",
+    "Sonando fuerte y claro en toda la República Dominicana.",
+    "Tu compañía ideal de la mañana a la madrugada.",
+    "Aquí cada canción cuenta una historia.",
+    "Sube el volumen que ahora es que esto se pone bueno.",
+    "W Emisora: calidad y pasión en cada tema.",
+    "Para la gente buena que escucha desde el celular o la PC.",
+    "Conectados en vivo desde el corazón del Caribe.",
+    "Que nunca falte la música en tu día.",
+    "DJ Wilkin en selección: puros éxitos.",
+    "De la vieja escuela a lo más pegado del momento.",
+    "Salsa, merengue, bachata, balada y mucho más.",
+    "Este bloque musical está pensado especialmente para ti.",
+    "Si estás en el tapón, déjanos hacer el viaje más ligero.",
+    "Gracias por elegirnos como tu emisora favorita.",
+    "Una pausa del estrés con el mejor sonido.",
+    "¡Enciende tu ánimo! Estás en W Emisora.",
+    "Buena música para grandes momentos.",
+    "Mantén la sintonía, que lo mejor viene ahora.",
+    "La señal que cruza fronteras sin detenerse.",
+    "Desde RD para nuestra gente en todas partes del mundo.",
+    "Pura armonía y buen gusto musical.",
+    "Cada minuto suena mejor cuando estás aquí.",
+    "¡Activa el modo música y disfruta!",
+    "Para los amantes del buen ritmo.",
+    "W Emisora: siempre contigo.",
+    "Un saludo especial a toda la comunidad conectada.",
+    "Que la buena energía te acompañe hoy.",
+    "Música fresca para renovar tu día.",
+    "Cuando la música habla, el mundo escucha.",
+    "Sintoniza tu estado de ánimo con nosotros.",
+    "Aquí no hay pausa para las buenas vibras.",
+    "Acompañando tus horas de estudio y descanso.",
+    "El sonido que une generaciones.",
+    "Prepárate para el próximo éxito.",
+    "¡Siente el compás! Estás en W.",
+    "Tu espacio digital de música en vivo.",
+    "Un clásico nunca pasa de moda.",
+    "Disfruta de esta selección especial de la casa.",
+    "Pura esencia musical dominicana y global.",
+    "¡Qué nivel! Seguimos al aire sin parar.",
+    "Para cantar a todo pulmón.",
+    "La banda sonora de tu rutina diaria.",
+    "Conectando corazones a través de las canciones.",
+    "No te desconectes, sigue disfrutando.",
+    "Hora de subirle dos rayitas al volumen.",
+    "Un viaje musical sin escalas.",
+    "Con todo el cariño del equipo de W Emisora.",
+    "Porque tú mereces escuchar lo mejor.",
+    "La radio digital hecha con pasión.",
+    "Sonando en alta fidelidad para tus oídos.",
+    "Tómate un café y disfruta la selección.",
+    "Buenas tardes, buenas noches o buenos días: ¡bienvenido!",
+    "Que el ritmo no se detenga.",
+    "Más música, menos ruido.",
+    "Tu emisora de cabecera.",
+    "Especial de la tarde: pura melodía.",
+    "Especial de la noche: música para recordar.",
+    "Especial de madrugada: calma y sentimiento.",
+    "Para los que trasnochan con buena música.",
+    "¡Así suena República Dominicana!",
+    "Energía limpia en cada acorde.",
+    "Aquí siempre hay una canción para ti.",
+    "Disfruta el momento, vive la música.",
+    "Siguen cayendo los éxitos en W Emisora.",
+    "Pura inspiración musical.",
+    "Gracias por compartir nuestra señal con tus amigos.",
+    "En la casa, en la oficina o en la calle: ¡presente!",
+    "Un brindis por las canciones que nos marcaron.",
+    "Elegimos cada tema pensando en tu gusto.",
+    "Siente la diferencia en tu reproductor.",
+    "W Emisora: tu refugio sonoro.",
+    "Música que levanta el ánimo al instante.",
+    "Sigue en línea, la fiesta apenas comienza.",
+    "Con estilo propio y sonido impecable.",
+    "Aquí se respira música.",
+    "Para despejar la mente y recargar baterías.",
+    "La mejor compañía cuando estás en casa.",
+    "¡A disfrutar se ha dicho!",
+    "Otro éxito que no puede faltar en tu lista.",
+    "Mantén el volumen al punto exacto.",
+    "Tu conexión directa con los mejores ritmos.",
+    "De principio a fin, pura calidad.",
+    "Porque la vida con música sabe mejor.",
+    "Seguimos transmitiendo con fuerza.",
+    "Cierra los ojos y disfruta esta melodía.",
+    "W Emisora: la frecuencia de los buenos momentos.",
+    "¡Gracias por ser parte de la familia W!"
+  ];
+
+  function renderIntros(filter = ''){
+    const q = filter.trim().toLowerCase();
+    const list = INTROS.map((text, i) => ({ n: i + 1, text })).filter(x => !q || x.text.toLowerCase().includes(q) || String(x.n) === q);
+    $('introCount').textContent = `${list.length} / ${INTROS.length}`;
+    $('introsList').innerHTML = list.map(x => `
+      <div class="intro-item">
+        <span><b>#${x.n}</b>${esc(x.text)}</span>
+        <div class="intro-actions">
+          <button type="button" class="mini-btn play" data-speak="${esc(x.text)}" title="Leer intro">▶</button>
+          <button type="button" class="mini-btn" data-copy="${esc(x.text)}" title="Copiar">📋</button>
+        </div>
+      </div>`).join('');
+
+    $('introsList').querySelectorAll('[data-speak]').forEach(b => {
+      b.onclick = () => {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(b.dataset.speak);
+          u.lang = 'es-DO';
+          window.speechSynthesis.speak(u);
+        }
+        $('radioStatus').textContent = 'Intro: ' + b.dataset.speak;
+      };
+    });
+    $('introsList').querySelectorAll('[data-copy]').forEach(b => {
+      b.onclick = () => {
+        navigator.clipboard?.writeText(b.dataset.copy).catch(() => {});
+        $('radioStatus').textContent = 'Intro copiado al portapapeles.';
+      };
+    });
+  }
+  $('introFilter').oninput = e => renderIntros(e.target.value);
+  renderIntros();
+
+  // --- EMISORA (SOLO MÚSICA) ---
+  const audio = $('radioAudio');
+  let stationList = [], currentStation = null, userWantedRadio = false, reconnectTimer = null;
+  audio.volume = parseFloat($('radioVolume').value) || 0.85;
+
+  function setHeader(on){
+    $('hdrDot').classList.toggle('on', on);
+    $('hdrTxt').textContent = on ? 'AL AIRE' : 'RADIO OFF';
+  }
+
+  function syncMediaSession(state){
+    if (!('mediaSession' in navigator) || !currentStation) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: currentStation.name || 'W Radio',
+      artist: currentStation.tags || 'En vivo',
+      album: 'W Emisora'
+    });
+    navigator.mediaSession.playbackState = state;
+  }
+
+  function tuneStation(st, index){
+    if (!st) return;
+    currentStation = st;
+    userWantedRadio = true;
+    clearTimeout(reconnectTimer);
+    $('stName').textContent = st.name || 'Emisora';
+    $('stMeta').textContent = st.tags || 'Radio en vivo';
+    document.querySelectorAll('.station').forEach((x, i) => x.classList.toggle('active', i === index));
+    audio.pause();
+    audio.src = st.url_resolved;
+    audio.load();
+    audio.play().then(() => {
+      $('radioStatus').textContent = 'Reproduciendo (2.º plano): ' + st.name;
+      $('radioPlayPause').textContent = '⏸ Pausa';
+      setHeader(true);
+      syncMediaSession('playing');
+    }).catch(() => {
+      $('radioStatus').textContent = 'Señal bloqueada o sin respuesta.';
+      setHeader(false);
+      syncMediaSession('paused');
+    });
+  }
+
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.setActionHandler('play', () => {
+      if (!currentStation && stationList.length) { tuneStation(stationList[0], 0); return; }
+      if (currentStation) { userWantedRadio = true; audio.play().catch(() => {}); }
+    });
+    navigator.mediaSession.setActionHandler('pause', () => { userWantedRadio = false; audio.pause(); });
+    navigator.mediaSession.setActionHandler('stop', () => $('radioStop').click());
+  }
+
+  audio.addEventListener('play', () => { $('radioPlayPause').textContent = '⏸ Pausa'; setHeader(true); syncMediaSession('playing'); });
+  audio.addEventListener('pause', () => { if (!userWantedRadio) { $('radioPlayPause').textContent = '▶ Play'; setHeader(false); syncMediaSession('paused'); } });
+  audio.addEventListener('stalled', () => {
+    if (!userWantedRadio || !currentStation) return;
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(() => { if (userWantedRadio) { audio.load(); audio.play().catch(() => {}); } }, 2500);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && userWantedRadio && currentStation && audio.paused) audio.play().catch(() => {});
+  });
+
+  $('radioVolume').oninput = e => {
+    audio.volume = parseFloat(e.target.value);
+    $('volTxt').textContent = Math.round(audio.volume * 100) + '%';
+  };
+  $('radioPlayPause').onclick = () => {
+    if (!currentStation) {
+      if (stationList.length) tuneStation(stationList[0], 0);
+      else $('radioStatus').textContent = 'Primero presiona Buscar.';
+      return;
+    }
+    if (audio.paused) { userWantedRadio = true; audio.play().catch(() => {}); }
+    else { userWantedRadio = false; audio.pause(); }
+  };
+  $('radioStop').onclick = () => {
+    userWantedRadio = false; clearTimeout(reconnectTimer);
+    audio.pause(); audio.removeAttribute('src'); audio.load();
+    $('radioPlayPause').textContent = '▶ Play';
+    $('radioStatus').textContent = 'Detenida.';
+    setHeader(false); syncMediaSession('none');
+  };
+
+  $('searchStations').onclick = async () => {
+    const q = encodeURIComponent($('radioSearch').value.trim());
+    $('radioStatus').textContent = 'Buscando emisoras...';
+    $('radioList').innerHTML = '';
+    try {
+      const r = await fetch(`https://de1.api.radio-browser.info/json/stations/search?limit=25&hidebroken=true&name=${q}`);
+      stationList = (await r.json()).filter(s => s.url_resolved && /^https?:\/\//i.test(s.url_resolved));
+      $('radioStatus').textContent = `${stationList.length} emisoras encontradas.`;
+      stationList.forEach((st, i) => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = 'station' + (currentStation && currentStation.url_resolved === st.url_resolved ? ' active' : '');
+        b.innerHTML = `<strong>${esc(st.name || 'Emisora')}</strong><small>${esc(st.country || '')}${st.tags ? ' · ' + esc(st.tags) : ''}</small>`;
+        b.onclick = () => tuneStation(st, i);
+        $('radioList').appendChild(b);
+      });
+    } catch (_) {
+      $('radioStatus').textContent = 'Sin conexión para cargar emisoras.';
+    }
+  };
+
+  // --- BUSCADOR EN PÁGINAS MÉDICAS ---
+  const portalUrls = {
+    pubmed: q => `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(q)}`,
+    medlineplus: q => `https://medlineplus.gov/spanish/ency/article/?search=${encodeURIComponent(q)}`,
+    who: q => `https://www.who.int/es/home/search?query=${encodeURIComponent(q)}`,
+    paho: q => `https://www.paho.org/es/buscar?query=${encodeURIComponent(q)}`,
+    cdc: q => `https://search.cdc.gov/search/?query=${encodeURIComponent(q)}`,
+    mayo: q => `https://www.mayoclinic.org/es/search/search-results?q=${encodeURIComponent(q)}`,
+    sciencedirect: q => `https://www.sciencedirect.com/search?qs=${encodeURIComponent(q)}`
+  };
+
+  $('medOpenSiteBtn').onclick = () => {
+    const q = $('medQuery').value.trim() || 'medicine';
+    const src = $('medSource').value;
+    window.open((portalUrls[src] || portalUrls.pubmed)(q), '_blank', 'noopener,noreferrer');
+  };
+
+  $('medSearchBtn').onclick = async () => {
+    const q = $('medQuery').value.trim();
+    const src = $('medSource').value;
+    if (!q) {
+      $('medStatus').textContent = 'Escribe un término médico antes de buscar.';
+      $('medStatus').className = 'status err';
+      return;
+    }
+    $('medStatus').className = 'status';
+    $('medResults').innerHTML = '';
+
+    if (src !== 'pubmed') {
+      const url = (portalUrls[src] || portalUrls.pubmed)(q);
+      $('medResults').innerHTML = `
+        <div class="res-card">
+          <div class="res-meta">${esc(src.toUpperCase())}</div>
+          <h3>Búsqueda directa: ${esc(q)}</h3>
+          <p>Esta fuente no expone resultados JSON públicos en el navegador. Abre el enlace oficial para consultar el contenido completo.</p>
+          <a href="${url}" target="_blank" rel="noopener noreferrer">Abrir en ${esc(src.toUpperCase())} ↗</a>
+        </div>`;
+      $('medStatus').textContent = 'Enlace directo preparado.';
+      return;
+    }
+
+    $('medStatus').textContent = 'Consultando PubMed / NCBI...';
+    try {
+      const sRes = await fetch(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&retmax=8&term=${encodeURIComponent(q)}`);
+      const sData = await sRes.json();
+      const ids = sData?.esearchresult?.idlist || [];
+      if (!ids.length) {
+        $('medStatus').textContent = 'Sin artículos encontrados en PubMed para esa consulta.';
+        return;
+      }
+      const uRes = await fetch(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&id=${ids.join(',')}`);
+      const uData = await uRes.json();
+      const result = uData?.result || {};
+
+      $('medResults').innerHTML = ids.map(id => {
+        const item = result[id] || {};
+        const authors = (item.authors || []).slice(0, 3).map(a => a.name).join(', ');
+        const pubdate = item.pubdate || '';
+        const source = item.source || 'PubMed';
+        const link = `https://pubmed.ncbi.nlm.nih.gov/${id}/`;
+        return `
+          <article class="res-card">
+            <div class="res-meta">PUBMED · PMID ${esc(id)} · ${esc(source)} ${pubdate ? '(' + esc(pubdate) + ')' : ''}</div>
+            <h3>${esc(item.title || 'Artículo')}</h3>
+            <p>${esc(authors || 'Autoría no listada en resumen')}</p>
+            <a href="${link}" target="_blank" rel="noopener noreferrer">Ver ficha en PubMed ↗</a>
+          </article>`;
+      }).join('');
+      $('medStatus').textContent = `${ids.length} resultados verificados en PubMed.`;
+    } catch (_) {
+      $('medStatus').textContent = 'No se pudo consultar PubMed en este momento.';
+      $('medStatus').className = 'status err';
+    }
+  };
+})();
+</script>
+</body>
+</html>
