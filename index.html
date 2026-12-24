@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radio W Metálica</title>
+  <meta name="theme-color" content="#2C3A47" />
+  <meta name="background-color" content="#18222D" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=12" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=12" />
+  <link rel="manifest" href="./manifest.json?v=12" />
+
+  <style>
+    :root {
+      --bg-deep: #18222D;
+      --steel-dark: #2C3A47;
+      --steel-light: #3B4C5E;
+      --copper: #E59A6B;
+      --copper-dark: #B86E3E;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Ondas concéntricas de señal en el fondo */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-radial-gradient(
+        circle at center,
+        transparent 0,
+        transparent 38px,
+        rgba(229, 154, 107, 0.06) 39px,
+        transparent 40px
+      );
+      pointer-events: none;
+    }
+
+    .radio-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      padding-top: 34px;
+    }
+
+    /* Antena metálica */
+    .antenna {
+      position: absolute;
+      top: 18px;
+      left: 48px;
+      width: 240px;
+      height: 6px;
+      background: linear-gradient(90deg, #64748B, #CBD5E1, #475569);
+      border-radius: 99px;
+      transform: rotate(-10deg);
+      transform-origin: left center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+    .antenna::after {
+      content: "";
+      position: absolute;
+      right: -4px;
+      top: -3px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--copper);
+    }
+
+    /* Cuerpo principal de la radio */
+    .radio-body {
+      position: relative;
+      background: linear-gradient(155deg, #2C3A47 0%, #1C2733 100%);
+      border: 2px solid rgba(229, 154, 107, 0.45);
+      border-radius: 28px;
+      padding: 22px 20px 24px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.6),
+        inset 0 2px 1px rgba(255, 255, 255, 0.08),
+        inset 0 -4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Barra superior: marca y LED de encendido */
+    .radio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .brand-mark {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--copper);
+      letter-spacing: 1px;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .led-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .led {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #334155;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.6);
+      transition: all 0.25s ease;
+    }
+    .led.on {
+      background: var(--copper);
+      box-shadow: 0 0 10px var(--copper), 0 0 20px rgba(229, 154, 107, 0.6);
+    }
+
+    /* Panel central: Altavoz y Dial */
+    .radio-face {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    /* Altavoz perforado */
+    .speaker {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 6px solid var(--copper);
+      background-color: #141C25;
+      background-image: radial-gradient(#0A0F14 40%, transparent 45%);
+      background-size: 10px 10px;
+      box-shadow:
+        inset 0 8px 18px rgba(0, 0, 0, 0.8),
+        0 6px 16px rgba(0, 0, 0, 0.4);
+      position: relative;
+    }
+    .speaker.active {
+      animation: pulseSpeaker 1.4s ease-in-out infinite;
+    }
+    @keyframes pulseSpeaker {
+      0%, 100% { box-shadow: inset 0 8px 18px rgba(0,0,0,0.8), 0 0 0 0 rgba(229,154,107,0.25); }
+      50% { box-shadow: inset 0 8px 18px rgba(0,0,0,0.8), 0 0 18px 4px rgba(229,154,107,0.35); }
+    }
+
+    /* Dial analógico */
+    .dial {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 5px solid var(--copper);
+      background:
+        radial-gradient(circle, #22303E 0%, #121A22 72%),
+        repeating-conic-gradient(
+          from 0deg,
+          rgba(229, 154, 107, 0.45) 0deg 2deg,
+          transparent 2deg 15deg
+        );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: inset 0 4px 14px rgba(0,0,0,0.75);
+    }
+    .dial-needle {
+      position: absolute;
+      width: 3px;
+      height: 44%;
+      background: var(--copper);
+      top: 6%;
+      left: calc(50% - 1.5px);
+      transform-origin: bottom center;
+      transform: rotate(-35deg);
+      border-radius: 99px;
+      box-shadow: 0 0 8px rgba(229,154,107,0.7);
+      transition: transform 0.25s ease;
+    }
+    .dial-knob {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E59A6B 0%, #8C4E27 100%);
+      border: 3px solid #18222D;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #18222D;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    }
+
+    /* Pantalla de frecuencia */
+    .display {
+      background: #0F1720;
+      border: 1px solid rgba(229, 154, 107, 0.25);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+    .freq {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--copper);
+      letter-spacing: 1px;
+    }
+    .station-name {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Controles */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--copper);
+      cursor: pointer;
+    }
+
+    .btn-power {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--copper) 0%, var(--copper-dark) 100%);
+      color: #18222D;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(229, 154, 107, 0.28);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-power:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-power.off {
+      background: linear-gradient(135deg, #3B4C5E 0%, #24313D 100%);
+      color: var(--text-main);
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="radio-wrapper">
+    <div class="antenna" aria-hidden="true"></div>
+
+    <main class="radio-body">
+      <div class="radio-header">
+        <div class="brand">
+          <span class="brand-mark">W</span>
+          <span class="brand-sub">Radio Metálica</span>
+        </div>
+        <div class="led-wrap">
+          <span id="ledStatus">Apagada</span>
+          <span class="led" id="ledDot"></span>
+        </div>
+      </div>
+
+      <div class="radio-face">
+        <div class="speaker" id="speaker"></div>
+        <div class="dial">
+          <div class="dial-needle" id="needle"></div>
+          <div class="dial-knob" id="dialBand">FM</div>
+        </div>
+      </div>
+
+      <div class="display">
+        <span class="freq" id="freqDisplay">95.7 FM</span>
+        <span class="station-name" id="stationDisplay">Señal en espera</span>
+      </div>
+
+      <div class="controls">
+        <label class="slider-row">
+          <span>DIAL</span>
+          <input type="range" id="tuner" min="88.1" max="107.9" step="0.2" value="95.7" />
+        </label>
+
+        <button class="btn-power" id="powerBtn" type="button">
+          Encender señal
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const powerBtn = document.getElementById("powerBtn");
+    const ledDot = document.getElementById("ledDot");
+    const ledStatus = document.getElementById("ledStatus");
+    const speaker = document.getElementById("speaker");
+    const tuner = document.getElementById("tuner");
+    const needle = document.getElementById("needle");
+    const freqDisplay = document.getElementById("freqDisplay");
+    const stationDisplay = document.getElementById("stationDisplay");
+
+    let isOn = false;
+
+    function updateDial() {
+      const val = parseFloat(tuner.value);
+      freqDisplay.textContent = `${val.toFixed(1)} FM`;
+      const pct = (val - 88.1) / (107.9 - 88.1);
+      const deg = -65 + pct * 130;
+      needle.style.transform = `rotate(${deg}deg)`;
+    }
+
+    tuner.addEventListener("input", updateDial);
+
+    powerBtn.addEventListener("click", () => {
+      isOn = !isOn;
+      ledDot.classList.toggle("on", isOn);
+      speaker.classList.toggle("active", isOn);
+      powerBtn.classList.toggle("off", isOn);
+      ledStatus.textContent = isOn ? "Al aire" : "Apagada";
+      stationDisplay.textContent = isOn ? "Transmitiendo..." : "Señal en espera";
+      powerBtn.textContent = isOn ? "Apagar señal" : "Encender señal";
+    });
+
+    updateDial();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
