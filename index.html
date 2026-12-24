@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<meta name="description" content="W · Radio Premium. Escucha Groove Salad, Metal Detector y 70s Retro.">
+<meta property="og:title" content="W · Radio Premium">
+<meta property="og:description" content="Radio online: acceso gratuito y suscripción Premium.">
+<title>W · Radio Premium</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23080808'/%3E%3Cpath d='M12 25 L27 75 L42 42 L55 75 L73 25 L88 25 L65 88 L52 88 L42 63 L31 88 L19 88 L2 25Z' fill='%23d8b45a' stroke='%23fff0bd' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{--gold:#d8b45a;--gold2:#f4dfa0;--bg:#080808;--panel:#141414;--muted:#aaa;--line:#393126;--green:#70d69a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#352711 0,#111 34%,#070707 75%);color:#f7f3e8;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.wrap{width:min(100% - 28px,900px);margin:auto;padding:24px 0 50px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:25px}.brand{display:flex;align-items:center;gap:12px}.logo{width:56px;height:56px;border:1px solid var(--gold);border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#211b10,#050505);box-shadow:0 0 24px #d8b45a24}.logo svg{width:43px}.brand h1{font-size:clamp(21px,5vw,30px);margin:0;letter-spacing:1.5px}.brand small{display:block;color:var(--gold2);letter-spacing:3px;font-size:10px;margin-top:3px}.pill{border:1px solid var(--line);color:var(--gold2);padding:8px 11px;border-radius:99px;font-size:11px;white-space:nowrap}
+.hero{text-align:center;padding:24px 12px 20px}.eyebrow{color:var(--gold);letter-spacing:4px;font-size:10px;font-weight:800}.hero h2{font-size:clamp(27px,7vw,44px);line-height:1.08;margin:12px 0}.hero p{color:var(--muted);max-width:550px;margin:0 auto;line-height:1.6;font-size:14px}
+.card{background:linear-gradient(145deg,#191919,#101010);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 50px #0008;margin:16px 0}.now{display:flex;gap:16px;align-items:center}.cover{width:86px;height:86px;flex:0 0 86px;border-radius:18px;background:linear-gradient(135deg,#392c12,#090909);border:1px solid #9e7c35;display:grid;place-items:center;color:var(--gold);font-size:34px}.now .label{color:var(--gold);font-size:10px;letter-spacing:2px}.now h3{margin:5px 0;font-size:20px}.now p{margin:0;color:var(--muted);font-size:12px}
+.controls{display:flex;align-items:center;justify-content:center;gap:14px;margin:20px 0 14px}.ctrl{width:46px;height:46px;border-radius:50%;border:1px solid #65522b;background:#211b10;color:var(--gold2);font-size:18px}.play{width:62px;height:62px;background:linear-gradient(135deg,#f2d78c,#b68b36);color:#171108;border:0;font-size:24px;box-shadow:0 0 25px #d8b45a33}.status{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:11px}.led{width:8px;height:8px;border-radius:50%;background:#666}.led.on{background:var(--green);box-shadow:0 0 10px var(--green)}
+.station-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.station{padding:13px 10px;text-align:left;border:1px solid #383027;border-radius:14px;background:#0b0b0b;color:#eee;min-width:0}.station.active{border-color:var(--gold);background:#241d10}.station b{display:block;color:var(--gold2);font-size:13px}.station span{display:block;color:#aaa;font-size:10px;margin-top:5px;line-height:1.35}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.plan h3{margin:0 0 8px}.price{font-size:30px;font-weight:800;color:var(--gold2);margin:12px 0}.price small{font-size:12px;color:#aaa;font-weight:500}.plan ul{padding-left:18px;color:#c9c4b8;font-size:12px;line-height:1.9}.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:800;width:100%;background:linear-gradient(135deg,#f1d88f,#b58a37);color:#171108}.btn.secondary{background:#211b10;color:var(--gold2);border:1px solid #6d5529}.free-code{display:flex;gap:8px;margin-top:12px}.free-code input{min-width:0;flex:1;background:#080808;border:1px solid #4c402a;color:white;border-radius:10px;padding:12px}.free-code button{border:1px solid var(--gold);background:#211b10;color:var(--gold2);border-radius:10px;padding:0 15px;font-weight:700}.notice{font-size:11px;color:#aaa;line-height:1.6;margin-top:12px}.msg{font-size:12px;min-height:18px;margin-top:9px;color:var(--gold2)}
+footer{text-align:center;color:#777;font-size:10px;line-height:1.7;margin-top:24px}.admin{font-size:10px;color:#776a4e;text-align:center;margin-top:12px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.station-list{grid-template-columns:1fr}.station{display:flex;align-items:center;justify-content:space-between}.station span{text-align:right;max-width:48%}.pill{font-size:9px}.wrap{width:min(100% - 22px,900px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand"><div class="logo" aria-label="W Radio"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 23 27 77 42 43 56 77 74 23 90 23 66 89 52 89 42 64 31 89 18 89 0 23Z" fill="#d8b45a" stroke="#fff0bd" stroke-width="2"/></svg></div><div><h1>W · RADIO</h1><small>PREMIUM BROADCAST</small></div></div><div class="pill">● EN LÍNEA · 24/7</div></header>
+<section class="hero"><div class="eyebrow">SONIDO SIN FRONTERAS</div><h2>Tu música.<br><span style="color:var(--gold2)">Tu frecuencia.</span></h2><p>Escucha nuestras emisoras en vivo. Accede gratis con el código de cortesía o suscríbete a W · Radio Premium.</p></section>
+<section class="card">
+ <div class="now"><div class="cover">♫</div><div><div class="label">REPRODUCIENDO AHORA</div><h3 id="stationName">92.5 · Groove Salad</h3><p id="stationDesc">SomaFM · Ambient / Downtempo</p></div></div>
+ <div class="controls"><button class="ctrl" id="prev" aria-label="Emisora anterior">◀</button><button class="ctrl play" id="play" aria-label="Reproducir o pausar">▶</button><button class="ctrl" id="next" aria-label="Siguiente emisora">▶</button></div>
+ <div class="status"><span class="led" id="led"></span><span id="statusText">Listo para reproducir</span></div><p class="notice" style="text-align:center">Si la reproducción no inicia dentro del navegador, utiliza el enlace alternativo de la emisora.</p>
+ <div class="station-list" id="stationList"></div>
+ <audio id="audio" preload="none" crossorigin="anonymous"></audio>
+</section>
+<div class="grid">
+ <section class="card plan"><div class="eyebrow">ACCESO DE CORTESÍA</div><h3>Escuchar gratis</h3><p class="notice">Introduce el código gratuito para habilitar la escucha en este dispositivo.</p><div class="free-code"><input id="freeCode" type="password" placeholder="Código gratuito" autocomplete="off"><button id="unlockFree">ENTRAR</button></div><div class="msg" id="freeMsg" aria-live="polite"></div><button class="btn secondary" id="listenFree" disabled>ESCUCHAR GRATIS</button><p class="notice">Código inicial: <b>WGRATIS2026</b>. Puedes cambiarlo en la constante FREE_ACCESS_CODE del archivo.</p></section>
+ <section class="card plan"><div class="eyebrow">MEMBRESÍA EXCLUSIVA</div><h3>W · Radio Premium</h3><div class="price">RD$199 <small>/ mes</small></div><ul><li>Acceso Premium mensual</li><li>Renovación automática autorizada</li><li>Gestión de suscripción</li><li>Pago con tarjeta mediante pasarela segura</li></ul><button class="btn" id="subscribe">SUSCRIBIRME CON TARJETA</button><div class="msg" id="payMsg" aria-live="polite"></div><p class="notice">El botón requiere conectar el endpoint seguro del comercio AZUL. Este HTML no captura ni almacena datos de tarjetas.</p></section>
+</div>
+<footer>W · RADIO PREMIUM · © <span id="year"></span><br>Las emisoras se transmiten desde SomaFM y requieren conexión a Internet. Los nombres y señales de terceros pertenecen a sus respectivos titulares.</footer>
+<div class="admin">Plantilla inicial: el código gratuito es compartido y visible en el código fuente; no sustituye una autenticación de servidor.</div>
+</div>
+<script>
+// CONFIGURACIÓN: cambia el código de cortesía antes de publicar.
+const FREE_ACCESS_CODE = 'WGRATIS2026';
+// Configura esta URL cuando el backend AZUL esté instalado y probado.
+const AZUL_CHECKOUT_ENDPOINT = '/api/azul/create-subscription';
+const stations = [
+ {name:'92.5 · Groove Salad',desc:'SomaFM · Ambient / Downtempo',url:'https://ice.somafm.com/groovesalad',fallback:'https://somafm.com/groovesalad.pls'},
+ {name:'98.7 · Metal Detector',desc:'SomaFM · Metal',url:'https://ice.somafm.com/metal',fallback:'https://somafm.com/metal.pls'},
+ {name:'104.3 · Left Coast 70s',desc:'SomaFM · Clásicos de los 70',url:'https://ice.somafm.com/seventies',fallback:'https://somafm.com/seventies.pls'}
+];
+const audio=document.getElementById('audio');let current=0,freeUnlocked=false,playing=false;
+const $=id=>document.getElementById(id);
+function renderStations(){ $('stationList').innerHTML='';stations.forEach((s,i)=>{const b=document.createElement('button');b.className='station'+(i===current?' active':'');b.innerHTML='<b>'+s.name+'</b><span>'+s.desc+'</span>';b.addEventListener('click',()=>{current=i;loadStation(true)});$('stationList').appendChild(b)});}
+function setStatus(t,on=false){$('statusText').textContent=t;$('led').classList.toggle('on',on)}
+function loadStation(autoplay=false){const s=stations[current];$('stationName').textContent=s.name;$('stationDesc').textContent=s.desc;audio.src=s.url;audio.load();renderStations();if(autoplay)startPlayback()}
+async function startPlayback(){
+ try{if(!audio.src)audio.src=stations[current].url;await audio.play();playing=true;$('play').textContent='Ⅱ';setStatus('Reproduciendo en vivo',true)}
+ catch(e){playing=false;$('play').textContent='▶';setStatus('No se pudo conectar. Comprueba Internet o abre el enlace alternativo.');const s=stations[current];$('stationDesc').innerHTML=s.desc+' · <a style="color:#f4dfa0" href="'+s.fallback+'" target="_blank" rel="noopener">Abrir stream alternativo</a>';}
+}
+$('play').addEventListener('click',()=>{if(!freeUnlocked){setStatus('Desbloquea primero la escucha gratuita o activa Premium');return}if(audio.paused)startPlayback();else{audio.pause();playing=false;$('play').textContent='▶';setStatus('Pausado')}});
+$('prev').addEventListener('click',()=>{current=(current+stations.length-1)%stations.length;loadStation(freeUnlocked)});
+$('next').addEventListener('click',()=>{current=(current+1)%stations.length;loadStation(freeUnlocked)});
+function unlockFree(){const entered=$('freeCode').value.trim();if(entered.toUpperCase()===FREE_ACCESS_CODE.toUpperCase()){freeUnlocked=true;$('freeMsg').textContent='Código aceptado. Ya puedes escuchar gratis.';$('listenFree').disabled=false;setStatus('Acceso gratuito habilitado')}else{$('freeMsg').textContent='Código incorrecto. Inténtalo otra vez.';$('listenFree').disabled=true}}
+$('unlockFree').addEventListener('click',unlockFree);$('freeCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();unlockFree()}});
+$('listenFree').addEventListener('click',()=>{if(freeUnlocked){loadStation(true)}});
+$('subscribe').addEventListener('click',async()=>{const msg=$('payMsg');msg.textContent='';if(!AZUL_CHECKOUT_ENDPOINT||AZUL_CHECKOUT_ENDPOINT.startsWith('/api/')){msg.textContent='Pendiente: conecta el servidor AZUL. No se ha realizado ningún cobro.';return}try{const r=await fetch(AZUL_CHECKOUT_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:'monthly',amount:199,currency:'DOP',description:'W Radio Premium mensual'})});if(!r.ok)throw new Error('No fue posible iniciar el pago');const data=await r.json();if(data.checkoutUrl)location.href=data.checkoutUrl;else throw new Error('El servidor no devolvió checkoutUrl')}catch(e){msg.textContent=e.message+'; contacta al administrador.'}});
+audio.addEventListener('waiting',()=>setStatus('Conectando con la emisora…'));
+audio.addEventListener('playing',()=>{playing=true;$('play').textContent='Ⅱ';setStatus('Reproduciendo en vivo',true)});
+audio.addEventListener('pause',()=>{if(!audio.ended){playing=false;$('play').textContent='▶'}});
+audio.addEventListener('error',()=>{playing=false;$('play').textContent='▶';const s=stations[current];setStatus('La emisora no respondió. Usa el enlace alternativo.');$('stationDesc').innerHTML=s.desc+' · <a style="color:#f4dfa0" href="'+s.fallback+'" target="_blank" rel="noopener">Abrir stream alternativo</a>'});
+$('year').textContent=new Date().getFullYear();renderStations();loadStation(false);
+</script>
+</body>
+</html>
