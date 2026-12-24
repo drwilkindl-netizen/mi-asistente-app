@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>W(tesis) · Editor de Word</title>
+<style>
+:root{
+  --margin-v:2.54cm;
+  --margin-h:2.54cm;
+  --font-family:"Times New Roman", Times, serif;
+  --font-size:12pt;
+  --line-height:1.5;
+  --para-space:10pt;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#e2e8f0;color:#0f172a;font-family:system-ui,-apple-system,Arial,sans-serif}
+header{background:#0f172a;color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header .brand{font-weight:900;font-size:19px}
+header .brand span{color:#5eead4}
+header .badge{font-size:12px;background:#1e293b;color:#cbd5e1;padding:5px 10px;border-radius:999px}
+.wrap{max-width:960px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid #cbd5e1;border-radius:16px;padding:14px;box-shadow:0 6px 20px rgba(15,23,42,.06)}
+.grid-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px}
+select,input[type="text"],input[type="range"],button,.file-btn{font:inherit}
+select,input[type="text"]{width:100%;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 10px;background:#fff;color:#0f172a;font-size:14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0}
+.toolbar button,.file-btn{border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:9px;padding:8px 11px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.toolbar button:hover,.file-btn:hover{background:#eff6ff;border-color:#93c5fd}
+.exec-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:0;border-radius:11px;padding:11px 14px;font-size:14px;font-weight:800;color:#fff;background:#1d4ed8;cursor:pointer;flex:1 1 150px}
+.btn.exec{background:#047857;font-size:15px}
+.btn.teal{background:#0f766e}
+.btn.indigo{background:#4f46e5}
+.btn.amber{background:#b45309}
+.btn.wa{background:#16a34a}
+.btn.radio{background:#0e7490}
+.btn.dark{background:#334155}
+.btn.red{background:#be123c}
+.btn:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.radio-panel{
+  display:none;
+  margin-top:12px;
+  padding:14px;
+  border-radius:14px;
+  background:#0f172a;
+  color:#f8fafc;
+  border:1px solid #334155;
+}
+.radio-panel.open{display:block}
+.radio-panel label{color:#cbd5e1}
+.radio-top{display:grid;grid-template-columns:1fr 160px auto;gap:8px;align-items:end}
+.radio-status{margin:10px 0 6px;font-size:13px;font-weight:700;color:#5eead4}
+.radio-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.radio-controls button{border:0;border-radius:9px;padding:8px 14px;font-weight:800;cursor:pointer;color:#0f172a;background:#5eead4}
+.radio-controls button.sec{background:#334155;color:#fff}
+.radio-list{max-height:190px;overflow:auto;margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.station-item{
+  text-align:left;border:1px solid #334155;background:#1e293b;color:#f8fafc;
+  border-radius:9px;padding:8px 10px;font-size:12px;cursor:pointer;
+}
+.station-item:hover,.station-item.active{border-color:#5eead4;background:#0f766e}
+.station-item small{display:block;color:#cbd5e1;font-weight:400;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-wrap{margin-top:14px;background:#cbd5e1;border-radius:16px;padding:18px;overflow:auto}
+#docEditor{
+  width:100%;
+  min-height:640px;
+  background:#fff;
+  color:#0f172a;
+  padding:var(--margin-v) var(--margin-h);
+  font-family:var(--font-family);
+  font-size:var(--font-size);
+  line-height:var(--line-height);
+  outline:none;
+  box-shadow:0 10px 28px rgba(15,23,42,.14);
+  border-radius:4px;
+}
+#docEditor p{margin:0 0 var(--para-space)}
+#docEditor h1,#docEditor h2,#docEditor h3{margin:14pt 0 6pt;line-height:1.25}
+#docEditor img{max-width:100%;height:auto;border-radius:6px;cursor:pointer;margin:8px 0;display:inline-block}
+#docEditor img.selected-img{outline:3px solid #2563eb}
+#status{margin-top:10px;min-height:22px;font-size:13px;font-weight:800;color:#065f46;text-align:center}
+#status.err{color:#991b1b}
+.meta-bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12px;color:#475569;font-weight:700}
+.note{margin-top:10px;font-size:12px;color:#64748b;line-height:1.5}
+@media(max-width:640px){
+  .sheet-wrap{padding:10px}
+  .btn{flex:1 1 100%}
+  .radio-top{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">W<span>(tesis)</span> · Editor de Word</div>
+  <div class="badge" id="presetSummary">12 pt · Interlineado 1.5 · Márgenes 2.54 cm</div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div class="grid-controls">
+      <div>
+        <label for="fontSelect">Tipo de letra (20 opciones)</label>
+        <select id="fontSelect">
+          <option value='"Times New Roman", Times, serif' selected>1. Times New Roman (APA)</option>
+          <option value='Georgia, serif'>2. Georgia</option>
+          <option value='Cambria, Georgia, serif'>3. Cambria</option>
+          <option value='"Garamond", "EB Garamond", serif'>4. Garamond</option>
+          <option value='"Palatino Linotype", "Book Antiqua", Palatino, serif'>5. Palatino Linotype</option>
+          <option value='"Bookman Old Style", serif'>6. Bookman Old Style</option>
+          <option value='Calibri, "Segoe UI", sans-serif'>7. Calibri</option>
+          <option value='Arial, Helvetica, sans-serif'>8. Arial</option>
+          <option value='"Helvetica Neue", Helvetica, Arial, sans-serif'>9. Helvetica</option>
+          <option value='Verdana, Geneva, sans-serif'>10. Verdana</option>
+          <option value='Tahoma, Geneva, sans-serif'>11. Tahoma</option>
+          <option value='"Trebuchet MS", sans-serif'>12. Trebuchet MS</option>
+          <option value='"Segoe UI", Roboto, sans-serif'>13. Segoe UI</option>
+          <option value='"Century Gothic", Futura, sans-serif'>14. Century Gothic</option>
+          <option value='Candara, Calibri, sans-serif'>15. Candara</option>
+          <option value='Corbel, "Segoe UI", sans-serif'>16. Corbel</option>
+          <option value='Franklin Gothic Medium, Arial, sans-serif'>17. Franklin Gothic</option>
+          <option value='"Lucida Sans Unicode", "Lucida Grande", sans-serif'>18. Lucida Sans</option>
+          <option value='"Courier New", Courier, monospace'>19. Courier New</option>
+          <option value='Consolas, "Liberation Mono", monospace'>20. Consolas</option>
+        </select>
+      </div>
+      <div>
+        <label for="fontSizePt">Tamaño predeterminado (pt)</label>
+        <select id="fontSizePt">
+          <option value="10">10 pt</option>
+          <option value="11">11 pt</option>
+          <option value="12" selected>12 pt (Predeterminado)</option>
+          <option value="14">14 pt</option>
+          <option value="16">16 pt</option>
+        </select>
+      </div>
+      <div>
+        <label for="lineSpacing">Espaciado entre líneas</label>
+        <select id="lineSpacing">
+          <option value="1.0">1.0 (Sencillo)</option>
+          <option value="1.15">1.15</option>
+          <option value="1.5" selected>1.5 (Predeterminado)</option>
+          <option value="2.0">2.0 (Doble / APA)</option>
+        </select>
+      </div>
+      <div>
+        <label for="paraSpacePt">Espacio tras párrafo (pt)</label>
+        <select id="paraSpacePt">
+          <option value="0">0 pt</option>
+          <option value="6">6 pt</option>
+          <option value="10" selected>10 pt (Predeterminado)</option>
+          <option value="12">12 pt</option>
+        </select>
+      </div>
+      <div>
+        <label for="marginCm">Márgenes predeterminados (cm)</label>
+        <select id="marginCm">
+          <option value="2.54" selected>2.54 cm / 1" (Predeterminado)</option>
+          <option value="2.0">2.0 cm (Estrecho)</option>
+          <option value="3.0">3.0 cm (Amplio)</option>
+          <option value="1.5">1.5 cm (Compacto)</option>
+        </select>
+      </div>
+      <div>
+        <label for="targetLang">Idioma de traducción</label>
+        <select id="targetLang">
+          <option value="en|es">Inglés → Español</option>
+          <option value="es|en" selected>Español → Inglés</option>
+          <option value="es|fr">Español → Francés</option>
+          <option value="es|pt">Español → Portugués</option>
+          <option value="es|de">Español → Alemán</option>
+          <option value="es|it">Español → Italiano</option>
+        </select>
+      </div>
+      <div>
+        <label for="summaryMode">Nivel de resumen</label>
+        <select id="summaryMode">
+          <option value="short">Corto (~25%)</option>
+          <option value="medium" selected>Medio (~40%)</option>
+          <option value="detailed">Detallado (~60%)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="exec-row">
+      <button type="button" class="btn exec" id="runFormat">▶ Ejecutar formato</button>
+      <button type="button" class="btn indigo" id="translateDoc">🌐 Traducir documento</button>
+      <button type="button" class="btn amber" id="summarizeDoc">✂ Resumir documento</button>
+      <button type="button" class="btn wa" id="sendWhatsApp">📲 Enviar por WhatsApp</button>
+      <button type="button" class="btn radio" id="toggleRadio">📻 Emisoras públicas</button>
+    </div>
+
+    <div class="radio-panel" id="radioPanel" aria-label="Reproductor de emisoras públicas">
+      <div class="radio-top">
+        <div>
+          <label for="radioSearch">Buscar emisora pública (nombre o género)</label>
+          <input type="text" id="radioSearch" placeholder="Ej: noticias, clásica, nacional, salsa...">
+        </div>
+        <div>
+          <label for="radioCountry">País</label>
+          <select id="radioCountry">
+            <option value="Dominican Republic" selected>Rep. Dominicana</option>
+            <option value="Spain">España</option>
+            <option value="Mexico">México</option>
+            <option value="Colombia">Colombia</option>
+            <option value="Argentina">Argentina</option>
+            <option value="United States">Estados Unidos</option>
+            <option value="">Todos los países</option>
+          </select>
+        </div>
+        <button type="button" class="btn radio" id="searchStations" style="flex:0 0 auto;padding:10px 16px">Buscar</button>
+      </div>
+      <div class="radio-status" id="radioStatus">Pulsa "Buscar" para cargar emisoras públicas en vivo.</div>
+      <div class="radio-controls">
+        <button type="button" id="radioPlayPause">▶ Reproducir</button>
+        <button type="button" class="sec" id="radioStop">⏹ Detener</button>
+        <label style="display:flex;align-items:center;gap:6px;margin:0;color:#cbd5e1">Volumen
+          <input type="range" id="radioVolume" min="0" max="1" step="0.05" value="0.8">
+        </label>
+      </div>
+      <div class="radio-list" id="radioList"></div>
+      <audio id="radioAudio" preload="none" crossorigin="anonymous"></audio>
+    </div>
+
+    <div class="exec-row">
+      <label class="file-btn">🖼 Agregar imagen<input type="file" id="imgInput" accept="image/*" hidden></label>
+      <label class="file-btn">📂 Abrir archivo<input type="file" id="docFile" accept=".docx,.pdf,.rtf,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden></label>
+    </div>
+
+    <div class="toolbar" aria-label="Formato de texto">
+      <button type="button" data-cmd="bold"><b>B</b></button>
+      <button type="button" data-cmd="italic"><i>I</i></button>
+      <button type="button" data-cmd="underline"><u>U</u></button>
+      <button type="button" data-cmd="insertUnorderedList">• Lista</button>
+      <button type="button" data-cmd="insertOrderedList">1. Lista</button>
+      <button type="button" data-cmd="justifyLeft">Izquierda</button>
+      <button type="button" data-cmd="justifyCenter">Centrar</button>
+      <button type="button" data-cmd="justifyRight">Derecha</button>
+      <button type="button" data-cmd="justifyFull">Justificar</button>
+      <button type="button" id="imgSmall">Img 35%</button>
+      <button type="button" id="imgMed">Img 65%</button>
+      <button type="button" id="imgFull">Img 100%</button>
+      <button type="button" id="imgDel">Quitar img</button>
+    </div>
+
+    <div class="exec-row">
+      <button type="button" class="btn teal" id="saveDocx">⬇ Guardar Word (.docx)</button>
+      <button type="button" class="btn" id="savePdf">⬇ Guardar PDF</button>
+      <button type="button" class="btn dark" id="printDoc">🖨 Imprimir</button>
+      <button type="button" class="btn red" id="newDoc">Nuevo documento</button>
+    </div>
+
+    <div id="status" role="status"></div>
+    <div class="meta-bar">
+      <span id="wordCount">0 palabras</span>
+      <span id="autoSaveState">Guardado local activo</span>
+    </div>
+  </div>
+
+  <div class="sheet-wrap">
+    <div id="docEditor" contenteditable="true" spellcheck="true">
+      <h1>Título del documento</h1>
+      <p>Escribe o pega tu texto aquí. Pulsa <strong>▶ Ejecutar formato</strong> para aplicar de una vez el tipo de letra, tamaño 12 pt, interlineado 1.5, espaciado y márgenes de 2.54 cm.</p>
+    </div>
+  </div>
+
+  <p class="note">Nota: En navegadores móviles compatibles con HTTPS se intenta compartir el archivo .docx directo por WhatsApp; si no, se descarga y se abre wa.me para adjuntarlo. Las emisoras públicas requieren conexión a Internet y se obtienen desde el directorio abierto Radio Browser.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html-docx-js/0.3.1/html-docx.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const STORAGE_KEY = 'w_tesis_word_editor_v4';
+  const editor = $('docEditor');
+  let selectedImg = null;
+  let currentStation = null;
+
+  function say(msg, isErr = false){
+    const el = $('status');
+    el.textContent = msg;
+    el.className = isErr ? 'err' : '';
+  }
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function getSettings(){
+    return {
+      font: $('fontSelect').value,
+      fontName: $('fontSelect').selectedOptions[0].text.replace(/^\d+\.\s*/, ''),
+      sizePt: $('fontSizePt').value,
+      lineHeight: $('lineSpacing').value,
+      paraSpacePt: $('paraSpacePt').value,
+      marginCm: $('marginCm').value
+    };
+  }
+  function applySettingsToRoot(s){
+    const root = document.documentElement.style;
+    root.setProperty('--font-family', s.font);
+    root.setProperty('--font-size', s.sizePt + 'pt');
+    root.setProperty('--line-height', s.lineHeight);
+    root.setProperty('--para-space', s.paraSpacePt + 'pt');
+    root.setProperty('--margin-v', s.marginCm + 'cm');
+    root.setProperty('--margin-h', s.marginCm + 'cm');
+    editor.style.fontFamily = s.font;
+    editor.style.fontSize = s.sizePt + 'pt';
+    editor.style.lineHeight = s.lineHeight;
+    editor.style.padding = `${s.marginCm}cm`;
+    $('presetSummary').textContent = `${s.sizePt} pt · Interlineado ${s.lineHeight} · Márgenes ${s.marginCm} cm`;
+  }
+  function runFormat(){
+    const s = getSettings();
+    applySettingsToRoot(s);
+    editor.querySelectorAll('font').forEach(el => {
+      const span = document.createElement('span');
+      span.innerHTML = el.innerHTML;
+      el.replaceWith(span);
+    });
+    editor.querySelectorAll('p, div, span, li, h1, h2, h3').forEach(el => {
+      if (el.closest('img')) return;
+      el.style.setProperty('font-family', s.font, 'important');
+      el.style.setProperty('font-size', el.tagName === 'H1' ? '18pt' : el.tagName === 'H2' ? '15pt' : el.tagName === 'H3' ? '13pt' : s.sizePt + 'pt', 'important');
+      el.style.setProperty('line-height', s.lineHeight, 'important');
+      if (el.tagName === 'P') {
+        el.style.setProperty('margin-top', '0', 'important');
+        el.style.setProperty('margin-bottom', s.paraSpacePt + 'pt', 'important');
+      }
+    });
+    saveState();
+    say(`Formato aplicado: ${s.fontName}, ${s.sizePt} pt, interlineado ${s.lineHeight}, márgenes ${s.marginCm} cm.`);
+  }
+  function updateWordCount(){
+    const txt = (editor.innerText || '').trim();
+    const words = txt ? txt.split(/\s+/).length : 0;
+    $('wordCount').textContent = `${words} ${words === 1 ? 'palabra' : 'palabras'}`;
+  }
+  function saveState(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ html: editor.innerHTML, settings: getSettings() })); $('autoSaveState').textContent = 'Guardado local actualizado'; } catch (_) {}
+  }
+  function loadState(){
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        if (data.settings) {
+          if (data.settings.font) $('fontSelect').value = data.settings.font;
+          if (data.settings.sizePt) $('fontSizePt').value = data.settings.sizePt;
+          if (data.settings.lineHeight) $('lineSpacing').value = data.settings.lineHeight;
+          if (data.settings.paraSpacePt) $('paraSpacePt').value = data.settings.paraSpacePt;
+          if (data.settings.marginCm) $('marginCm').value = data.settings.marginCm;
+        }
+        if (typeof data.html === 'string' && data.html.trim()) editor.innerHTML = data.html;
+      }
+      applySettingsToRoot(getSettings());
+      updateWordCount();
+    } catch (_) {}
+  }
+  function downloadBlob(blob, filename){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+  function buildDocxBlob(){
+    if (!window.htmlDocx) throw new Error('No se cargó el exportador Word.');
+    const s = getSettings();
+    const cleanHtml = editor.innerHTML.replace(/class="selected-img"/g, '');
+    const fullDoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{margin:${s.marginCm}cm}body{font-family:${s.font};font-size:${s.sizePt}pt;line-height:${s.lineHeight};color:#0f172a}p{margin:0 0 ${s.paraSpacePt}pt}img{max-width:100%;height:auto}</style></head><body>${cleanHtml}</body></html>`;
+    return htmlDocx.asBlob(fullDoc);
+  }
+  function plainFromRtf(rtf){
+    return rtf.replace(/\\'[0-9a-fA-F]{2}/g,'').replace(/\\par[d]?\b/g,'\n').replace(/\\tab\b/g,'\t').replace(/\\[a-zA-Z]+-?\d* ?/g,'').replace(/[{}]/g,'').replace(/\\\\/g,'\\').trim();
+  }
+  async function translateChunk(text, langpair){
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(langpair)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Error de red al traducir.');
+    const data = await res.json();
+    const t = data?.responseData?.translatedText;
+    if (!t || /MYMEMORY WARNING/i.test(t)) throw new Error('Límite temporal del servicio de traducción.');
+    return t;
+  }
+
+  // Radio pública integrada (Radio Browser API)
+  const radioAudio = $('radioAudio');
+  const radioStatus = $('radioStatus');
+  const radioList = $('radioList');
+  radioAudio.volume = parseFloat($('radioVolume').value);
+
+  $('toggleRadio').addEventListener('click', () => {
+    const open = $('radioPanel').classList.toggle('open');
+    if (open && !radioList.children.length) loadPublicStations();
+  });
+
+  $('radioVolume').addEventListener('input', e => {
+    radioAudio.volume = parseFloat(e.target.value);
+  });
+
+  $('radioPlayPause').addEventListener('click', () => {
+    if (!currentStation) { radioStatus.textContent = 'Selecciona una emisora de la lista primero.'; return; }
+    if (radioAudio.paused) {
+      radioAudio.play().then(() => {
+        $('radioPlayPause').textContent = '⏸ Pausar';
+        radioStatus.textContent = `Reproduciendo: ${currentStation.name}`;
+      }).catch(() => {
+        radioStatus.textContent = 'No se pudo reproducir esta emisora. Prueba otra.';
+      });
+    } else {
+      radioAudio.pause();
+      $('radioPlayPause').textContent = '▶ Reproducir';
+      radioStatus.textContent = `Pausado: ${currentStation.name}`;
+    }
+  });
+
+  $('radioStop').addEventListener('click', () => {
+    radioAudio.pause();
+    radioAudio.removeAttribute('src');
+    radioAudio.load();
+    $('radioPlayPause').textContent = '▶ Reproducir';
+    radioStatus.textContent = 'Reproducción detenida.';
+  });
+
+  async function loadPublicStations(){
+    const q = $('radioSearch').value.trim();
+    const country = $('radioCountry').value;
+    const params = new URLSearchParams({ limit: '24', hidebroken: 'true', order: 'clickcount', reverse: 'true' });
+    if (q) params.set('name', q);
+    if (country) params.set('country', country);
+
+    radioStatus.textContent = 'Buscando emisoras públicas en vivo...';
+    radioList.innerHTML = '';
+    try {
+      const res = await fetch(`https://de1.api.radio-browser.info/json/stations/search?${params.toString()}`);
+      if (!res.ok) throw new Error('Error al consultar emisoras.');
+      const stations = (await res.json()).filter(s => s.url_resolved && /^https?:\/\//i.test(s.url_resolved));
+      if (!stations.length) {
+        radioStatus.textContent = 'No se encontraron emisoras con ese filtro.';
+        return;
+      }
+      radioStatus.textContent = `${stations.length} emisoras listas. Toca una para sintonizar.`;
+      stations.forEach(st => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'station-item';
+        const tags = (st.tags || st.country || 'Radio pública').split(',').slice(0, 2).join(', ');
+        btn.innerHTML = `<strong>${escapeHtml(st.name || 'Sin nombre')}</strong><small>${escapeHtml(tags)}</small>`;
+        btn.addEventListener('click', () => playStation(st, btn));
+        radioList.appendChild(btn);
+      });
+    } catch (_) {
+      radioStatus.textContent = 'No se pudo cargar el directorio de emisoras. Revisa tu conexión.';
+    }
+  }
+
+  function playStation(station, btnEl){
+    currentStation = station;
+    radioList.querySelectorAll('.station-item').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+    radioAudio.src = station.url_resolved;
+    radioStatus.textContent = `Sintonizando: ${station.name}...`;
+    radioAudio.play().then(() => {
+      $('radioPlayPause').textContent = '⏸ Pausar';
+      radioStatus.textContent = `En vivo: ${station.name}`;
+    }).catch(() => {
+      $('radioPlayPause').textContent = '▶ Reproducir';
+      radioStatus.textContent = `No se pudo abrir ${station.name} (puede bloquear navegador). Elige otra.`;
+    });
+  }
+
+  $('searchStations').addEventListener('click', loadPublicStations);
+  $('radioCountry').addEventListener('change', loadPublicStations);
+  $('radioSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); loadPublicStations(); } });
+
+  $('translateDoc').addEventListener('click', async () => {
+    const blocks = [...editor.querySelectorAll('h1,h2,h3,p,li')].filter(el => !el.querySelector('img') && el.innerText.trim());
+    if (!blocks.length) { say('No hay texto para traducir.', true); return; }
+    const langpair = $('targetLang').value, btn = $('translateDoc');
+    btn.disabled = true;
+    try {
+      for (let i = 0; i < blocks.length; i++) {
+        say(`Traduciendo bloque ${i + 1} de ${blocks.length}...`);
+        const parts = blocks[i].innerText.trim().match(/.{1,450}(\s|$)/g) || [blocks[i].innerText.trim()];
+        const out = [];
+        for (const p of parts) out.push(await translateChunk(p.trim(), langpair));
+        blocks[i].textContent = out.join(' ');
+      }
+      runFormat(); updateWordCount();
+      say(`Documento traducido (${langpair.replace('|', ' → ')}).`);
+    } catch (err) { say(err.message || 'No se pudo traducir.', true); }
+    finally { btn.disabled = false; }
+  });
+  $('summarizeDoc').addEventListener('click', () => {
+    const rawText = (editor.innerText || '').trim();
+    if (!rawText) { say('No hay texto para resumir.', true); return; }
+    const sentences = rawText.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).filter(s => s.length > 15);
+    if (sentences.length <= 2) { say('El texto ya es muy corto para resumir.', true); return; }
+    const freq = Object.create(null);
+    (rawText.toLowerCase().match(/[a-záéíóúñü]{4,}/g) || []).forEach(w => freq[w] = (freq[w] || 0) + 1);
+    const scored = sentences.map((s, idx) => {
+      const sw = s.toLowerCase().match(/[a-záéíóúñü]{4,}/g) || [];
+      return { s, idx, score: sw.reduce((a, w) => a + (freq[w] || 0), 0) / Math.max(1, sw.length) };
+    });
+    const ratio = $('summaryMode').value === 'short' ? 0.25 : ($('summaryMode').value === 'detailed' ? 0.6 : 0.4);
+    const keepCount = Math.max(2, Math.min(sentences.length, Math.round(sentences.length * ratio)));
+    const selected = scored.sort((a,b)=>b.score-a.score).slice(0,keepCount).sort((a,b)=>a.idx-b.idx).map(x=>x.s);
+    editor.innerHTML = `<h2>Resumen del documento</h2>` + selected.map(s => `<p>${escapeHtml(s)}</p>`).join('') + `<hr><p><strong>Texto original conservado:</strong></p>` + editor.innerHTML;
+    runFormat(); updateWordCount();
+    say(`Resumen agregado (${selected.length} oraciones clave).`);
+  });
+  $('sendWhatsApp').addEventListener('click', async () => {
+    try {
+      const s = getSettings(), blob = buildDocxBlob(), fileName = 'Documento_Wtesis_Formateado.docx';
+      const file = new File([blob], fileName, { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+      const title = (editor.querySelector('h1,h2,h3')?.innerText || 'Documento W(tesis)').trim();
+      const msg = `📄 *${title}*\nFormato: ${s.fontName}, ${s.sizePt} pt, interlineado ${s.lineHeight}, márgenes ${s.marginCm} cm.`;
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title, text: msg, files: [file] });
+        say('Documento compartido por WhatsApp / sistema.');
+        return;
+      }
+      downloadBlob(blob, fileName);
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg + '\nArchivo descargado: ' + fileName)}`, '_blank', 'noopener,noreferrer');
+      say(`Se descargó ${fileName} y se abrió WhatsApp para adjuntarlo.`);
+    } catch (err) { say(err.message || 'No se pudo enviar por WhatsApp.', true); }
+  });
+  $('runFormat').addEventListener('click', runFormat);
+  ['fontSelect','fontSizePt','lineSpacing','paraSpacePt','marginCm'].forEach(id => $(id).addEventListener('change', () => { applySettingsToRoot(getSettings()); saveState(); }));
+  document.querySelectorAll('[data-cmd]').forEach(btn => btn.addEventListener('click', () => { editor.focus(); document.execCommand(btn.dataset.cmd, false, null); updateWordCount(); saveState(); }));
+  editor.addEventListener('click', e => {
+    const img = e.target.closest('img');
+    if (selectedImg && selectedImg !== img) selectedImg.classList.remove('selected-img');
+    selectedImg = img || null;
+    if (selectedImg) selectedImg.classList.add('selected-img');
+  });
+  function setImgWidth(pct){ if (!selectedImg) { say('Haz clic sobre una imagen primero.', true); return; } selectedImg.style.width = pct + '%'; selectedImg.style.height = 'auto'; saveState(); say(`Imagen al ${pct}%.`); }
+  $('imgSmall').onclick = () => setImgWidth(35); $('imgMed').onclick = () => setImgWidth(65); $('imgFull').onclick = () => setImgWidth(100);
+  $('imgDel').onclick = () => { if (!selectedImg) { say('Haz clic sobre una imagen primero.', true); return; } selectedImg.remove(); selectedImg = null; updateWordCount(); saveState(); say('Imagen eliminada.'); };
+  $('imgInput').addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { editor.focus(); document.execCommand('insertHTML', false, `<p><img src="${reader.result}" alt="${escapeHtml(file.name)}" style="width:65%;height:auto;"></p>`); updateWordCount(); saveState(); say('Imagen agregada.'); };
+    reader.readAsDataURL(file); e.target.value = '';
+  });
+  $('docFile').addEventListener('change', async e => {
+    const file = e.target.files[0]; if (!file) return;
+    say('Abriendo documento...');
+    try {
+      const ext = file.name.toLowerCase().split('.').pop();
+      if (ext === 'docx') {
+        if (!window.mammoth) throw new Error('No se cargó el lector Word.');
+        const res = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
+        editor.innerHTML = res.value || '<p>Documento vacío.</p>';
+      } else if (ext === 'pdf') {
+        if (!window.pdfjsLib) throw new Error('No se cargó el lector PDF.');
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        let html = '';
+        for (let n = 1; n <= pdf.numPages; n++) {
+          const page = await pdf.getPage(n), content = await page.getTextContent();
+          html += `<h2>Página ${n}</h2><p>${escapeHtml(content.items.map(x => x.str).join(' ').replace(/\s+/g, ' ').trim())}</p>`;
+        }
+        editor.innerHTML = html || '<p>PDF sin texto seleccionable.</p>';
+      } else {
+        let text = await file.text();
+        if (ext === 'rtf') text = plainFromRtf(text);
+        editor.innerHTML = text.split(/\n+/).map(l => `<p>${escapeHtml(l)}</p>`).join('') || '<p></p>';
+      }
+      runFormat(); updateWordCount(); say('Documento importado y formateado.');
+    } catch (err) { say(err.message || 'No se pudo abrir el archivo.', true); }
+    e.target.value = '';
+  });
+  $('saveDocx').onclick = () => { try { downloadBlob(buildDocxBlob(), 'Documento_Wtesis.docx'); say('Word (.docx) descargado.'); } catch (err) { say(err.message, true); } };
+  $('savePdf').onclick = () => {
+    try {
+      if (!window.jspdf?.jsPDF) throw new Error('No se cargó jsPDF.');
+      const s = getSettings(), { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const marginMm = parseFloat(s.marginCm) * 10, widthMm = Math.max(80, 210 - marginMm * 2);
+      const lines = (editor.innerText || '').replace(/\r/g, '').split('\n');
+      let y = marginMm; doc.setFont('times', 'normal'); doc.setFontSize(Number(s.sizePt) || 12);
+      const stepMm = (Number(s.sizePt) || 12) * 0.3528 * parseFloat(s.lineHeight);
+      for (const line of lines) {
+        if (!line.trim()) { y += stepMm; if (y > 297 - marginMm) { doc.addPage(); y = marginMm; } continue; }
+        for (const part of doc.splitTextToSize(line, widthMm)) {
+          if (y > 297 - marginMm) { doc.addPage(); y = marginMm; }
+          doc.text(part, marginMm, y); y += stepMm;
+        }
+      }
+      doc.save('Documento_Wtesis.pdf'); say('PDF descargado.');
+    } catch (err) { say(err.message, true); }
+  };
+  $('printDoc').onclick = () => {
+    const s = getSettings(), w = window.open('', '_blank');
+    if (!w) { say('Permite las ventanas emergentes para imprimir.', true); return; }
+    w.document.write(`<!DOCTYPE html><html><head><title>Imprimir</title><style>@page{margin:${s.marginCm}cm}body{font-family:${s.font};font-size:${s.sizePt}pt;line-height:${s.lineHeight};color:#0f172a;margin:0}p{margin:0 0 ${s.paraSpacePt}pt}img{max-width:100%;height:auto}</style></head><body>${editor.innerHTML}</body></html>`);
+    w.document.close(); w.focus(); w.print();
+  };
+  $('newDoc').onclick = () => { if (!confirm('¿Crear un documento nuevo?')) return; editor.innerHTML = '<h1>Documento nuevo</h1><p></p>'; selectedImg = null; runFormat(); updateWordCount(); say('Documento nuevo listo.'); };
+  editor.addEventListener('input', () => { updateWordCount(); saveState(); });
+  loadState();
+})();
+</script>
+</body>
+</html>
