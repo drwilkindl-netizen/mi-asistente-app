@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7d2ae8">
+<title>W(tesis) Cine Local ∞ — Corregido</title>
+<style>
+:root{
+  --bg:#090d16;--card:#131a2b;--line:#232d45;--ink:#f8fafc;--muted:#94a3b8;
+  --accent:#7d2ae8;--glow:#22d3ee;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding:12px 12px 36px;min-height:100vh;transition:background-color .22s cubic-bezier(.22,1,.36,1)}
+body.cinema-mode{background:#000}
+body.drag-over .deck{outline:3px dashed var(--glow);outline-offset:-4px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+
+header{background:linear-gradient(90deg,#00c4cc,#7d2ae8 52%,#f43f5e);color:#fff;border-radius:16px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+header b{font-size:19px;font-weight:900}
+.pill{background:rgba(15,23,42,.45);border:1.5px solid rgba(255,255,255,.35);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:900}
+
+.btn{
+  min-height:42px;border:1.5px solid rgba(255,255,255,.25);border-radius:12px;
+  padding:8px 14px;font-weight:800;font-size:13px;color:#fff;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px rgba(0,0,0,.25);
+  transform:translateZ(0);transition:transform .12s cubic-bezier(.22,1,.36,1),filter .15s
+}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:scale(.96)}
+.c-purple{background:linear-gradient(135deg,#a855f7,#6d28d9)}
+.c-cyan{background:linear-gradient(135deg,#22d3ee,#0284c7)}
+.c-rose{background:linear-gradient(135deg,#fb7185,#be123c)}
+.c-green{background:linear-gradient(135deg,#4ade80,#15803d);color:#052e16}
+.c-slate{background:linear-gradient(135deg,#475569,#1e293b)}
+
+.deck{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.screen{position:relative;background:#000;border-radius:14px;overflow:hidden;border:2px solid #232d45;aspect-ratio:16/9;width:100%;contain:layout paint}
+video{width:100%;height:100%;display:block;object-fit:contain;will-change:transform}
+
+.meta-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#090d16;border:1.5px solid #232d45;border-radius:12px;padding:10px 14px}
+.meta-bar h2{margin:0;font-size:16px;font-weight:900}
+.sub{font-size:12px;color:var(--muted);font-weight:700}
+
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.controls .btn{flex:1;min-width:96px}
+select,input[type=text]{background:#090d16;color:#fff;border:1.5px solid #334155;border-radius:10px;padding:9px 12px;font:13px inherit}
+select{min-height:42px;font-weight:800}
+
+.grid{display:grid;grid-template-columns:1fr 1.6fr;gap:12px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions .btn{flex:1;min-width:140px}
+
+.movies{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:9px;max-height:420px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;contain:layout style}
+.movie{
+  background:#090d16;border:1.5px solid #232d45;border-radius:12px;padding:10px;
+  cursor:pointer;display:flex;flex-direction:column;gap:6px;content-visibility:auto;contain-intrinsic-size:112px;
+  transition:transform .16s cubic-bezier(.22,1,.36,1),border-color .16s,background-color .16s
+}
+.movie:hover{transform:translateY(-2px);border-color:rgba(34,211,238,.55)}
+.movie.active{background:#172554;border-color:var(--glow)}
+.movie-top{display:flex;justify-content:space-between;align-items:center;font-size:20px}
+.movie-title{font-weight:800;font-size:12.5px;line-height:1.25;word-break:break-word}
+.prog{height:5px;background:#1e293b;border-radius:999px;overflow:hidden}
+.prog>i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#a855f7)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:26px 12px;border:1.5px dashed #334155;border-radius:12px}
+
+@media(max-width:860px){
+  .grid{grid-template-columns:1fr}
+  .controls .btn{min-width:46%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <b>🎬 W(tesis) Cine Local ∞</b>
+    <span class="pill" id="countPill">0 películas · 100% offline</span>
+  </header>
+
+  <section class="deck">
+    <div class="screen">
+      <video id="player" controls playsinline preload="metadata"></video>
+    </div>
+
+    <div class="meta-bar">
+      <div>
+        <div class="sub" id="metaInfo">SIN PELÍCULA ACTIVA</div>
+        <h2 id="movieTitle">Carga una carpeta, selecciona videos o arrástralos aquí</h2>
+      </div>
+      <div class="pill" id="timePill">00:00 / 00:00</div>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="btn c-purple" id="btnBack">⏪ -10s</button>
+      <button type="button" class="btn c-green" id="btnPlay">▶ Reproducir</button>
+      <button type="button" class="btn c-cyan" id="btnFwd">⏩ +10s</button>
+      <button type="button" class="btn c-slate" id="btnMute">🔊 Audio</button>
+      <select id="speedSel" title="Velocidad">
+        <option value="0.75">0.75x</option>
+        <option value="1" selected>1.0x</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="2">2.0x</option>
+      </select>
+      <button type="button" class="btn c-rose" id="btnCinema">🌙 Cine</button>
+      <button type="button" class="btn c-cyan" id="btnFull">🖥️ Full</button>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h3>📂 Importar Películas y Subtítulos</h3>
+      <input type="file" id="fileMovies" accept="video/*,.mkv,.avi,.mov,.m4v" multiple hidden>
+      <input type="file" id="fileFolder" accept="video/*,.mkv,.avi,.mov,.m4v" webkitdirectory directory multiple hidden>
+      <input type="file" id="fileSubs" accept=".vtt,.srt" hidden>
+
+      <div class="actions">
+        <button type="button" class="btn c-cyan" id="btnPickFiles">🎞️ Elegir Películas</button>
+        <button type="button" class="btn c-purple" id="btnPickFolder">📁 Cargar Carpeta</button>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn c-slate" id="btnPickSub">💬 Subtítulo (.srt/.vtt)</button>
+        <button type="button" class="btn c-rose" id="btnClear">🗑 Limpiar Lista</button>
+      </div>
+      <div class="sub" id="statusMsg">Los videos permanecen en tu dispositivo; nada se sube a la nube.</div>
+    </section>
+
+    <section class="card">
+      <h3>
+        <span>🍿 Biblioteca Local</span>
+        <input type="text" id="searchInput" placeholder="Buscar película..." style="max-width:210px;padding:7px 11px;font-size:12.5px">
+      </h3>
+      <div class="movies" id="movieGrid">
+        <div class="empty">Selecciona <b>Elegir Películas</b>, <b>Cargar Carpeta</b> o arrastra un archivo.</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const player=$('player');
+  const KEY_POS='w_cine_pos_v2';
+  const VIDEO_EXT=/\.(mp4|webm|ogg|ogv|mkv|mov|m4v|avi)$/i;
+  const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  let movies=[], cur=-1, posMap={}, subUrl=null, playSeq=0, lastSavedSec=-1;
+
+  try{posMap=JSON.parse(localStorage.getItem(KEY_POS)||'{}')||{};}catch(_){posMap={};}
+  const savePos=()=>{try{localStorage.setItem(KEY_POS,JSON.stringify(posMap));}catch(_){}};
+  const keyOf=f=>`${f.name}::${f.size}`;
+  const fmt=s=>{if(!isFinite(s)||s<0)return'00:00';const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=Math.floor(s%60);return h?`${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;};
+  const fmtSize=b=>b>=1e9?(b/1e9).toFixed(2)+' GB':b>=1e6?(b/1e6).toFixed(0)+' MB':'Local';
+
+  function clearTrack(){
+    Array.from(player.querySelectorAll('track')).forEach(t=>t.remove());
+    if(subUrl){URL.revokeObjectURL(subUrl);subUrl=null;}
+  }
+
+  function srtToVtt(text){
+    const clean=text
+      .replace(/^\uFEFF/,'')
+      .replace(/\r\n?/g,'\n')
+      .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,'$1.$2')
+      .split('\n\n')
+      .map(block=>block.trim())
+      .filter(Boolean)
+      .map(block=>{
+        const lines=block.split('\n');
+        if(/^\d+$/.test(lines[0].trim()))lines.shift();
+        return lines.join('\n');
+      })
+      .join('\n\n');
+    return 'WEBVTT\n\n'+clean;
+  }
+
+  function syncPlayLabel(){$('btnPlay').textContent=player.paused?'▶ Reproducir':'⏸ Pausar';}
+
+  function persistCurrentProgress(force=false){
+    const m=movies[cur];
+    if(!m||!isFinite(player.duration)||player.duration<=10)return;
+    const sec=Math.floor(player.currentTime||0);
+    if(!force&&Math.abs(sec-lastSavedSec)<5)return;
+    lastSavedSec=sec;
+    posMap[m.key]={pos:sec,dur:Math.floor(player.duration)};
+    savePos();
+  }
+
+  function renderGrid(){
+    const q=$('searchInput').value.toLowerCase().trim();
+    const list=movies.filter(m=>m.name.toLowerCase().includes(q));
+    $('countPill').textContent=`${movies.length} película(s) · 100% offline`;
+
+    if(!list.length){
+      $('movieGrid').innerHTML=`<div class="empty">${movies.length?'Sin coincidencias para tu búsqueda.':'Selecciona <b>Elegir Películas</b>, <b>Cargar Carpeta</b> o arrastra un archivo.'}</div>`;
+      return;
+    }
+
+    const frag=document.createDocumentFragment();
+    for(const m of list){
+      const saved=posMap[m.key];
+      const pct=saved&&saved.dur>0?Math.min(100,Math.round((saved.pos/saved.dur)*100)):0;
+      const card=document.createElement('div');
+      card.className='movie'+(movies[cur]?.key===m.key?' active':'');
+      card.dataset.key=m.key;
+      card.innerHTML=`
+        <div class="movie-top"><span>🎬</span><span class="sub">${fmtSize(m.size)}</span></div>
+        <div class="movie-title">${esc(m.name)}</div>
+        <div class="prog"><i style="width:${pct}%"></i></div>
+        <div class="sub">${pct>0?`Visto ${pct}%`:'Sin empezar'}</div>
+      `;
+      frag.appendChild(card);
+    }
+    $('movieGrid').replaceChildren(frag);
+  }
+
+  function playMovie(index){
+    if(index<0||index>=movies.length)return;
+    persistCurrentProgress(true);
+    cur=index;
+    lastSavedSec=-1;
+    const seq=++playSeq;
+    const m=movies[cur];
+
+    clearTrack();
+    player.pause();
+    player.src=m.url;
+    player.load();
+    player.playbackRate=+$('speedSel').value||1;
+
+    $('movieTitle').textContent=m.name;
+    $('metaInfo').textContent=`ARCHIVO LOCAL · ${fmtSize(m.size)}`;
+    $('timePill').textContent='00:00 / 00:00';
+    renderGrid();
+
+    const resume=posMap[m.key]?.pos||0;
+    const onMeta=()=>{
+      if(seq!==playSeq)return;
+      if(resume>5&&isFinite(player.duration)&&resume<player.duration-15){
+        player.currentTime=resume;
+        $('statusMsg').textContent=`Reanudando "${m.name}" en ${fmt(resume)}.`;
+      }
+      player.play().then(syncPlayLabel).catch(()=>{
+        syncPlayLabel();
+        $('statusMsg').textContent='Listo: toca Reproducir para iniciar el video.';
+      });
+    };
+    player.addEventListener('loadedmetadata',onMeta,{once:true});
+  }
+
+  async function loadSubtitleFile(f){
+    if(cur===-1){$('statusMsg').textContent='Primero abre una película para cargar subtítulos.';return;}
+    clearTrack();
+    let raw=await f.text();
+    if(/\.srt$/i.test(f.name))raw=srtToVtt(raw);
+    subUrl=URL.createObjectURL(new Blob([raw],{type:'text/vtt'}));
+    const tr=document.createElement('track');
+    tr.kind='subtitles';tr.label='Español';tr.srclang='es';tr.src=subUrl;tr.default=true;
+    player.appendChild(tr);
+    if(player.textTracks[0])player.textTracks[0].mode='showing';
+    $('statusMsg').textContent=`Subtítulo cargado: ${f.name}`;
+  }
+
+  function addFiles(fileList){
+    const all=Array.from(fileList||[]);
+    const subFiles=all.filter(f=>/\.(vtt|srt)$/i.test(f.name));
+    const incoming=all.filter(f=>f.type.startsWith('video/')||VIDEO_EXT.test(f.name));
+
+    const existing=new Set(movies.map(m=>m.key));
+    let added=0, firstNewIdx=-1;
+    for(const f of incoming){
+      const key=keyOf(f);
+      if(existing.has(key))continue;
+      existing.add(key);
+      movies.push({key,name:f.name.replace(/\.[^.]+$/,''),size:f.size,url:URL.createObjectURL(f)});
+      added++;
+    }
+    if(added){
+      movies.sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'}));
+      firstNewIdx=0;
+    }
+    renderGrid();
+
+    if(added){
+      $('statusMsg').textContent=`${added} película(s) cargada(s) en tu biblioteca local.`;
+      if(cur===-1)playMovie(firstNewIdx);
+    }else if(!subFiles.length){
+      $('statusMsg').textContent='No se detectaron videos compatibles (prueba MP4, WebM, MOV o MKV).';
+    }
+
+    if(subFiles.length){
+      if(cur===-1&&movies.length)playMovie(0);
+      setTimeout(()=>loadSubtitleFile(subFiles[0]),120);
+    }
+  }
+
+  $('btnPickFiles').addEventListener('click',()=>$('fileMovies').click());
+  $('btnPickFolder').addEventListener('click',()=>$('fileFolder').click());
+  $('fileMovies').addEventListener('change',e=>{addFiles(e.target.files);e.target.value='';});
+  $('fileFolder').addEventListener('change',e=>{addFiles(e.target.files);e.target.value='';});
+
+  $('btnPickSub').addEventListener('click',()=>{
+    if(cur===-1){$('statusMsg').textContent='Primero abre una película.';return;}
+    $('fileSubs').click();
+  });
+  $('fileSubs').addEventListener('change',async e=>{
+    const f=e.target.files?.[0];if(f)await loadSubtitleFile(f);
+    e.target.value='';
+  });
+
+  $('btnClear').addEventListener('click',()=>{
+    playSeq++;
+    clearTrack();
+    movies.forEach(m=>URL.revokeObjectURL(m.url));
+    movies=[];cur=-1;lastSavedSec=-1;
+    player.pause();player.removeAttribute('src');player.load();
+    $('movieTitle').textContent='Carga una carpeta, selecciona videos o arrástralos aquí';
+    $('metaInfo').textContent='SIN PELÍCULA ACTIVA';$('timePill').textContent='00:00 / 00:00';
+    $('statusMsg').textContent='Biblioteca limpiada.';
+    syncPlayLabel();renderGrid();
+  });
+
+  $('movieGrid').addEventListener('click',e=>{
+    const card=e.target.closest('.movie');if(!card)return;
+    const idx=movies.findIndex(m=>m.key===card.dataset.key);
+    if(idx>=0)playMovie(idx);
+  });
+
+  $('btnPlay').addEventListener('click',()=>{
+    if(!player.src&&movies.length){playMovie(0);return;}
+    if(!player.src)return;
+    if(player.paused)player.play().catch(()=>{});else player.pause();
+  });
+  $('btnBack').addEventListener('click',()=>{
+    if(!isFinite(player.currentTime))return;
+    player.currentTime=Math.max(0,player.currentTime-10);
+  });
+  $('btnFwd').addEventListener('click',()=>{
+    if(!isFinite(player.currentTime))return;
+    const max=isFinite(player.duration)?player.duration:player.currentTime+10;
+    player.currentTime=Math.min(max,player.currentTime+10);
+  });
+  $('btnMute').addEventListener('click',()=>{player.muted=!player.muted;$('btnMute').textContent=player.muted?'🔇 Silencio':'🔊 Audio';});
+  $('speedSel').addEventListener('change',e=>{player.playbackRate=+e.target.value||1;});
+  $('btnCinema').addEventListener('click',()=>{
+    document.body.classList.toggle('cinema-mode');
+    $('btnCinema').textContent=document.body.classList.contains('cinema-mode')?'💡 Luces':'🌙 Cine';
+  });
+  $('btnFull').addEventListener('click',()=>{(player.requestFullscreen||player.webkitRequestFullscreen||(()=>{})).call(player);});
+
+  player.addEventListener('play',syncPlayLabel);
+  player.addEventListener('pause',()=>{syncPlayLabel();persistCurrentProgress(true);renderGrid();});
+  player.addEventListener('ended',()=>{
+    syncPlayLabel();
+    const m=movies[cur];
+    if(m){delete posMap[m.key];savePos();renderGrid();}
+    if(cur+1<movies.length)playMovie(cur+1);
+  });
+  player.addEventListener('error',()=>{
+    if(!player.src)return;
+    $('statusMsg').textContent='El navegador no pudo decodificar este códec (en MKV/AVI prueba MP4/WebM o VLC).';
+  });
+  player.addEventListener('timeupdate',()=>{
+    $('timePill').textContent=`${fmt(player.currentTime)} / ${fmt(player.duration)}`;
+    persistCurrentProgress(false);
+  });
+
+  document.addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drag-over');});
+  document.addEventListener('dragleave',e=>{if(e.target===document.documentElement||!e.relatedTarget)document.body.classList.remove('drag-over');});
+  document.addEventListener('drop',e=>{
+    e.preventDefault();
+    document.body.classList.remove('drag-over');
+    if(e.dataTransfer?.files?.length)addFiles(e.dataTransfer.files);
+  });
+
+  document.addEventListener('keydown',e=>{
+    if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+    if(e.code==='Space'){e.preventDefault();$('btnPlay').click();}
+    else if(e.key==='ArrowLeft')$('btnBack').click();
+    else if(e.key==='ArrowRight')$('btnFwd').click();
+    else if(e.key.toLowerCase()==='m')$('btnMute').click();
+    else if(e.key.toLowerCase()==='f')$('btnFull').click();
+  });
+
+  let st=null;
+  $('searchInput').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(renderGrid,80);});
+})();
+</script>
+</body>
+</html>
