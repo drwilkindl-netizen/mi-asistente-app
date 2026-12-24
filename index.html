@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7d2ae8">
+<title>W(tesis) Radio ∞ — Emisoras en Vivo (Emisor OFF)</title>
+<style>
+:root{
+  --bg:#0f172a;--card:#1e293b;--line:#334155;--ink:#f8fafc;--muted:#94a3b8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;background:radial-gradient(circle at top,#1e1b4b,#0f172a 62%);color:var(--ink);font:14px system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding:12px 12px 36px;min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+
+header{background:linear-gradient(90deg,#00c4cc,#7d2ae8 52%,#f43f5e);color:#fff;border-radius:16px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+header b{font-size:19px;font-weight:900}
+.pill{background:rgba(15,23,42,.45);border:1.5px solid rgba(255,255,255,.35);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:900;display:inline-flex;align-items:center;gap:6px}
+.dot-off{width:9px;height:9px;border-radius:50%;background:#fb7185;box-shadow:0 0 8px #fb7185}
+
+.btn{
+  position:relative;overflow:hidden;min-height:44px;border:1.5px solid rgba(255,255,255,.32);
+  border-radius:13px;padding:8px 13px;font-weight:900;font-size:13px;color:#fff;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px rgba(0,0,0,.28);
+  transition:transform .09s,box-shadow .16s
+}
+.btn::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--tx,50%) var(--ty,50%),rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 62%);opacity:0;transition:opacity .22s;pointer-events:none}
+.btn.cap-hit::before,.btn:hover::before{opacity:1}
+.btn:active,.btn.cap-hit{transform:scale(.95);box-shadow:inset 0 0 14px rgba(255,255,255,.5),0 0 0 3px rgba(255,255,255,.4)}
+
+.c-cyan{background:linear-gradient(135deg,#22d3ee,#0284c7)}
+.c-rose{background:linear-gradient(135deg,#fb7185,#be123c)}
+.c-amber{background:linear-gradient(135deg,#fde047,#d97706);color:#1e1b08}
+.c-purple{background:linear-gradient(135deg,#a855f7,#6d28d9)}
+.c-green{background:linear-gradient(135deg,#4ade80,#15803d);color:#052e16}
+.c-teal{background:linear-gradient(135deg,#2dd4bf,#0f766e)}
+
+.deck{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.now-playing{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0f172a;border:1.5px solid #334155;border-radius:14px;padding:12px 14px}
+.now-playing h2{margin:0;font-size:17px;font-weight:900}
+.sub{font-size:12px;color:var(--muted);font-weight:700}
+
+canvas{width:100%;height:110px;background:#090d16;border-radius:12px;border:1.5px solid #334155;display:block}
+
+.controls{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1;min-width:160px}
+
+input[type=text],input[type=range],select{width:100%;background:#0f172a;color:#fff;border:1.5px solid #475569;border-radius:10px;padding:9px 11px;font:13.5px inherit}
+input[type=range]{padding:0;accent-color:#a855f7;cursor:pointer}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:15px;font-weight:900}
+
+.list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0f172a;border:1.5px solid #334155;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:12.5px;font-weight:800}
+.item.active{border-color:#22d3ee;background:#172554}
+.item small{color:#94a3b8;font-weight:700}
+.item button{border:0;background:#be123c;color:#fff;border-radius:7px;padding:4px 8px;font-weight:800;cursor:pointer}
+.links{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}
+.links a{color:#38bdf8;text-decoration:none;font-weight:800}
+.links a:hover{text-decoration:underline}
+
+@media(max-width:780px){
+  .controls{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <b>📻 W(tesis) Radio ∞ · En Vivo + Cabina Local</b>
+    <span class="pill"><span class="dot-off"></span> EMISOR OFF (Solo escucha)</span>
+  </header>
+
+  <section class="deck">
+    <div class="now-playing">
+      <div>
+        <div class="sub" id="modeLabel">FUENTE: CABINA LOCAL</div>
+        <h2 id="nowTitle">Elige una emisora en vivo o carga audios locales</h2>
+      </div>
+      <div class="pill" id="timeInfo">LIVE / LOCAL</div>
+    </div>
+
+    <canvas id="scope" width="1020" height="110"></canvas>
+
+    <div class="controls">
+      <button type="button" class="btn c-purple" id="btnPrev">⏮ Anterior</button>
+      <button type="button" class="btn c-green" id="btnPlay">▶ Escuchar</button>
+      <button type="button" class="btn c-rose" id="btnStop">⏹ Detener</button>
+      <button type="button" class="btn c-cyan" id="btnNext">⏭ Siguiente</button>
+      <button type="button" class="btn c-amber" id="btnJingle">🔔 Jingle</button>
+    </div>
+
+    <div class="row">
+      <div>
+        <label class="sub">Volumen: <span id="volVal">85%</span></label>
+        <input type="range" id="volRange" min="0" max="100" value="85">
+      </div>
+      <button type="button" class="btn c-teal" id="btnAutoDj">🤖 Auto-DJ: OFF</button>
+      <button type="button" class="btn c-purple" id="btnSpeak">🗣️ Locutor OFF</button>
+    </div>
+    <input type="text" id="djText" value="Cabina WDL en modo Emisor OFF. Disfruta la programación.">
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h3>📡 Emisoras en Vivo (Radio Browser)</h3>
+      <div class="row">
+        <select id="countrySel">
+          <option value="DO" selected>🇩🇴 República Dominicana</option>
+          <option value="US">🇺🇸 Estados Unidos</option>
+          <option value="ES">🇪🇸 España</option>
+          <option value="CO">🇨🇴 Colombia</option>
+          <option value="MX">🇲🇽 México</option>
+        </select>
+        <input type="text" id="liveSearch" placeholder="Buscar emisora o género...">
+        <button type="button" class="btn c-cyan" id="btnLoadLive" style="flex:0 0 auto">🔎 Cargar</button>
+      </div>
+      <div class="list" id="liveList"><div class="sub">Cargando emisoras...</div></div>
+      <div class="links">
+        <a href="https://radios.com.do/" target="_blank" rel="noopener">Radios.com.do</a>
+        <a href="https://emisorasdominicanas.online/" target="_blank" rel="noopener">Emisoras Dominicanas Online</a>
+        <a href="https://onlineradiobox.com/do/" target="_blank" rel="noopener">Online Radio Box DO</a>
+        <a href="https://api.radio-browser.info/" target="_blank" rel="noopener">Radio Browser API</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>🎧 Lista Local (MP3 / WAV / M4A)</h3>
+      <input type="file" id="fileAudios" accept="audio/*" multiple hidden>
+      <div class="row">
+        <button type="button" class="btn c-green" id="btnAddAudio">📁 Subir Audios</button>
+        <button type="button" class="btn c-rose" id="btnClearList" style="flex:0 0 auto">🗑</button>
+      </div>
+      <div class="list" id="localList"></div>
+      <div class="sub" id="statusMsg">Emisor OFF activo: nada se transmite desde tu micrófono.</div>
+    </section>
+  </div>
+</div>
+
+<audio id="player" preload="none"></audio>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const player=$('player');
+  const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  document.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('.btn');if(!b)return;
+    const r=b.getBoundingClientRect();
+    b.style.setProperty('--tx',((e.clientX-r.left)/Math.max(1,r.width)*100).toFixed(1)+'%');
+    b.style.setProperty('--ty',((e.clientY-r.top)/Math.max(1,r.height)*100).toFixed(1)+'%');
+    b.classList.add('cap-hit');
+    try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}
+    setTimeout(()=>b.classList.remove('cap-hit'),180);
+  },{passive:true});
+
+  let liveStations=[], liveIdx=-1;
+  let localTracks=[], localIdx=-1;
+  let sourceMode='live'; // 'live' | 'local'
+  let autoDj=false, djTimer=null, speaking=false;
+
+  const setStatus=m=>{$('statusMsg').textContent=m;};
+  function syncPlayBtn(){$('btnPlay').textContent=!player.paused?'⏸ Pausar':'▶ Escuchar';}
+  function clearDjTimer(){if(djTimer){clearTimeout(djTimer);djTimer=null;}}
+
+  function playJingle(){
+    try{
+      const Ctx=window.AudioContext||window.webkitAudioContext;
+      if(!Ctx)return;
+      const ctx=new Ctx();
+      [523.25,659.25,783.99,1046.5].forEach((f,i)=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.type='triangle';o.frequency.value=f;
+        const t=ctx.currentTime+i*.11;
+        g.gain.setValueAtTime(Math.max(0.02,(+$('volRange').value||85)/100*0.22),t);
+        g.gain.exponentialRampToValueAtTime(.001,t+.22);
+        o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.24);
+      });
+      setTimeout(()=>ctx.close().catch(()=>{}),900);
+    }catch(_){}
+  }
+
+  function speakDj(onDone){
+    const txt=$('djText').value.trim();
+    if(!txt||!('speechSynthesis' in window)){if(onDone)onDone();return;}
+    try{window.speechSynthesis.cancel();}catch(_){}
+    const u=new SpeechSynthesisUtterance(txt);
+    u.lang='es-DO';u.volume=Math.max(0,Math.min(1,(+$('volRange').value||85)/100));
+    u.onstart=()=>{speaking=true;};
+    u.onend=()=>{speaking=false;if(onDone)onDone();};
+    u.onerror=()=>{speaking=false;if(onDone)onDone();};
+    window.speechSynthesis.speak(u);
+  }
+
+  function renderLive(){
+    $('liveList').innerHTML=liveStations.length
+      ?liveStations.map((st,i)=>`<div class="item${sourceMode==='live'&&i===liveIdx?' active':''}" data-i="${i}"><span>${esc(st.name)}</span><small>${esc(st.bitrate?st.bitrate+'k':'LIVE')}</small></div>`).join('')
+      :'<div class="sub">No se encontraron emisoras con ese filtro.</div>';
+  }
+
+  function renderLocal(){
+    $('localList').innerHTML=localTracks.length
+      ?localTracks.map((t,i)=>`<div class="item${sourceMode==='local'&&i===localIdx?' active':''}" data-i="${i}"><span>${i+1}. ${esc(t.name)}</span><button type="button" data-del="${i}">✕</button></div>`).join('')
+      :'<div class="sub">Sin audios locales cargados.</div>';
+  }
+
+  function playLive(i){
+    if(!liveStations.length)return;
+    clearDjTimer();
+    sourceMode='live';
+    liveIdx=((i%liveStations.length)+liveStations.length)%liveStations.length;
+    const st=liveStations[liveIdx];
+    player.src=st.url;
+    $('modeLabel').textContent='FUENTE: EMISORA EN VIVO';
+    $('nowTitle').textContent=st.name;
+    $('timeInfo').textContent='LIVE';
+    renderLive();renderLocal();
+    player.play().then(()=>{syncPlayBtn();setStatus('Escuchando en vivo: '+st.name);})
+      .catch(()=>{syncPlayBtn();setStatus('No se pudo abrir el stream; prueba otra emisora.');});
+  }
+
+  function playLocal(i,autoplay=true){
+    if(!localTracks.length)return;
+    clearDjTimer();
+    sourceMode='local';
+    localIdx=((i%localTracks.length)+localTracks.length)%localTracks.length;
+    const t=localTracks[localIdx];
+    player.src=t.url;
+    $('modeLabel').textContent='FUENTE: CABINA LOCAL';
+    $('nowTitle').textContent=t.name;
+    $('timeInfo').textContent='LOCAL';
+    renderLive();renderLocal();
+    if(autoplay)player.play().then(syncPlayBtn).catch(syncPlayBtn);
+  }
+
+  async function fetchLive(){
+    $('liveList').innerHTML='<div class="sub">Buscando emisoras...</div>';
+    const cc=$('countrySel').value;
+    const q=encodeURIComponent($('liveSearch').value.trim());
+    const url=`https://all.api.radio-browser.info/json/stations/search?countrycode=${cc}&name=${q}&hidebroken=true&order=clickcount&reverse=true&limit=25`;
+    try{
+      const r=await fetch(url);
+      if(!r.ok)throw new Error('HTTP');
+      const data=await r.json();
+      liveStations=(Array.isArray(data)?data:[])
+        .map(x=>({name:(x.name||'Emisora').trim(),url:(x.url_resolved||x.url||'').trim(),bitrate:x.bitrate||0}))
+        .filter(x=>x.url.startsWith('http'));
+      renderLive();
+      setStatus(`${liveStations.length} emisora(s) cargada(s).`);
+    }catch(_){
+      liveStations=[];renderLive();
+      setStatus('Sin conexión al directorio en vivo; usa tu Lista Local.');
+    }
+  }
+
+  $('btnLoadLive').addEventListener('click',fetchLive);
+  $('countrySel').addEventListener('change',fetchLive);
+  $('liveSearch').addEventListener('keydown',e=>{if(e.key==='Enter')fetchLive();});
+
+  $('liveList').addEventListener('click',e=>{
+    const el=e.target.closest('.item');if(!el)return;
+    playLive(+el.dataset.i);
+  });
+
+  $('btnAddAudio').addEventListener('click',()=>$('fileAudios').click());
+  $('fileAudios').addEventListener('change',e=>{
+    const files=Array.from(e.target.files||[]);if(!files.length)return;
+    const wasEmpty=localTracks.length===0;
+    for(const f of files)localTracks.push({name:f.name,url:URL.createObjectURL(f)});
+    renderLocal();
+    if(wasEmpty&&sourceMode==='local')playLocal(0,false);
+    setStatus(`${files.length} audio(s) cargado(s) en cabina local.`);
+    e.target.value='';
+  });
+
+  $('localList').addEventListener('click',e=>{
+    const del=e.target.closest('[data-del]');
+    if(del){
+      e.stopPropagation();
+      const di=+del.dataset.del;if(!localTracks[di])return;
+      URL.revokeObjectURL(localTracks[di].url);
+      localTracks.splice(di,1);
+      if(sourceMode==='local'&&di===localIdx){
+        player.pause();player.removeAttribute('src');localIdx=-1;
+        $('nowTitle').textContent='Sin pista local activa';syncPlayBtn();
+      }else if(di<localIdx)localIdx--;
+      renderLocal();return;
+    }
+    const el=e.target.closest('.item');if(el)playLocal(+el.dataset.i,true);
+  });
+
+  $('btnClearList').addEventListener('click',()=>{
+    localTracks.forEach(t=>URL.revokeObjectURL(t.url));
+    localTracks=[];localIdx=-1;
+    if(sourceMode==='local'){player.pause();player.removeAttribute('src');$('nowTitle').textContent='Lista local vacía';syncPlayBtn();}
+    renderLocal();
+  });
+
+  $('btnPlay').addEventListener('click',()=>{
+    clearDjTimer();
+    if(!player.src){
+      if(liveStations.length)playLive(0);
+      else if(localTracks.length)playLocal(0,true);
+      else speakDj();
+      return;
+    }
+    if(!player.paused){player.pause();syncPlayBtn();return;}
+    player.play().then(syncPlayBtn).catch(syncPlayBtn);
+  });
+
+  $('btnStop').addEventListener('click',()=>{
+    clearDjTimer();player.pause();
+    try{window.speechSynthesis?.cancel?.();}catch(_){}
+    speaking=false;syncPlayBtn();
+  });
+
+  $('btnPrev').addEventListener('click',()=>sourceMode==='live'?playLive(liveIdx-1):playLocal(localIdx-1,true));
+  $('btnNext').addEventListener('click',()=>sourceMode==='live'?playLive(liveIdx+1):playLocal(localIdx+1,true));
+  $('btnJingle').addEventListener('click',playJingle);
+  $('btnSpeak').addEventListener('click',()=>speakDj());
+  $('btnAutoDj').addEventListener('click',()=>{
+    autoDj=!autoDj;$('btnAutoDj').textContent=autoDj?'🤖 Auto-DJ: ON':'🤖 Auto-DJ: OFF';
+    if(!autoDj)clearDjTimer();
+  });
+
+  $('volRange').addEventListener('input',e=>{
+    const v=+e.target.value;player.volume=v/100;$('volVal').textContent=v+'%';
+  });
+  player.volume=0.85;
+
+  player.addEventListener('play',syncPlayBtn);
+  player.addEventListener('pause',syncPlayBtn);
+  player.addEventListener('ended',()=>{
+    syncPlayBtn();
+    if(sourceMode==='local'&&localTracks.length){
+      if(autoDj){playJingle();djTimer=setTimeout(()=>speakDj(()=>playLocal(localIdx+1,true)),750);}
+      else playLocal(localIdx+1,true);
+    }
+  });
+
+  const cvs=$('scope'),ctx=cvs.getContext('2d');
+  function drawScope(){
+    ctx.clearRect(0,0,cvs.width,cvs.height);
+    const active=!player.paused||speaking;
+    const t=performance.now()*0.006;
+    const bars=48,bw=cvs.width/bars;
+    for(let i=0;i<bars;i++){
+      const amp=active?(0.2+0.8*Math.abs(Math.sin(t+i*0.32)*(0.5+0.5*Math.cos(t*0.7-i*0.15)))):0.05;
+      const h=amp*(cvs.height-14);
+      const g=ctx.createLinearGradient(0,cvs.height,0,cvs.height-h);
+      g.addColorStop(0,'#00c4cc');g.addColorStop(.5,'#a855f7');g.addColorStop(1,'#fde047');
+      ctx.fillStyle=g;ctx.fillRect(i*bw+2,cvs.height-h,Math.max(3,bw-4),h);
+    }
+    requestAnimationFrame(drawScope);
+  }
+
+  renderLive();renderLocal();syncPlayBtn();drawScope();fetchLive();
+})();
+</script>
+</body>
+</html>
