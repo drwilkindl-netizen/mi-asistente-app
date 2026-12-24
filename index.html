@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120726">
+<meta property="og:title" content="W · Radio">
+<meta property="og:description" content="Emisoras en vivo, animación neón y dos muñequitos bailando.">
+<title>W · Radio</title>
+<style>
+:root{
+  --bg:#0d061c;--surface:rgba(24,14,48,.82);--line:rgba(255,255,255,.16);
+  --ink:#ffffff;--muted:#c4b5fd;--accent:#ff6b35;
+  --neon-a:#00f5d4;--neon-b:#ff2a85;--neon-c:#ffbe0b;--neon-d:#9b5de5;
+  --ok:#00f5d4;--err:#ff5c8a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;padding:0;min-height:100dvh;
+  background:radial-gradient(circle at 15% 15%,rgba(255,42,133,.28),transparent 42%),radial-gradient(circle at 85% 20%,rgba(0,245,212,.25),transparent 42%),radial-gradient(circle at 50% 90%,rgba(155,93,229,.32),transparent 48%),var(--bg);
+  color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,Segoe UI,Roboto,sans-serif;
+}
+.gate{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:radial-gradient(circle at 30% 30%,rgba(255,42,133,.28),transparent 45%),radial-gradient(circle at 70% 70%,rgba(0,245,212,.24),transparent 45%),#0d061c;transition:opacity .45s ease,transform .5s cubic-bezier(.22,1,.36,1),visibility .45s}
+.gate.open{opacity:0;transform:scale(1.06);visibility:hidden;pointer-events:none}
+.w-trigger{border:2px solid rgba(0,245,212,.65);background:linear-gradient(145deg,rgba(155,93,229,.32),rgba(255,42,133,.24));color:var(--ink);width:154px;height:154px;border-radius:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;backdrop-filter:blur(12px);animation:neonGate 2.4s infinite alternate ease-in-out}
+.w-glyph{font-size:66px;font-weight:800;letter-spacing:-3px;line-height:1;background:linear-gradient(135deg,#ffbe0b,#ff2a85,#00f5d4);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(255,42,133,.55))}
+.w-hint{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#fde68a;font-weight:700}
+@keyframes neonGate{0%{border-color:rgba(0,245,212,.8);box-shadow:0 0 24px rgba(0,245,212,.4),0 0 52px rgba(155,93,229,.3)}100%{border-color:rgba(255,42,133,.85);box-shadow:0 0 28px rgba(255,42,133,.48),0 0 56px rgba(255,190,11,.28)}}
+.app{max-width:460px;margin:0 auto;min-height:100dvh;padding:20px 16px 32px;display:flex;flex-direction:column;gap:14px;opacity:0;transform:translateY(14px);transition:opacity .45s ease .12s,transform .5s cubic-bezier(.22,1,.36,1) .12s}
+.app.ready{opacity:1;transform:none}
+header{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line);gap:8px}
+.brand-btn{border:0;background:transparent;color:var(--ink);font-size:19px;font-weight:800;letter-spacing:.06em;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:0}
+.brand-btn span{background:linear-gradient(135deg,#ffbe0b,#ff2a85,#00f5d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.share-btn{border:1px solid rgba(0,245,212,.5);background:rgba(0,245,212,.14);color:#fff;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:700;cursor:pointer}
+.state{font-size:11px;font-weight:700;color:#e9d5ff;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);padding:5px 11px;border-radius:999px;border:1px solid var(--line)}
+.dot{width:7px;height:7px;border-radius:50%;background:#6b7280}
+.dot.on{background:var(--ok);box-shadow:0 0 12px var(--ok)}
+.player{background:linear-gradient(160deg,rgba(32,16,66,.9),rgba(18,10,38,.92));border:1px solid rgba(0,245,212,.38);border-radius:22px;padding:16px;backdrop-filter:blur(14px);animation:neonFrame 3s infinite alternate ease-in-out}
+.player.playing{animation:neonFrameFast 1.1s infinite alternate ease-in-out}
+@keyframes neonFrame{0%{border-color:rgba(0,245,212,.45);box-shadow:0 0 18px rgba(0,245,212,.22),inset 0 0 16px rgba(155,93,229,.12)}100%{border-color:rgba(255,42,133,.5);box-shadow:0 0 24px rgba(255,42,133,.28),inset 0 0 16px rgba(255,190,11,.1)}}
+@keyframes neonFrameFast{0%{border-color:rgba(0,245,212,.85);box-shadow:0 0 28px rgba(0,245,212,.45),0 0 44px rgba(155,93,229,.28)}100%{border-color:rgba(255,42,133,.9);box-shadow:0 0 30px rgba(255,42,133,.48),0 0 46px rgba(255,190,11,.3)}}
+.dance-stage{height:136px;border-radius:18px;background:radial-gradient(circle at 25% 25%,rgba(255,42,133,.25),transparent 52%),radial-gradient(circle at 75% 25%,rgba(0,245,212,.25),transparent 52%),radial-gradient(circle at 50% 95%,rgba(255,190,11,.24),rgba(13,6,28,.88) 72%);border:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:10px 12px 8px;margin-bottom:14px;overflow:hidden}
+.dancers-row{display:flex;align-items:flex-end;justify-content:center;gap:36px}
+.dancer{position:relative;width:54px;height:88px;display:flex;flex-direction:column;align-items:center;will-change:transform}
+.d-head{width:24px;height:24px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;z-index:2;box-shadow:0 0 12px rgba(255,255,255,.55)}
+.d-eyes{display:flex;gap:6px}.d-eyes i{width:3px;height:3px;border-radius:50%;background:#1e1038;display:block}
+.d-smile{width:8px;height:4px;border-bottom:2px solid #ff2a85;border-radius:0 0 8px 8px}
+.d-body{width:26px;height:30px;border-radius:10px;margin-top:-2px;position:relative;z-index:2}
+.dancer.a .d-body{background:linear-gradient(135deg,#ffbe0b,#ff2a85);box-shadow:0 0 14px rgba(255,42,133,.65)}
+.dancer.b .d-body{background:linear-gradient(135deg,#00f5d4,#9b5de5);box-shadow:0 0 14px rgba(0,245,212,.65)}
+.d-arm{position:absolute;top:24px;width:6px;height:24px;border-radius:6px;z-index:1;transform-origin:50% 3px}
+.dancer.a .d-arm{background:#ffbe0b}.dancer.b .d-arm{background:#00f5d4}
+.d-arm.l{left:6px}.d-arm.r{right:6px}
+.d-legs{display:flex;gap:6px;margin-top:-2px}.d-leg{width:6px;height:26px;border-radius:6px;transform-origin:50% 0%}
+.dancer.a .d-leg{background:#ffd166}.dancer.b .d-leg{background:#c4b5fd}
+.neon-bars{width:100%;height:15px;margin-top:6px;display:flex;align-items:flex-end;justify-content:center;gap:4px}
+.neon-bars i{display:block;width:6px;height:4px;border-radius:999px;background:linear-gradient(180deg,#00f5d4,#ffbe0b,#ff2a85);animation:barPulse 1.05s infinite ease-in-out}
+.neon-bars i:nth-child(2n){animation-delay:.18s}.neon-bars i:nth-child(3n){animation-delay:.34s}
+.playing .neon-bars i{animation-duration:.4s}
+@keyframes barPulse{0%,100%{height:4px;opacity:.55}50%{height:15px;opacity:1}}
+.dancer.a{animation:bounceA 1.05s infinite ease-in-out}.dancer.b{animation:bounceB 1.05s infinite ease-in-out}
+.dancer.a .d-arm.l,.dancer.b .d-arm.r{animation:armL 1.05s infinite alternate ease-in-out}
+.dancer.a .d-arm.r,.dancer.b .d-arm.l{animation:armR 1.05s infinite alternate ease-in-out}
+.dancer.a .d-leg.l,.dancer.b .d-leg.r{animation:legL 1.05s infinite alternate ease-in-out}
+.dancer.a .d-leg.r,.dancer.b .d-leg.l{animation:legR 1.05s infinite alternate ease-in-out}
+.playing .dancer.a,.playing .dancer.b,.playing .d-arm,.playing .d-leg{animation-duration:.48s}
+@keyframes bounceA{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(5deg)}}
+@keyframes bounceB{0%,100%{transform:translateY(-10px) rotate(5deg)}50%{transform:translateY(0) rotate(-4deg)}}
+@keyframes armL{from{transform:rotate(25deg)}to{transform:rotate(135deg)}}
+@keyframes armR{from{transform:rotate(-135deg)}to{transform:rotate(-25deg)}}
+@keyframes legL{from{transform:rotate(-18deg)}to{transform:rotate(20deg)}}
+@keyframes legR{from{transform:rotate(20deg)}to{transform:rotate(-18deg)}}
+.station-name{font-size:18px;font-weight:800;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.station-sub{font-size:12px;color:var(--muted);margin:0 0 14px}
+.controls{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);border-radius:12px;height:42px;padding:0 14px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.btn.primary{flex:1;border:0;background:linear-gradient(135deg,#ff2a85,#ff6b35,#ffbe0b);color:#1a092e;font-weight:800}
+.vol{display:flex;align-items:center;gap:8px}.vol button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(155,93,229,.22);color:#fff;font-size:16px;font-weight:800;cursor:pointer}.vol input{flex:1;accent-color:var(--neon-a)}.vol span{font-size:12px;font-weight:700;color:var(--neon-a);width:38px;text-align:right}
+.search{display:flex;gap:8px}.search input{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--ink);font-size:14px;outline:none}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.06);color:#e9d5ff;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.chip.on{border-color:transparent;color:#120726;background:linear-gradient(135deg,#00f5d4,#9b5de5)}
+.status{font-size:12px;color:var(--muted);min-height:16px}.status.err{color:var(--err)}
+.list{display:grid;gap:7px;max-height:330px;overflow-y:auto}
+.row{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row.active{border-color:var(--neon-a);background:linear-gradient(135deg,rgba(0,245,212,.16),rgba(155,93,229,.2))}
+.row strong{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}.row small{display:block;font-size:11.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="gate" id="gate">
+    <button type="button" class="w-trigger" id="openBtn" aria-label="Abrir emisoras">
+      <span class="w-glyph">W</span>
+      <span class="w-hint">Abrir</span>
+    </button>
+  </div>
+
+  <div class="app" id="app">
+    <header>
+      <button type="button" class="brand-btn" id="backGate"><span>W</span> · Radio</button>
+      <div class="hdr-right">
+        <button type="button" class="share-btn" id="shareBtn">Compartir</button>
+        <div class="state"><span class="dot" id="dot"></span><span id="stateTxt">Listo</span></div>
+      </div>
+    </header>
+
+    <section class="player" id="player">
+      <div class="dance-stage" aria-hidden="true">
+        <div class="dancers-row">
+          <div class="dancer a"><div class="d-head"><div class="d-eyes"><i></i><i></i></div><div class="d-smile"></div></div><div class="d-arm l"></div><div class="d-arm r"></div><div class="d-body"></div><div class="d-legs"><div class="d-leg l"></div><div class="d-leg r"></div></div></div>
+          <div class="dancer b"><div class="d-head"><div class="d-eyes"><i></i><i></i></div><div class="d-smile"></div></div><div class="d-arm l"></div><div class="d-arm r"></div><div class="d-body"></div><div class="d-legs"><div class="d-leg l"></div><div class="d-leg r"></div></div></div>
+        </div>
+        <div class="neon-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="station-name" id="stName">Selecciona una emisora</div>
+      <div class="station-sub" id="stSub">Señal en vivo</div>
+      <div class="controls">
+        <button type="button" class="btn" id="prevBtn">‹</button>
+        <button type="button" class="btn primary" id="playBtn">Reproducir</button>
+        <button type="button" class="btn" id="nextBtn">›</button>
+        <button type="button" class="btn" id="stopBtn">■</button>
+      </div>
+      <div class="vol">
+        <button type="button" id="volDown">−</button>
+        <input type="range" id="volRange" min="0" max="1" step="0.05" value="0.85">
+        <button type="button" id="volUp">+</button>
+        <span id="volPct">85%</span>
+      </div>
+    </section>
+
+    <div class="search">
+      <input type="text" id="qInput" placeholder="Buscar emisora...">
+      <button type="button" class="btn" id="qBtn">Buscar</button>
+    </div>
+
+    <div class="chips" id="chips">
+      <button type="button" class="chip on" data-tag="salsa">Salsa</button>
+      <button type="button" class="chip" data-tag="merengue">Merengue</button>
+      <button type="button" class="chip" data-tag="bachata">Bachata</button>
+      <button type="button" class="chip" data-tag="reggaeton">Urbano</button>
+      <button type="button" class="chip" data-country="Dominican Republic">RD</button>
+    </div>
+
+    <div class="status" id="status"></div>
+    <div class="list" id="list"></div>
+  </div>
+
+  <audio id="audio" preload="none" playsinline></audio>
+
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const SERVERS = ['https://de1.api.radio-browser.info','https://nl1.api.radio-browser.info','https://at1.api.radio-browser.info'];
+    const FALLBACK_URL = 'https://drwilkindl-netizen.github.io/wemisora/';
+    const audio = $('audio');
+    let stations = [], idx = -1, current = null, loaded = false;
+
+    function openRadio(){ $('gate').classList.add('open'); $('app').classList.add('ready'); if (!loaded) { loaded = true; load({ tag: 'salsa' }); } }
+    $('openBtn').onclick = openRadio;
+    $('backGate').onclick = () => { $('app').classList.remove('ready'); $('gate').classList.remove('open'); };
+
+    $('shareBtn').onclick = async () => {
+      const url = /^https?:\/\//i.test(location.href) ? location.href : FALLBACK_URL;
+      const text = current ? `Escucha ${current.name} en W · Radio` : 'Escucha W · Radio en vivo';
+      if (navigator.share) { try { await navigator.share({ title: 'W · Radio', text, url }); return; } catch {} }
+      try { await navigator.clipboard?.writeText(url); } catch {}
+      window.open(`https://wa.me/?text=${encodeURIComponent(`${text}: ${url}`)}`, '_blank', 'noopener');
+    };
+
+    function setVol(v){ const n = Math.max(0, Math.min(1, Math.round(v*20)/20)); audio.volume = n; $('volRange').value = String(n); $('volPct').textContent = Math.round(n*100)+'%'; }
+    setVol(0.85);
+    $('volRange').oninput = e => setVol(parseFloat(e.target.value));
+    $('volDown').onclick = () => setVol(audio.volume - 0.1);
+    $('volUp').onclick = () => setVol(audio.volume + 0.1);
+
+    function setLive(on, label){ $('player').classList.toggle('playing', on); $('dot').classList.toggle('on', on); $('stateTxt').textContent = label || (on ? 'Al aire' : 'Pausa'); $('playBtn').textContent = on ? 'Pausar' : 'Reproducir'; }
+    function playAt(i){
+      const st = stations[i]; if (!st) return; idx = i; current = st;
+      $('stName').textContent = st.name || 'Emisora'; $('stSub').textContent = st.country || 'En vivo';
+      document.querySelectorAll('.row').forEach((el, k) => el.classList.toggle('active', k === i));
+      $('status').className = 'status'; $('status').textContent = 'Conectando...';
+      audio.pause(); audio.src = st.url_resolved; audio.load();
+      audio.play().then(() => { setLive(true, 'Al aire'); $('status').textContent = ''; })
+        .catch(() => { setLive(false, 'Error'); $('status').className = 'status err'; $('status').textContent = 'Señal no disponible; prueba otra.'; });
+    }
+    $('playBtn').onclick = () => { if (!current) return stations.length ? playAt(0) : null; if (audio.paused) audio.play().then(() => setLive(true, 'Al aire')).catch(() => {}); else { audio.pause(); setLive(false, 'Pausa'); } };
+    $('stopBtn').onclick = () => { audio.pause(); audio.removeAttribute('src'); audio.load(); setLive(false, 'Detenida'); };
+    $('prevBtn').onclick = () => { if (stations.length) playAt((idx - 1 + stations.length) % stations.length); };
+    $('nextBtn').onclick = () => { if (stations.length) playAt((idx + 1) % stations.length); };
+
+    async function load({ name = '', tag = '', country = '' } = {}){
+      $('status').className = 'status'; $('status').textContent = 'Cargando emisoras...';
+      const p = new URLSearchParams({ limit: '45', hidebroken: 'true', order: 'votes', reverse: 'true' });
+      if (name) p.set('name', name); if (tag) p.set('tag', tag); if (country) p.set('country', country);
+      let data = null;
+      for (const base of SERVERS) { try { const r = await fetch(`${base}/json/stations/search?${p}`); if (r.ok) { data = await r.json(); break; } } catch {} }
+      if (!Array.isArray(data)) { $('status').className = 'status err'; $('status').textContent = 'Sin conexión con el directorio.'; return; }
+      stations = data.filter(s => s.url_resolved && /^https?:\/\//i.test(s.url_resolved));
+      $('status').textContent = stations.length ? `${stations.length} emisoras` : 'Sin resultados';
+      $('list').innerHTML = stations.map((st, i) => `<button type="button" class="row ${current && current.url_resolved === st.url_resolved ? 'active' : ''}" data-i="${i}"><div><strong>${esc(st.name)}</strong><small>${esc(st.country || 'En vivo')}</small></div><span>›</span></button>`).join('');
+      $('list').querySelectorAll('.row').forEach(b => b.onclick = () => playAt(+b.dataset.i));
+    }
+    $('chips').querySelectorAll('.chip').forEach(c => c.onclick = () => { $('chips').querySelectorAll('.chip').forEach(x => x.classList.remove('on')); c.classList.add('on'); load(c.dataset.country ? { country: c.dataset.country } : { tag: c.dataset.tag }); });
+    $('qBtn').onclick = () => load({ name: $('qInput').value.trim() || 'salsa' });
+    $('qInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('qBtn').click(); });
+  })();
+  </script>
+</body>
+</html>
