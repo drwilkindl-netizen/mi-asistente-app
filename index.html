@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>W(tesis) Emisoras · App Móvil</title>
+<style>
+:root{
+  --bg:#090d16;--card:#131a2b;--line:#232d45;--ink:#f8fafc;--muted:#94a3b8;
+  --accent:#7d2ae8;--glow:#22d3ee;--ok:#4ade80;--off:#fb7185;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:520px;margin:0 auto;background:var(--bg)}
+
+/* HEADER */
+header{
+  background:linear-gradient(90deg,#00c4cc,#7d2ae8 55%,#f43f5e);
+  padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0
+}
+header b{font-size:17px;font-weight:900;color:#fff}
+.badge{background:rgba(9,13,22,.45);border:1px solid rgba(255,255,255,.35);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:5px;color:#fff}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--off)}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+
+/* CONTENIDO SCROLLABLE */
+main{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.view{display:none;flex-direction:column;gap:10px}
+.view.active{display:flex}
+
+.search-box{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px}
+.row{display:flex;gap:8px}
+input[type=text],select{
+  width:100%;min-height:44px;background:#090d16;color:#fff;border:1.5px solid #334155;
+  border-radius:11px;padding:9px 12px;font-size:14.5px;outline:0
+}
+input:focus,select:focus{border-color:var(--glow)}
+
+.btn{
+  min-height:46px;border:0;border-radius:12px;padding:10px 14px;font-weight:800;font-size:14px;
+  color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .1s
+}
+.btn:active{transform:scale(.96)}
+.c-cyan{background:linear-gradient(135deg,#22d3ee,#0284c7)}
+.c-purple{background:linear-gradient(135deg,#a855f7,#6d28d9)}
+.c-green{background:linear-gradient(135deg,#4ade80,#15803d);color:#052e16}
+.c-amber{background:linear-gradient(135deg,#fde047,#d97706);color:#1e1b08}
+.c-rose{background:linear-gradient(135deg,#fb7185,#be123c)}
+
+/* TARJETAS DE EMISORA */
+.list{display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
+.station{
+  background:var(--card);border:1.5px solid var(--line);border-radius:14px;
+  padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer
+}
+.station.active{border-color:var(--glow);background:#172554}
+.st-icon{
+  width:42px;height:42px;border-radius:12px;background:#090d16;border:1px solid #334155;
+  display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0
+}
+.st-info{flex:1;min-width:0}
+.st-name{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-meta{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{
+  width:40px;height:40px;border-radius:10px;border:0;background:rgba(255,255,255,.06);
+  color:#64748b;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0
+}
+.icon-btn.fav{color:#fde047}
+.icon-btn.del{color:#fb7185;font-size:16px}
+
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sub{font-size:12.5px;color:var(--muted)}
+.status{font-size:12px;color:var(--glow);font-weight:700;text-align:center}
+
+/* MINI REPRODUCTOR FIJO */
+.mini{
+  background:#111827;border-top:1.5px solid var(--line);padding:10px 12px;
+  display:flex;align-items:center;gap:10px;flex-shrink:0
+}
+.mini-info{flex:1;min-width:0}
+.mini-title{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-sub{font-size:11.5px;color:var(--muted)}
+.mini-btn{
+  width:44px;height:44px;border-radius:50%;border:0;color:#fff;font-size:18px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0
+}
+.mini-play{background:linear-gradient(135deg,#22d3ee,#7d2ae8)}
+.mini-next{background:#1e293b}
+
+/* VOLUMEN RÁPIDO */
+.vol-row{display:flex;align-items:center;gap:8px;padding:4px 12px 6px;background:#111827;flex-shrink:0}
+input[type=range]{flex:1;accent-color:var(--glow);height:6px}
+
+/* NAV INFERIOR */
+nav{
+  display:grid;grid-template-columns:repeat(3,1fr);background:#0f172a;
+  border-top:1.5px solid var(--line);padding:6px 6px calc(6px + var(--safe-b));flex-shrink:0
+}
+.nav-btn{
+  background:transparent;border:0;color:var(--muted);padding:6px 4px;border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:800;cursor:pointer
+}
+.nav-btn span{font-size:19px}
+.nav-btn.active{color:var(--glow);background:rgba(34,211,238,.12)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <b>📻 W(tesis) Radio</b>
+    <span class="badge"><span class="dot" id="hdrDot"></span> <span id="hdrTxt">Emisor OFF</span></span>
+  </header>
+
+  <main>
+    <!-- PESTAÑA 1: EN VIVO -->
+    <section class="view active" id="view-live">
+      <div class="search-box">
+        <div class="row">
+          <select id="countrySel" style="max-width:165px">
+            <option value="DO" selected>🇩🇴 Rep. Dom.</option>
+            <option value="PR">🇵🇷 Puerto Rico</option>
+            <option value="US">🇺🇸 EE. UU.</option>
+            <option value="ES">🇪🇸 España</option>
+            <option value="CO">🇨🇴 Colombia</option>
+            <option value="MX">🇲🇽 México</option>
+          </select>
+          <button type="button" class="btn c-cyan" id="btnSearch" style="flex:1">🔎 Buscar</button>
+        </div>
+        <input type="text" id="qInput" placeholder="Nombre o género (merengue, bachata, noticias)...">
+      </div>
+      <div class="status" id="statusMsg">Cargando emisoras de República Dominicana...</div>
+      <div class="list" id="liveList"></div>
+    </section>
+
+    <!-- PESTAÑA 2: FAVORITAS -->
+    <section class="view" id="view-favs">
+      <div class="sub">Tus emisoras guardadas en este teléfono:</div>
+      <div class="list" id="favList"></div>
+    </section>
+
+    <!-- PESTAÑA 3: AGREGAR MANUAL -->
+    <section class="view" id="view-add">
+      <div class="card">
+        <b style="font-size:16px">➕ Agregar Emisora</b>
+        <input type="text" id="addName" placeholder="Nombre (ej: Mi Emisora FM)">
+        <input type="text" id="addUrl" placeholder="URL del stream (https://...)">
+        <input type="text" id="addTag" placeholder="Género / País (opcional)">
+        <button type="button" class="btn c-amber" id="btnAdd">💾 Guardar en Favoritas</button>
+        <div class="sub">El modo <b>Emisor OFF</b> solo reproduce audio en tu celular; no transmite tu micrófono.</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="mini">
+    <div class="mini-info">
+      <div class="mini-title" id="miniTitle">Selecciona una emisora</div>
+      <div class="mini-sub" id="miniSub">Solo escucha · 100% móvil</div>
+    </div>
+    <button type="button" class="mini-btn mini-play" id="btnPlay" aria-label="Reproducir o pausar">▶</button>
+    <button type="button" class="mini-btn mini-next" id="btnNext" aria-label="Siguiente emisora">⏭</button>
+  </div>
+  <div class="vol-row">
+    <span style="font-size:13px">🔊</span>
+    <input type="range" id="volRange" min="0" max="100" value="85">
+    <span id="volVal" style="font-size:11.5px;color:#94a3b8;width:34px;text-align:right">85%</span>
+  </div>
+
+  <nav id="bottomNav">
+    <button type="button" class="nav-btn active" data-view="live"><span>📡</span>En Vivo</button>
+    <button type="button" class="nav-btn" data-view="favs"><span>⭐</span>Favoritas (<b id="favCount">0</b>)</button>
+    <button type="button" class="nav-btn" data-view="add"><span>➕</span>Agregar</button>
+  </nav>
+</div>
+
+<audio id="player" preload="none"></audio>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const player=$('player');
+  const KEY_FAVS='w_radio_mob_favs_v1';
+  const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  let liveStations=[], favs=[], curView='live', curUrl='', curIdx=-1, curSource='live';
+
+  try{favs=JSON.parse(localStorage.getItem(KEY_FAVS)||'[]')||[];}catch(_){favs=[];}
+  const saveFavs=()=>{
+    try{localStorage.setItem(KEY_FAVS,JSON.stringify(favs));}catch(_){}
+    $('favCount').textContent=favs.length;
+  };
+  const isFav=url=>favs.some(f=>f.url===url);
+
+  function setStatus(m){$('statusMsg').textContent=m;}
+  function syncUI(){
+    const playing=!player.paused&&!!player.src;
+    $('btnPlay').textContent=playing?'⏸':'▶';
+    $('hdrDot').classList.toggle('on',playing);
+    $('hdrTxt').textContent=playing?'Escuchando':'Emisor OFF';
+  }
+
+  function renderStations(elId,arr,isFavTab){
+    const el=$(elId);
+    if(!arr.length){
+      el.innerHTML=`<div class="sub" style="text-align:center;padding:24px">${isFavTab?'Aún no tienes favoritas. Toca ☆ en una emisora.':'No se encontraron emisoras.'}</div>`;
+      return;
+    }
+    el.innerHTML=arr.map((st,i)=>`
+      <div class="station${st.url===curUrl?' active':''}" data-i="${i}" data-src="${isFavTab?'favs':'live'}">
+        <div class="st-icon">📻</div>
+        <div class="st-info">
+          <div class="st-name">${esc(st.name)}</div>
+          <div class="st-meta">${esc(st.meta||'LIVE')}</div>
+        </div>
+        <button type="button" class="icon-btn${isFav(st.url)?' fav':''}" data-fav="${i}" data-src="${isFavTab?'favs':'live'}">${isFav(st.url)?'★':'☆'}</button>
+        ${isFavTab?`<button type="button" class="icon-btn del" data-del="${i}">🗑</button>`:''}
+      </div>
+    `).join('');
+  }
+
+  function renderAll(){
+    $('favCount').textContent=favs.length;
+    renderStations('liveList',liveStations,false);
+    renderStations('favList',favs,true);
+  }
+
+  function playAt(idx,source){
+    const arr=source==='favs'?favs:liveStations;
+    if(!arr.length)return;
+    curSource=source;
+    curIdx=((idx%arr.length)+arr.length)%arr.length;
+    const st=arr[curIdx];
+    curUrl=st.url;
+    $('miniTitle').textContent=st.name;
+    $('miniSub').textContent=st.meta||'En vivo';
+    renderAll();
+
+    player.src=st.url;
+    player.volume=(+$('volRange').value||85)/100;
+    setStatus('Conectando a '+st.name+'...');
+    player.play()
+      .then(()=>{syncUI();setStatus('Reproduciendo: '+st.name);})
+      .catch(()=>{syncUI();setStatus('No respondió esta señal; toca ⏭ para probar otra.');});
+  }
+
+  async function fetchLive(){
+    $('liveList').innerHTML='<div class="sub" style="text-align:center;padding:24px">Buscando emisoras...</div>';
+    const cc=$('countrySel').value;
+    const q=encodeURIComponent($('qInput').value.trim());
+    const url=`https://all.api.radio-browser.info/json/stations/search?countrycode=${cc}&name=${q}&hidebroken=true&order=clickcount&reverse=true&limit=35`;
+    try{
+      const r=await fetch(url);
+      if(!r.ok)throw new Error('HTTP');
+      const data=await r.json();
+      liveStations=(Array.isArray(data)?data:[])
+        .map(x=>({
+          name:(x.name||'Emisora').trim(),
+          url:(x.url_resolved||x.url||'').trim(),
+          meta:[x.countrycode||cc,x.bitrate?x.bitrate+'k':'LIVE',x.tags?x.tags.split(',')[0]:''].filter(Boolean).join(' · ')
+        }))
+        .filter(x=>/^https?:\/\//i.test(x.url));
+      renderAll();
+      setStatus(`${liveStations.length} emisora(s) lista(s)`);
+    }catch(_){
+      liveStations=[];renderAll();
+      setStatus('Sin conexión al directorio; abre Favoritas o agrega una URL.');
+    }
+  }
+
+  $('bottomNav').addEventListener('click',e=>{
+    const b=e.target.closest('.nav-btn');if(!b)return;
+    curView=b.dataset.view;
+    $('bottomNav').querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x===b));
+    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+curView));
+  });
+
+  function handleListClick(e){
+    const favBtn=e.target.closest('[data-fav]');
+    if(favBtn){
+      e.stopPropagation();
+      const arr=favBtn.dataset.src==='favs'?favs:liveStations;
+      const st=arr[+favBtn.dataset.fav];if(!st)return;
+      if(isFav(st.url))favs=favs.filter(f=>f.url!==st.url);
+      else favs.unshift({...st});
+      saveFavs();renderAll();return;
+    }
+    const delBtn=e.target.closest('[data-del]');
+    if(delBtn){
+      e.stopPropagation();
+      favs.splice(+delBtn.dataset.del,1);
+      saveFavs();renderAll();return;
+    }
+    const card=e.target.closest('.station');
+    if(card)playAt(+card.dataset.i,card.dataset.src);
+  }
+  $('liveList').addEventListener('click',handleListClick);
+  $('favList').addEventListener('click',handleListClick);
+
+  $('btnAdd').addEventListener('click',()=>{
+    const name=$('addName').value.trim();
+    const url=$('addUrl').value.trim();
+    const meta=$('addTag').value.trim()||'Manual';
+    if(!name||!/^https?:\/\//i.test(url)){setStatus('Ingresa un nombre y URL http/https válida.');return;}
+    if(!isFav(url))favs.unshift({name,url,meta});
+    saveFavs();renderAll();
+    $('addName').value='';$('addUrl').value='';$('addTag').value='';
+    document.querySelector('[data-view="favs"]').click();
+  });
+
+  $('btnSearch').addEventListener('click',fetchLive);
+  $('countrySel').addEventListener('change',fetchLive);
+  $('qInput').addEventListener('keydown',e=>{if(e.key==='Enter')fetchLive();});
+
+  $('btnPlay').addEventListener('click',()=>{
+    if(!player.src){playAt(0,favs.length&&curView==='favs'?'favs':'live');return;}
+    if(player.paused)player.play().then(syncUI).catch(syncUI);
+    else{player.pause();syncUI();}
+  });
+  $('btnNext').addEventListener('click',()=>playAt(curIdx+1,curSource));
+
+  $('volRange').addEventListener('input',e=>{
+    const v=+e.target.value;player.volume=v/100;$('volVal').textContent=v+'%';
+  });
+
+  player.addEventListener('play',syncUI);
+  player.addEventListener('pause',syncUI);
+  player.addEventListener('error',()=>{syncUI();setStatus('Stream no disponible; prueba con ⏭.');});
+
+  saveFavs();
+  renderAll();
+  syncUI();
+  fetchLive();
+})();
+</script>
+</body>
+</html>
