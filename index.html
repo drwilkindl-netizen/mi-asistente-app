@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bajar ícono W(tesis)</title></head>
+<body style="background:#0f172a;color:#fff;font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0">
+  <div style="text-align:center;background:#1e293b;padding:24px;border-radius:16px">
+    <canvas id="c" width="512" height="512" style="width:160px;height:160px;border-radius:32px;display:block;margin:0 auto 16px"></canvas>
+    <a id="a512" download="icon-512.png" style="display:inline-block;background:#0f766e;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:800;margin:4px">⬇ 512×512 PNG</a>
+    <a id="a192" download="icon-192.png" style="display:inline-block;background:#ea580c;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:800;margin:4px">⬇ 192×192 PNG</a>
+  </div>
+<script>
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="108" fill="#0f172a"/><rect x="116" y="76" width="280" height="360" rx="28" fill="#0f766e"/><rect x="116" y="76" width="56" height="360" rx="18" fill="#115e59"/><path d="M312 76h52v116l-26-18-26 18z" fill="#ea580c"/><rect x="196" y="168" width="154" height="18" rx="9" fill="#ccfbf1"/><rect x="196" y="210" width="118" height="16" rx="8" fill="#99f6e4"/><rect x="184" y="318" width="184" height="62" rx="14" fill="#0f172a"/><text x="276" y="359" text-anchor="middle" fill="#5eead4" font-family="Arial,sans-serif" font-size="38" font-weight="900">TESIS</text></svg>`;
+const c=document.getElementById('c'),ctx=c.getContext('2d'),img=new Image();
+img.onload=()=>{
+  ctx.drawImage(img,0,0,512,512);
+  document.getElementById('a512').href=c.toDataURL('image/png');
+  const t=document.createElement('canvas');t.width=t.height=192;t.getContext('2d').drawImage(c,0,0,192,192);
+  document.getElementById('a192').href=t.toDataURL('image/png');
+};
+img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+</script>
+</body></html>
