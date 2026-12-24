@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7d2ae8">
+<title>W(tesis) Turbo Race ∞ — Rounds Largos</title>
+<style>
+:root{
+  --bg:#0f172a;--card:#1e293b;--line:#334155;--ink:#f8fafc;--muted:#94a3b8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;background:radial-gradient(circle at top,#1e1b4b,#0f172a 62%);color:var(--ink);font:14px system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding:12px 12px 32px;min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+
+header{background:linear-gradient(90deg,#00c4cc,#7d2ae8 52%,#f43f5e);color:#fff;border-radius:16px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+header b{font-size:19px;font-weight:900}
+.pill{background:rgba(15,23,42,.38);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800}
+
+.btn{
+  position:relative;overflow:hidden;min-height:44px;border:1.5px solid rgba(255,255,255,.32);
+  border-radius:13px;padding:8px 13px;font-weight:900;font-size:13px;color:#fff;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px rgba(0,0,0,.28);
+  transition:transform .09s,box-shadow .16s
+}
+.btn::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--tx,50%) var(--ty,50%),rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 62%);opacity:0;transition:opacity .22s;pointer-events:none}
+.btn.cap-hit::before,.btn:hover::before{opacity:1}
+.btn:active,.btn.cap-hit{transform:scale(.95);box-shadow:inset 0 0 14px rgba(255,255,255,.5),0 0 0 3px rgba(255,255,255,.4)}
+
+.c-cyan{background:linear-gradient(135deg,#22d3ee,#0284c7)}
+.c-rose{background:linear-gradient(135deg,#fb7185,#be123c)}
+.c-amber{background:linear-gradient(135deg,#fde047,#d97706);color:#1e1b08}
+.c-purple{background:linear-gradient(135deg,#a855f7,#6d28d9)}
+.c-green{background:linear-gradient(135deg,#4ade80,#15803d);color:#052e16}
+.c-orange{background:linear-gradient(135deg,#fb923c,#c2410c)}
+.c-teal{background:linear-gradient(135deg,#2dd4bf,#0f766e)}
+
+.game-card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.hud{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.stat{background:#0f172a;border:1.5px solid #334155;border-radius:12px;padding:8px 10px;text-align:center}
+.stat span{display:block;font-size:11px;color:var(--muted);font-weight:800}
+.stat b{font-size:17px;font-weight:900;color:#fde047}
+
+.canvas-wrap{position:relative;border-radius:14px;overflow:hidden;border:2px solid rgba(255,255,255,.15);background:#090d16}
+canvas{display:block;width:100%;height:430px}
+
+.overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(15,23,42,.72);text-align:center;padding:16px}
+.overlay.show{display:flex}
+.overlay h2{margin:0;font-size:36px;font-weight:900;color:#fde047;text-shadow:0 3px 0 #be123c}
+
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar .btn,.toolbar select{flex:1;min-width:130px}
+
+.editor{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.editor h3{margin:0;font-size:15px;font-weight:900;display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1;min-width:150px}
+label{display:block;font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:3px}
+input[type=text],select{width:100%;background:#0f172a;color:#fff;border:1.5px solid #475569;border-radius:9px;padding:7px 9px;font:13px inherit}
+.swatches{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.sw{height:24px;border-radius:6px;border:2px solid rgba(255,255,255,.25);cursor:pointer}
+.sw.active{outline:2px solid #fde047;transform:scale(1.08)}
+
+@media(max-width:780px){
+  .hud{grid-template-columns:repeat(2,1fr)}
+  canvas{height:370px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <b>🏎️ W(tesis) Turbo Race ∞</b>
+    <span class="pill" id="pilotPill">Piloto: WDL · Round 1</span>
+  </header>
+
+  <section class="game-card">
+    <div class="hud">
+      <div class="stat"><span>ROUND</span><b id="hudRound">R1</b></div>
+      <div class="stat"><span>DISTANCIA</span><b id="hudDist">0 m</b></div>
+      <div class="stat"><span>VELOCIDAD</span><b id="hudSpd">120 km/h</b></div>
+      <div class="stat"><span>MONEDAS</span><b id="hudCoins">0</b></div>
+      <div class="stat"><span>RÉCORD</span><b id="hudBest">0 m</b></div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="road" width="600" height="430"></canvas>
+      <div class="overlay" id="overBox">
+        <h2 id="overTitle">¡CHOQUE!</h2>
+        <div id="overSub" style="font-weight:800">Sigue corriendo sin límite</div>
+        <button type="button" class="btn c-amber" id="btnRestart">🔄 Continuar Carrera ∞</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="btn c-cyan" id="btnLeft">◀ Izquierda (A/←)</button>
+      <button type="button" class="btn c-blue" id="btnRight">Derecha (D/→)</button>
+      <button type="button" class="btn c-amber" id="btnTurbo">⚡ Nitro (Shift)</button>
+      <button type="button" class="btn c-purple" id="btnPause">⏸ Pausa</button>
+    </div>
+
+    <div class="toolbar">
+      <button type="button" class="btn c-orange" id="btnAuto">🤖 Auto-Piloto: OFF</button>
+      <button type="button" class="btn c-teal" id="btnSfx">🔊 SFX: ON</button>
+      <select id="roundSelect">
+        <option value="1500" selected>🏁 Round 1,500 m (Largo)</option>
+        <option value="3000">🏁 Round 3,000 m (Maratón)</option>
+        <option value="5000">🏁 Round 5,000 m (Resistencia)</option>
+        <option value="0">♾️ Round Infinito</option>
+      </select>
+      <select id="themeSelect">
+        <option value="neon">🌃 Pista Neón</option>
+        <option value="sunset">🌅 Atardecer</option>
+        <option value="jungle">🌴 Selva</option>
+        <option value="fire">🔥 Volcán</option>
+      </select>
+      <button type="button" class="btn c-rose" id="btnResetBest">🗑 Reset Récord</button>
+    </div>
+  </section>
+
+  <section class="editor">
+    <h3>
+      <span>✏️ Personalizar Auto y Piloto</span>
+      <button type="button" class="btn c-green" style="min-height:32px;padding:4px 10px;font-size:11.5px" id="btnPhoto">📷 Foto Piloto</button>
+    </h3>
+    <input type="file" id="filePhoto" accept="image/*" hidden>
+    <div class="row">
+      <div><label>Nombre del piloto</label><input type="text" id="pilotName" value="WDL" maxlength="18"></div>
+      <div><label>Emoji del piloto</label><input type="text" id="pilotEmoji" value="🏎️" maxlength="4"></div>
+    </div>
+    <div class="swatches" id="swatches"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const KEY_BEST='w_tesis_race_best_v1';
+  const COLORS=['#00c4cc','#f43f5e','#7d2ae8','#2563eb','#10b981','#f59e0b','#ec4899','#ef4444','#06b6d4','#8b5cf6','#14b8a6','#eab308','#f97316','#6366f1','#84cc16','#be123c','#0f766e','#1d4ed8','#4c1d95','#f8fafc'];
+  const THEMES={
+    neon:{grass:'#064e3b',road:'#1e293b',line:'#38bdf8',edge:'#a855f7'},
+    sunset:{grass:'#7c2d12',road:'#27272a',line:'#fde047',edge:'#fb7185'},
+    jungle:{grass:'#14532d',road:'#1f2937',line:'#4ade80',edge:'#2dd4bf'},
+    fire:{grass:'#450a0a',road:'#18181b',line:'#fb923c',edge:'#ef4444'}
+  };
+
+  document.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('.btn');if(!b)return;
+    const r=b.getBoundingClientRect();
+    b.style.setProperty('--tx',((e.clientX-r.left)/Math.max(1,r.width)*100).toFixed(1)+'%');
+    b.style.setProperty('--ty',((e.clientY-r.top)/Math.max(1,r.height)*100).toFixed(1)+'%');
+    b.classList.add('cap-hit');
+    try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}
+    setTimeout(()=>b.classList.remove('cap-hit'),180);
+  },{passive:true});
+
+  let audioCtx=null,sfxOn=true;
+  function sfx(type){
+    if(!sfxOn)return;
+    try{
+      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==='suspended')audioCtx.resume();
+      const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),g=audioCtx.createGain();
+      osc.connect(g);g.connect(audioCtx.destination);
+      if(type==='coin'){osc.type='sine';osc.frequency.setValueAtTime(740,now);osc.frequency.exponentialRampToValueAtTime(1240,now+.12);g.gain.setValueAtTime(.18,now);g.gain.exponentialRampToValueAtTime(.001,now+.14);osc.start(now);osc.stop(now+.15);}
+      else if(type==='turbo'){osc.type='sawtooth';osc.frequency.setValueAtTime(160,now);osc.frequency.exponentialRampToValueAtTime(420,now+.22);g.gain.setValueAtTime(.16,now);g.gain.exponentialRampToValueAtTime(.001,now+.24);osc.start(now);osc.stop(now+.25);}
+      else if(type==='round'){osc.type='triangle';osc.frequency.setValueAtTime(520,now);osc.frequency.exponentialRampToValueAtTime(1040,now+.28);g.gain.setValueAtTime(.22,now);g.gain.exponentialRampToValueAtTime(.001,now+.3);osc.start(now);osc.stop(now+.32);}
+      else if(type==='crash'){osc.type='square';osc.frequency.setValueAtTime(140,now);osc.frequency.exponentialRampToValueAtTime(28,now+.42);g.gain.setValueAtTime(.32,now);g.gain.exponentialRampToValueAtTime(.001,now+.44);osc.start(now);osc.stop(now+.45);}
+    }catch(_){}
+  }
+
+  const canvas=$('road'),ctx=canvas.getContext('2d');
+  const lanes=[140,300,460];
+  let cfg={name:'WDL',emoji:'🏎️',photo:null,photoImg:null,color:'#00c4cc',theme:'neon',roundTarget:1500};
+  let best=+(localStorage.getItem(KEY_BEST)||0);
+
+  const st={
+    lane:1,x:lanes[1],y:348,speed:5.2,dist:0,roundDist:0,round:1,coins:0,turbo:100,
+    turboActive:false,paused:false,dead:false,auto:false,stripe:0,entities:[],spawnTimer:0,
+    bannerTimer:0,keys:{}
+  };
+
+  function syncHud(){
+    $('hudRound').textContent='R'+st.round;
+    $('hudDist').textContent=Math.floor(st.dist)+' m';
+    $('hudSpd').textContent=Math.round(st.speed*(st.turboActive?34:24))+' km/h';
+    $('hudCoins').textContent=st.coins;
+    best=Math.max(best,Math.floor(st.dist));
+    try{localStorage.setItem(KEY_BEST,String(best));}catch(_){}
+    $('hudBest').textContent=best+' m';
+    $('pilotPill').textContent=`Piloto: ${cfg.name} · Round ${st.round}`;
+  }
+
+  function resetGame(){
+    st.lane=1;st.x=lanes[1];st.speed=5.2;st.dist=0;st.roundDist=0;st.round=1;
+    st.coins=0;st.turbo=100;st.turboActive=false;st.paused=false;st.dead=false;
+    st.entities=[];st.spawnTimer=0;st.bannerTimer=0;
+    $('overBox').classList.remove('show');
+    syncHud();
+  }
+
+  function spawnEntity(){
+    const lane=Math.floor(Math.random()*3);
+    const kind=Math.random()<0.34?'coin':'car';
+    const colors=['#fb7185','#fde047','#4ade80','#818cf8','#fb923c'];
+    st.entities.push({
+      lane,x:lanes[lane],y:-70,kind,
+      color:colors[Math.floor(Math.random()*colors.length)],
+      spd:kind==='car'?(1.8+Math.random()*1.8):0
+    });
+  }
+
+  function update(){
+    if(st.paused||st.dead)return;
+
+    if(st.keys['ArrowLeft']||st.keys['a']){st.lane=Math.max(0,st.lane-1);st.keys['ArrowLeft']=st.keys['a']=false;}
+    if(st.keys['ArrowRight']||st.keys['d']){st.lane=Math.min(2,st.lane+1);st.keys['ArrowRight']=st.keys['d']=false;}
+
+    if(st.auto){
+      const danger=st.entities.find(e=>e.kind==='car'&&e.lane===st.lane&&e.y>140&&e.y<390);
+      if(danger){
+        const safeLane=[0,1,2].find(l=>l!==st.lane&&!st.entities.some(e=>e.kind==='car'&&e.lane===l&&e.y>90&&e.y<410));
+        if(safeLane!==undefined)st.lane=safeLane;
+      }
+      const coin=st.entities.find(e=>e.kind==='coin'&&e.y>120&&e.y<360);
+      if(coin&&!st.entities.some(e=>e.kind==='car'&&e.lane===coin.lane&&e.y>140&&e.y<380))st.lane=coin.lane;
+    }
+
+    const targetX=lanes[st.lane];
+    st.x+=(targetX-st.x)*0.22;
+
+    if(st.turboActive&&st.turbo>2){
+      st.turbo=Math.max(0,st.turbo-1.2);
+      st.speed=Math.min(16,st.speed+0.08);
+    }else{
+      st.turboActive=false;
+      st.turbo=Math.min(100,st.turbo+0.25);
+      const baseSpd=Math.min(12.8,5.2+st.dist/1800);
+      st.speed+=(baseSpd-st.speed)*0.04;
+    }
+
+    const moveY=st.speed*(st.turboActive?1.45:1);
+    const stepM=moveY*0.35;
+    st.stripe=(st.stripe+moveY*1.6)%60;
+    st.dist+=stepM;
+    st.roundDist+=stepM;
+
+    if(cfg.roundTarget>0&&st.roundDist>=cfg.roundTarget){
+      st.roundDist-=cfg.roundTarget;
+      st.round++;
+      st.coins+=10;
+      st.turbo=100;
+      st.bannerTimer=140;
+      sfx('round');
+    }
+    if(st.bannerTimer>0)st.bannerTimer--;
+
+    st.spawnTimer-=moveY;
+    if(st.spawnTimer<=0){
+      spawnEntity();
+      st.spawnTimer=Math.max(95,210-Math.min(90,st.dist/95));
+    }
+
+    for(let i=st.entities.length-1;i>=0;i--){
+      const e=st.entities[i];
+      e.y+=moveY-e.spd;
+      const dx=Math.abs(e.x-st.x),dy=Math.abs(e.y-st.y);
+      if(e.kind==='coin'&&dx<44&&dy<48){
+        st.coins++;st.turbo=Math.min(100,st.turbo+12);sfx('coin');
+        st.entities.splice(i,1);continue;
+      }
+      if(e.kind==='car'&&dx<48&&dy<68){
+        st.dead=true;sfx('crash');
+        $('overTitle').textContent='¡CHOQUE!';
+        $('overSub').textContent=`${cfg.name} llegó al Round ${st.round} (${Math.floor(st.dist)} m · ${st.coins} monedas).`;
+        $('overBox').classList.add('show');
+        break;
+      }
+      if(e.y>canvas.height+90)st.entities.splice(i,1);
+    }
+    syncHud();
+  }
+
+  function drawCar(x,y,color,isPlayer){
+    ctx.save();
+    ctx.translate(x,y);
+    if(isPlayer&&st.turboActive){
+      ctx.fillStyle='#fde047';
+      ctx.beginPath();ctx.moveTo(-14,38);ctx.lineTo(0,66+Math.random()*14);ctx.lineTo(14,38);ctx.closePath();ctx.fill();
+    }
+    ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(0,6,30,44,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=color;ctx.strokeStyle='#fff';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.roundRect(-26,-38,52,76,12);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#0f172a';ctx.beginPath();ctx.roundRect(-19,-20,38,26,6);ctx.fill();
+    if(isPlayer){
+      if(cfg.photoImg){
+        ctx.save();ctx.beginPath();ctx.arc(0,-6,13,0,Math.PI*2);ctx.clip();
+        ctx.drawImage(cfg.photoImg,-13,-19,26,26);ctx.restore();
+      }else{
+        ctx.font='18px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(cfg.emoji||'🏎️',0,-5);
+      }
+    }
+    ctx.restore();
+  }
+
+  function draw(){
+    const t=THEMES[cfg.theme]||THEMES.neon;
+    ctx.fillStyle=t.grass;ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle=t.road;ctx.fillRect(68,0,canvas.width-136,canvas.height);
+    ctx.fillStyle=t.edge;ctx.fillRect(64,0,8,canvas.height);ctx.fillRect(canvas.width-72,0,8,canvas.height);
+
+    ctx.strokeStyle=t.line;ctx.lineWidth=4;ctx.setLineDash([28,32]);ctx.lineDashOffset=-st.stripe;
+    [220,380].forEach(lx=>{ctx.beginPath();ctx.moveTo(lx,0);ctx.lineTo(lx,canvas.height);ctx.stroke();});
+    ctx.setLineDash([]);
+
+    for(const e of st.entities){
+      if(e.kind==='coin'){
+        ctx.fillStyle='#fde047';ctx.strokeStyle='#d97706';ctx.lineWidth=3;
+        ctx.beginPath();ctx.arc(e.x,e.y,15,0,Math.PI*2);ctx.fill();ctx.stroke();
+      }else{
+        drawCar(e.x,e.y,e.color,false);
+      }
+    }
+
+    drawCar(st.x,st.y,cfg.color,true);
+
+    ctx.fillStyle='rgba(15,23,42,.75)';ctx.fillRect(14,14,132,12);
+    ctx.fillStyle='#fde047';ctx.fillRect(14,14,132*(st.turbo/100),12);
+
+    if(cfg.roundTarget>0){
+      const pct=Math.min(1,st.roundDist/cfg.roundTarget);
+      ctx.fillStyle='rgba(15,23,42,.75)';ctx.fillRect(156,14,160,12);
+      ctx.fillStyle='#22d3ee';ctx.fillRect(156,14,160*pct,12);
+    }
+
+    if(st.bannerTimer>0){
+      ctx.fillStyle='rgba(15,23,42,.82)';ctx.fillRect(120,175,360,64);
+      ctx.strokeStyle='#fde047';ctx.lineWidth=3;ctx.strokeRect(120,175,360,64);
+      ctx.fillStyle='#fde047';ctx.font='900 24px system-ui';ctx.textAlign='center';
+      ctx.fillText(`¡ROUND ${st.round} · +10 MONEDAS!`,300,215);
+    }
+  }
+
+  function loop(){update();draw();requestAnimationFrame(loop);}
+
+  $('btnLeft').addEventListener('click',()=>{st.lane=Math.max(0,st.lane-1);});
+  $('btnRight').addEventListener('click',()=>{st.lane=Math.min(2,st.lane+1);});
+  $('btnTurbo').addEventListener('click',()=>{if(st.turbo>15){st.turboActive=true;sfx('turbo');}});
+  $('btnPause').addEventListener('click',()=>{st.paused=!st.paused;$('btnPause').textContent=st.paused?'▶ Reanudar':'⏸ Pausa';});
+  $('btnRestart').addEventListener('click',resetGame);
+  $('btnResetBest').addEventListener('click',()=>{best=0;try{localStorage.removeItem(KEY_BEST);}catch(_){}syncHud();});
+  $('btnSfx').addEventListener('click',()=>{sfxOn=!sfxOn;$('btnSfx').textContent=sfxOn?'🔊 SFX: ON':'🔇 SFX: OFF';});
+  $('btnAuto').addEventListener('click',()=>{st.auto=!st.auto;$('btnAuto').textContent=st.auto?'🤖 Auto-Piloto: ON':'🤖 Auto-Piloto: OFF';});
+  $('roundSelect').addEventListener('change',e=>{cfg.roundTarget=+e.target.value||0;st.roundDist=0;});
+  $('themeSelect').addEventListener('change',e=>{cfg.theme=e.target.value;});
+
+  document.addEventListener('keydown',e=>{
+    if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
+    const k=e.key;
+    if(k==='ArrowLeft'||k==='a'||k==='A')st.keys['a']=true;
+    if(k==='ArrowRight'||k==='d'||k==='D')st.keys['d']=true;
+    if(k==='Shift'){st.turboActive=true;sfx('turbo');}
+  });
+  document.addEventListener('keyup',e=>{if(e.key==='Shift')st.turboActive=false;});
+
+  $('pilotName').addEventListener('input',e=>{cfg.name=e.target.value.trim()||'WDL';syncHud();});
+  $('pilotEmoji').addEventListener('input',e=>{cfg.emoji=e.target.value.trim()||'🏎️';cfg.photoImg=null;});
+  $('swatches').innerHTML=COLORS.map(c=>`<button type="button" class="sw${c===cfg.color?' active':''}" data-c="${c}" style="background:${c}"></button>`).join('');
+  $('swatches').addEventListener('click',e=>{
+    const b=e.target.closest('.sw');if(!b)return;
+    cfg.color=b.dataset.c;
+    $('swatches').querySelectorAll('.sw').forEach(x=>x.classList.toggle('active',x===b));
+  });
+  $('btnPhoto').addEventListener('click',()=>$('filePhoto').click());
+  $('filePhoto').addEventListener('change',e=>{
+    const f=e.target.files?.[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{const img=new Image();img.onload=()=>{cfg.photoImg=img;};img.src=r.result;};
+    r.readAsDataURL(f);e.target.value='';
+  });
+
+  syncHud();
+  loop();
+})();
+</script>
+</body>
+</html>
