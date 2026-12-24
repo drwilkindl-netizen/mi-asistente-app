@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>W(tesis) Emisoras · 4 Botones</title>
+<style>
+:root{--bg:#090d16;--card:#131a2b;--line:#232d45;--ink:#f8fafc;--muted:#94a3b8;--glow:#22d3ee;--ok:#4ade80;--off:#fb7185}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;background:radial-gradient(circle at top,#1e1b4b,#090d16 65%);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:16px}
+.radio{width:100%;max-width:420px;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header b{font-size:18px;font-weight:900}
+.pill{background:#090d16;border:1.5px solid #334155;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--off)}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.screen{background:#090d16;border:1.5px solid #334155;border-radius:18px;padding:16px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.st-name{font-size:18px;font-weight:900;min-height:24px}
+.st-meta{font-size:12.5px;color:var(--muted);font-weight:700}
+.vol-bar{height:8px;background:#1e293b;border-radius:999px;overflow:hidden;margin-top:6px}
+.vol-fill{height:100%;width:85%;background:linear-gradient(90deg,#22d3ee,#a855f7);transition:width .15s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{min-height:66px;border:0;border-radius:16px;padding:12px;font-weight:900;font-size:15px;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(0,0,0,.3);transition:transform .09s}
+.btn:active{transform:scale(.95)}
+.btn small{font-size:11px;font-weight:700;opacity:.9}
+.c-power{background:linear-gradient(135deg,#fb7185,#be123c)}
+.c-power.on{background:linear-gradient(135deg,#4ade80,#15803d);color:#052e16}
+.c-vol{background:linear-gradient(135deg,#22d3ee,#0284c7)}
+.c-next{background:linear-gradient(135deg,#a855f7,#6d28d9)}
+.status{font-size:12px;color:var(--glow);font-weight:700;text-align:center;min-height:18px}
+</style>
+</head>
+<body>
+<div class="radio">
+  <header>
+    <b>📻 W(tesis) Radio</b>
+    <span class="pill"><span class="dot" id="dot"></span> <span id="powerTxt">APAGADA</span></span>
+  </header>
+
+  <div class="screen">
+    <div class="st-meta" id="stationMeta">REPÚBLICA DOMINICANA · EN VIVO</div>
+    <div class="st-name" id="stationName">Presiona Encender</div>
+    <div class="vol-bar"><div class="vol-fill" id="volFill"></div></div>
+    <div class="st-meta">Volumen: <span id="volTxt">85%</span></div>
+  </div>
+
+  <div class="grid">
+    <button type="button" class="btn c-power" id="btnPower">⏻ <small id="powerLabel">Encender</small></button>
+    <button type="button" class="btn c-next" id="btnNext">⏭ <small>Emisora</small></button>
+    <button type="button" class="btn c-vol" id="btnVolDown">🔉 <small>Vol -</small></button>
+    <button type="button" class="btn c-vol" id="btnVolUp">🔊 <small>Vol +</small></button>
+  </div>
+
+  <div class="status" id="statusMsg">Emisor OFF · Solo escucha local</div>
+</div>
+
+<audio id="player" preload="none" playsinline></audio>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const player=$('player');
+
+  const MIRRORS=[
+    'https://de1.api.radio-browser.info',
+    'https://nl1.api.radio-browser.info',
+    'https://at1.api.radio-browser.info',
+    'https://all.api.radio-browser.info'
+  ];
+
+  // Respaldo de canales/señales por si todos los espejos fallan o no hay red
+  const FALLBACK_STATIONS=[
+    {name:'Cabina WDL · Merengue Loop (Local)',url:'',meta:'OFFLINE · JINGLE',local:true},
+    {name:'Radio Browser · DO (Reintentar)',url:'',meta:'RECONECTAR',retry:true}
+  ];
+
+  let stations=[];
+  let idx=0;
+  let isOn=false;
+  let vol=0.85;
+  let failCount=0;
+  let retryTimer=null;
+  let localTimer=null;
+  let audioCtx=null;
+  player.volume=vol;
+
+  const setStatus=m=>{$('statusMsg').textContent=m;};
+
+  function updateVolUI(){
+    const pct=Math.round(vol*100);
+    $('volTxt').textContent=pct+'%';
+    $('volFill').style.width=pct+'%';
+    player.volume=vol;
+  }
+
+  function updatePowerUI(){
+    $('btnPower').classList.toggle('on',isOn);
+    $('dot').classList.toggle('on',isOn);
+    $('powerTxt').textContent=isOn?'ENCENDIDA':'APAGADA';
+    $('powerLabel').textContent=isOn?'Apagar':'Encender';
+  }
+
+  function clearTimers(){
+    if(retryTimer){clearTimeout(retryTimer);retryTimer=null;}
+    if(localTimer){clearInterval(localTimer);localTimer=null;}
+  }
+
+  function stopLocalTone(){
+    if(localTimer){clearInterval(localTimer);localTimer=null;}
+    if(audioCtx){audioCtx.close().catch(()=>{});audioCtx=null;}
+  }
+
+  function startLocalTone(){
+    stopLocalTone();
+    try{
+      const Ctx=window.AudioContext||window.webkitAudioContext;
+      if(!Ctx)return;
+      audioCtx=new Ctx();
+      const notes=[261.63,329.63,392.0,523.25];
+      let step=0;
+      const tick=()=>{
+        if(!isOn||!audioCtx)return;
+        const now=audioCtx.currentTime;
+        const osc=audioCtx.createOscillator();
+        const gain=audioCtx.createGain();
+        osc.type='triangle';
+        osc.frequency.value=notes[step%notes.length];
+        gain.gain.setValueAtTime(Math.max(0.005,vol*0.08),now);
+        gain.gain.exponentialRampToValueAtTime(0.0008,now+0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now+0.36);
+        step++;
+      };
+      tick();
+      localTimer=setInterval(tick,700);
+    }catch(_){}
+  }
+
+  async function fetchFromMirrors(){
+    for(const host of MIRRORS){
+      try{
+        const ctrl=new AbortController();
+        const t=setTimeout(()=>ctrl.abort(),4500);
+        const res=await fetch(
+          `${host}/json/stations/search?countrycode=DO&hidebroken=true&order=clickcount&reverse=true&limit=40`,
+          {signal:ctrl.signal}
+        );
+        clearTimeout(t);
+        if(!res.ok)continue;
+        const data=await res.json();
+        const clean=(Array.isArray(data)?data:[])
+          .map(x=>({
+            name:(x.name||'Emisora').trim(),
+            url:(x.url_resolved||x.url||'').trim(),
+            meta:[x.countrycode||'DO',x.bitrate?x.bitrate+'k':'LIVE'].join(' · ')
+          }))
+          .filter(x=>/^https?:\/\//i.test(x.url));
+        if(clean.length)return clean;
+      }catch(_){}
+    }
+    return [];
+  }
+
+  async function loadStations(force=false){
+    if(stations.length&&!force)return stations;
+    setStatus('Buscando emisoras activas...');
+    const found=await fetchFromMirrors();
+    stations=found.length?found:[...FALLBACK_STATIONS];
+    return stations;
+  }
+
+  async function playCurrent(forceReload=false){
+    clearTimers();
+    stopLocalTone();
+    const list=await loadStations(forceReload);
+    if(!isOn)return;
+
+    idx=((idx%list.length)+list.length)%list.length;
+    const st=list[idx];
+    $('stationName').textContent=st.name;
+    $('stationMeta').textContent=`#${idx+1}/${list.length} · ${st.meta}`;
+
+    if(st.retry){
+      stations=[];
+      setStatus('Reintentando directorio...');
+      retryTimer=setTimeout(()=>playCurrent(true),600);
+      return;
+    }
+
+    if(st.local){
+      player.pause();
+      player.removeAttribute('src');
+      setStatus('Sin señal externa · Cabina local activa');
+      startLocalTone();
+      return;
+    }
+
+    player.pause();
+    player.src=st.url;
+    player.load();
+    setStatus('Conectando a '+st.name+'...');
+
+    try{
+      await player.play();
+      failCount=0;
+      setStatus('Al aire: '+st.name);
+    }catch(_){
+      handleStreamError(st.name);
+    }
+  }
+
+  function handleStreamError(name){
+    if(!isOn)return;
+    failCount++;
+    if(failCount>=Math.min(stations.length,8)){
+      setStatus('Streams bloqueados por red · Cabina local activa');
+      startLocalTone();
+      return;
+    }
+    setStatus(`Sin señal en ${name} · Saltando...`);
+    retryTimer=setTimeout(()=>{idx++;playCurrent(false);},900);
+  }
+
+  $('btnPower').addEventListener('click',()=>{
+    isOn=!isOn;
+    updatePowerUI();
+    if(isOn){
+      failCount=0;
+      playCurrent(false);
+    }else{
+      clearTimers();
+      stopLocalTone();
+      player.pause();
+      player.removeAttribute('src');
+      $('stationName').textContent='Radio apagada';
+      setStatus('Emisor OFF · En espera');
+    }
+  });
+
+  $('btnNext').addEventListener('click',()=>{
+    if(!isOn){isOn=true;updatePowerUI();}
+    failCount=0;
+    idx++;
+    playCurrent(false);
+  });
+
+  $('btnVolDown').addEventListener('click',()=>{
+    vol=Math.max(0,+(vol-0.15).toFixed(2));
+    updateVolUI();
+    setStatus('Volumen: '+Math.round(vol*100)+'%');
+  });
+
+  $('btnVolUp').addEventListener('click',()=>{
+    vol=Math.min(1,+(vol+0.15).toFixed(2));
+    updateVolUI();
+    setStatus('Volumen: '+Math.round(vol*100)+'%');
+  });
+
+  player.addEventListener('error',()=>{
+    if(isOn&&player.src)handleStreamError($('stationName').textContent);
+  });
+
+  updateVolUI();
+  updatePowerUI();
+})();
+</script>
+</body>
+</html>
