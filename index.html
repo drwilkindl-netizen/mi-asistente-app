@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>W · Android & Música</title>
+<style>
+:root{
+  --bg:#060913;--bezel:#182033;--screen:#0d1424;--card:rgba(20,29,48,.78);
+  --line:rgba(255,255,255,.1);--ink:#f8fafc;--muted:#94a3b8;
+  --accent:#14b8a6;--accent2:#38bdf8;--rose:#fb7185;--ok:#4ade80;
+  --wall:radial-gradient(circle at 20% 0%,#134e4a 0%,#0b1224 52%,#1e1b4b 100%);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100dvh;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);
+  background:radial-gradient(circle at 15% 15%,rgba(20,184,166,.22),transparent 42%),radial-gradient(circle at 85% 85%,rgba(56,189,248,.18),transparent 42%),var(--bg);
+  display:grid;place-items:center;padding:12px
+}
+
+/* Celular Android */
+.android{
+  width:100%;max-width:392px;height:min(820px,95dvh);
+  background:#050811;border:9px solid var(--bezel);border-radius:42px;
+  box-shadow:0 30px 75px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08) inset;
+  display:flex;flex-direction:column;overflow:hidden;position:relative;
+}
+.android.dim::after{
+  content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--dim,0));pointer-events:none;z-index:80
+}
+.camera-hole{
+  position:absolute;left:50%;top:10px;transform:translateX(-50%);
+  width:12px;height:12px;border-radius:50%;background:#000;border:2px solid #1f2937;z-index:60
+}
+
+/* Barra de estado */
+.statusbar{
+  height:34px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;font-weight:700;background:rgba(5,9,18,.55);backdrop-filter:blur(8px);
+  cursor:pointer;z-index:50;flex-shrink:0
+}
+.sb-icons{display:flex;align-items:center;gap:6px;font-size:11px;color:#e2e8f0}
+.dot{width:7px;height:7px;border-radius:50%;background:#475569}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+
+/* Panel desplegable (Quick Settings) */
+.shade{
+  position:absolute;left:0;right:0;top:34px;background:rgba(11,17,32,.96);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);padding:14px;z-index:55;
+  transform:translateY(-120%);transition:transform .22s ease;
+}
+.shade.open{transform:translateY(0)}
+.shade-row{display:flex;gap:8px;align-items:center;margin-bottom:10px;font-size:12px;color:var(--muted)}
+.shade-btn{
+  border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);
+  border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:700;cursor:pointer
+}
+
+/* Pantalla principal */
+.viewport{
+  flex:1;overflow-y:auto;padding:14px 14px 72px;background:var(--wall);position:relative;
+  scrollbar-width:none
+}
+.viewport::-webkit-scrollbar{display:none}
+.app-view{display:none;animation:fade .18s ease}
+.app-view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Home Android */
+.clock-widget{text-align:center;margin:22px 0 20px}
+.clock-time{font-size:54px;font-weight:300;letter-spacing:-1.5px;line-height:1}
+.clock-date{font-size:13px;color:#cbd5e1;margin-top:6px;text-transform:capitalize}
+
+.widget-music{
+  background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);
+  border-radius:22px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:22px
+}
+.wm-disc{
+  width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:grid;place-items:center;font-size:22px;flex-shrink:0
+}
+.wm-info{flex:1;min-width:0}
+.wm-info strong{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wm-info small{display:block;font-size:11.5px;color:var(--muted)}
+.wm-btn{
+  border:0;border-radius:50%;width:40px;height:40px;background:var(--ink);color:#0f172a;
+  font-size:15px;font-weight:900;cursor:pointer;flex-shrink:0
+}
+
+.app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+.app-tile{
+  border:0;background:transparent;color:var(--ink);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0
+}
+.tile-ico{
+  width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font-size:25px;
+  box-shadow:0 8px 18px rgba(0,0,0,.32)
+}
+.t-music{background:linear-gradient(135deg,#0f766e,#2dd4bf)}
+.t-fav{background:linear-gradient(135deg,#e11d48,#fb7185)}
+.t-note{background:linear-gradient(135deg,#d97706,#facc15)}
+.t-calc{background:linear-gradient(135deg,#4f46e5,#818cf8)}
+.t-set{background:linear-gradient(135deg,#334155,#64748b)}
+.app-tile span{font-size:11px;font-weight:600;color:#e2e8f0}
+
+/* Emisora (Solo Música - Linda & Fácil) */
+.player-card{
+  background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--line);
+  border-radius:26px;padding:18px;text-align:center;box-shadow:0 16px 36px rgba(0,0,0,.35)
+}
+.album-art{
+  width:112px;height:112px;margin:0 auto 12px;border-radius:28px;
+  background:linear-gradient(135deg,#0d9488,#0284c7);
+  display:flex;align-items:flex-end;justify-content:center;gap:6px;padding-bottom:26px;
+  box-shadow:0 12px 28px rgba(20,184,166,.3)
+}
+.eq i{display:block;width:7px;height:12px;border-radius:999px;background:#fff;opacity:.85;transition:height .2s}
+.playing .eq i:nth-child(1){animation:eq .7s infinite ease-in-out}
+.playing .eq i:nth-child(2){animation:eq .55s .1s infinite ease-in-out}
+.playing .eq i:nth-child(3){animation:eq .8s .2s infinite ease-in-out}
+.playing .eq i:nth-child(4){animation:eq .6s .15s infinite ease-in-out}
+@keyframes eq{0%,100%{height:12px}50%{height:46px}}
+
+.st-title{font-size:18px;font-weight:800;margin:0 0 3px;line-height:1.25}
+.st-sub{font-size:12px;color:var(--muted);margin:0 0 14px}
+
+.p-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px}
+.c-btn{
+  border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);
+  border-radius:50%;width:42px;height:42px;font-size:16px;cursor:pointer;display:grid;place-items:center
+}
+.c-btn.play{
+  width:56px;height:56px;border:0;background:linear-gradient(135deg,#2dd4bf,#38bdf8);
+  color:#042f2e;font-size:20px;font-weight:900;box-shadow:0 8px 22px rgba(45,212,191,.35)
+}
+.c-btn.fav.on{color:var(--rose);border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.14)}
+
+input[type="range"]{width:100%;accent-color:var(--accent)}
+.search-box{display:flex;gap:8px;margin-top:14px}
+input[type="text"],textarea{
+  width:100%;background:rgba(7,12,22,.78);color:var(--ink);
+  border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:14px;outline:none;font-family:inherit
+}
+.btn-go{
+  border:0;border-radius:14px;background:rgba(255,255,255,.1);color:var(--ink);
+  padding:0 15px;font-weight:700;cursor:pointer
+}
+
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  border:1px solid var(--line);background:rgba(255,255,255,.05);color:#cbd5e1;
+  border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap
+}
+.chip.on{background:rgba(45,212,191,.2);border-color:var(--accent);color:#fff}
+
+.status{font-size:11.5px;color:var(--muted);text-align:center;margin:10px 0 6px}
+.list{display:grid;gap:7px;max-height:240px;overflow-y:auto;margin-top:6px}
+.row-item{
+  width:100%;text-align:left;background:rgba(7,12,22,.72);border:1px solid var(--line);
+  border-radius:14px;padding:10px 12px;color:var(--ink);cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;gap:8px
+}
+.row-item.active{border-color:var(--accent);background:rgba(45,212,191,.14)}
+.row-item strong{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.row-item small{font-size:11px;color:var(--muted)}
+
+/* Calculadora */
+.calc-screen{
+  background:rgba(7,12,22,.86);border:1px solid var(--line);border-radius:16px;
+  padding:14px;text-align:right;font-size:28px;font-weight:700;min-height:60px;overflow:hidden;margin-bottom:10px
+}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc-grid button{
+  border:0;border-radius:16px;padding:14px 0;font-size:18px;font-weight:700;
+  background:rgba(255,255,255,.08);color:var(--ink);cursor:pointer
+}
+.calc-grid button.op{background:rgba(45,212,191,.22);color:var(--accent)}
+.calc-grid button.eq{background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#042f2e;grid-column:span 2}
+
+/* Barra Android de 3 botones */
+.navbar{
+  position:absolute;left:0;right:0;bottom:0;height:56px;
+  background:rgba(6,10,20,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(3,1fr);z-index:50
+}
+.navbar button{
+  border:0;background:transparent;color:#cbd5e1;font-size:18px;cursor:pointer;
+  display:grid;place-items:center
+}
+.navbar button:active{color:var(--accent)}
+.card-box{
+  background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);
+  border-radius:22px;padding:16px
+}
+.card-box h2{margin:0 0 10px;font-size:17px}
+</style>
+</head>
+<body>
+<div class="android" id="phone">
+  <div class="camera-hole"></div>
+
+  <!-- Barra de estado (toca para abrir panel rápido) -->
+  <div class="statusbar" id="sbToggle" title="Abrir panel rápido">
+    <span id="sbTime">12:00</span>
+    <div class="sb-icons">
+      <span>5G</span>
+      <span class="dot" id="liveDot"></span>
+      <span>100%</span>
+    </div>
+  </div>
+
+  <!-- Panel rápido Android -->
+  <div class="shade" id="shade">
+    <div class="shade-row">
+      <span>Brillo</span>
+      <input type="range" id="brightness" min="0" max="0.65" step="0.05" value="0">
+    </div>
+    <div class="shade-row" style="margin-bottom:0">
+      <button type="button" class="shade-btn" id="wall1">Océano</button>
+      <button type="button" class="shade-btn" id="wall2">Púrpura</button>
+      <button type="button" class="shade-btn" id="wall3">Oscuro</button>
+      <button type="button" class="shade-btn" id="closeShade" style="margin-left:auto">Cerrar</button>
+    </div>
+  </div>
+
+  <div class="viewport">
+    <!-- HOME ANDROID -->
+    <section class="app-view active" id="vHome">
+      <div class="clock-widget">
+        <div class="clock-time" id="bigTime">12:00</div>
+        <div class="clock-date" id="bigDate"></div>
+      </div>
+
+      <div class="widget-music" id="homeWidget">
+        <div class="wm-disc">🎵</div>
+        <div class="wm-info">
+          <strong id="wName">Emisora Musical</strong>
+          <small id="wMeta">Toca play para escuchar</small>
+        </div>
+        <button type="button" class="wm-btn" id="wPlay">▶</button>
+      </div>
+
+      <div class="app-grid">
+        <button type="button" class="app-tile" data-open="vMusic">
+          <div class="tile-ico t-music">📻</div><span>Música</span>
+        </button>
+        <button type="button" class="app-tile" data-open="vFavs">
+          <div class="tile-ico t-fav">❤️</div><span>Favoritas</span>
+        </button>
+        <button type="button" class="app-tile" data-open="vNotes">
+          <div class="tile-ico t-note">📝</div><span>Notas</span>
+        </button>
+        <button type="button" class="app-tile" data-open="vCalc">
+          <div class="tile-ico t-calc">🧮</div><span>Calculadora</span>
+        </button>
+        <button type="button" class="app-tile" data-open="vSet">
+          <div class="tile-ico t-set">⚙️</div><span>Ajustes</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- APP MÚSICA (SOLO MÚSICA, LINDA Y FÁCIL) -->
+    <section class="app-view" id="vMusic">
+      <div class="player-card" id="playerCard">
+        <div class="album-art eq"><i></i><i></i><i></i><i></i></div>
+        <h2 class="st-title" id="stName">Emisora Musical</h2>
+        <p class="st-sub" id="stMeta">Solo música en vivo</p>
+
+        <div class="p-controls">
+          <button type="button" class="c-btn" id="prevBtn" title="Anterior">⏮</button>
+          <button type="button" class="c-btn play" id="playBtn" title="Play / Pausa">▶</button>
+          <button type="button" class="c-btn" id="nextBtn" title="Siguiente">⏭</button>
+          <button type="button" class="c-btn fav" id="favBtn" title="Guardar favorita">♡</button>
+        </div>
+
+        <input type="range" id="vol" min="0" max="1" step="0.05" value="0.85" aria-label="Volumen">
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="rQuery" placeholder="Buscar emisora o género...">
+        <button type="button" class="btn-go" id="rSearch">Buscar</button>
+      </div>
+
+      <div class="chips" id="chips">
+        <button type="button" class="chip on" data-tag="salsa">Salsa</button>
+        <button type="button" class="chip" data-tag="merengue">Merengue</button>
+        <button type="button" class="chip" data-tag="bachata">Bachata</button>
+        <button type="button" class="chip" data-tag="reggaeton">Urbano</button>
+        <button type="button" class="chip" data-tag="balada">Balada</button>
+        <button type="button" class="chip" data-tag="pop">Pop</button>
+        <button type="button" class="chip" data-tag="jazz">Jazz</button>
+        <button type="button" class="chip" data-country="Dominican Republic">RD</button>
+      </div>
+
+      <div class="status" id="rStatus">Cargando emisoras...</div>
+      <div class="list" id="rList"></div>
+    </section>
+
+    <!-- FAVORITAS -->
+    <section class="app-view" id="vFavs">
+      <div class="card-box">
+        <h2>❤️ Mis Emisoras Favoritas</h2>
+        <div class="status" id="favStatus" style="text-align:left;margin:4px 0 8px"></div>
+        <div class="list" id="favList" style="max-height:520px"></div>
+      </div>
+    </section>
+
+    <!-- NOTAS -->
+    <section class="app-view" id="vNotes">
+      <div class="card-box">
+        <h2>📝 Notas rápidas</h2>
+        <textarea id="noteBox" rows="16" placeholder="Escribe tus apuntes aquí. Se guardan automáticamente..."></textarea>
+      </div>
+    </section>
+
+    <!-- CALCULADORA -->
+    <section class="app-view" id="vCalc">
+      <div class="card-box">
+        <h2>🧮 Calculadora</h2>
+        <div class="calc-screen" id="calcOut">0</div>
+        <div class="calc-grid" id="calcKeys">
+          <button type="button" class="op" data-k="C">C</button>
+          <button type="button" class="op" data-k="DEL">⌫</button>
+          <button type="button" class="op" data-k="/">÷</button>
+          <button type="button" class="op" data-k="*">×</button>
+          <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" class="op" data-k="-">−</button>
+          <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" class="op" data-k="+">+</button>
+          <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k=".">.</button>
+          <button type="button" data-k="0" style="grid-column:span 2">0</button>
+          <button type="button" class="eq" data-k="=">=</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section class="app-view" id="vSet">
+      <div class="card-box">
+        <h2>⚙️ Ajustes del sistema</h2>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 12px">W Android Virtual · Solo Música</p>
+        <div class="shade-row">
+          <button type="button" class="shade-btn" onclick="document.documentElement.style.setProperty('--wall','radial-gradient(circle at 20% 0%,#134e4a 0%,#0b1224 52%,#1e1b4b 100%)')">Fondo Océano</button>
+          <button type="button" class="shade-btn" onclick="document.documentElement.style.setProperty('--wall','radial-gradient(circle at 20% 0%,#4c1d95 0%,#0f172a 58%,#090d16 100%)')">Fondo Púrpura</button>
+        </div>
+        <button type="button" class="shade-btn" id="clearFavs" style="color:var(--rose)">Borrar favoritas</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Barra de navegación Android -->
+  <nav class="navbar">
+    <button type="button" id="navBack" title="Atrás">◁</button>
+    <button type="button" id="navHome" title="Inicio">○</button>
+    <button type="button" id="navMusic" title="Música">♫</button>
+  </nav>
+</div>
+
+<audio id="audio" preload="none" playsinline x-webkit-airplay="allow"></audio>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // Reloj en vivo
+  function tick(){
+    const d = new Date();
+    const t = d.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit', hour12: false });
+    $('sbTime').textContent = t;
+    $('bigTime').textContent = t;
+    $('bigDate').textContent = d.toLocaleDateString('es-DO', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  tick(); setInterval(tick, 15000);
+
+  // Panel rápido Android
+  $('sbToggle').onclick = () => $('shade').classList.toggle('open');
+  $('closeShade').onclick = () => $('shade').classList.remove('open');
+  $('brightness').oninput = e => {
+    $('phone').classList.add('dim');
+    $('phone').style.setProperty('--dim', e.target.value);
+  };
+  $('wall1').onclick = () => document.documentElement.style.setProperty('--wall','radial-gradient(circle at 20% 0%,#134e4a 0%,#0b1224 52%,#1e1b4b 100%)');
+  $('wall2').onclick = () => document.documentElement.style.setProperty('--wall','radial-gradient(circle at 20% 0%,#4c1d95 0%,#0f172a 58%,#090d16 100%)');
+  $('wall3').onclick = () => document.documentElement.style.setProperty('--wall','linear-gradient(180deg,#090d16,#0f172a)');
+
+  // Navegación Android
+  const historyStack = ['vHome'];
+  function openView(id, push = true){
+    document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+    $(id).classList.add('active');
+    $('shade').classList.remove('open');
+    if (push && historyStack[historyStack.length - 1] !== id) historyStack.push(id);
+    if (id === 'vFavs') renderFavs();
+  }
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openView(b.dataset.open));
+  $('navHome').onclick = () => openView('vHome');
+  $('navMusic').onclick = () => openView('vMusic');
+  $('navBack').onclick = () => {
+    if (historyStack.length > 1) { historyStack.pop(); openView(historyStack[historyStack.length - 1], false); }
+    else openView('vHome', false);
+  };
+
+  // Notas
+  $('noteBox').value = localStorage.getItem('w_android_notes') || '';
+  $('noteBox').oninput = e => localStorage.setItem('w_android_notes', e.target.value);
+
+  // Calculadora
+  let calcExp = '';
+  $('calcKeys').querySelectorAll('button').forEach(btn => {
+    btn.onclick = () => {
+      const k = btn.dataset.k;
+      if (k === 'C') { calcExp = ''; $('calcOut').textContent = '0'; return; }
+      if (k === 'DEL') { calcExp = calcExp.slice(0, -1); $('calcOut').textContent = calcExp || '0'; return; }
+      if (k === '=') {
+        try {
+          if (!/^[0-9+\-*/.() ]+$/.test(calcExp)) return;
+          const res = Function('"use strict";return (' + calcExp + ')')();
+          calcExp = String(res); $('calcOut').textContent = calcExp;
+        } catch { $('calcOut').textContent = 'Error'; calcExp = ''; }
+        return;
+      }
+      calcExp += k; $('calcOut').textContent = calcExp;
+    };
+  });
+
+  // Emisora (Solo Música)
+  const audio = $('audio');
+  let list = [], currentIdx = -1, current = null;
+  let favs = JSON.parse(localStorage.getItem('w_android_favs') || '[]');
+  audio.volume = 0.85;
+
+  function isFav(st){ return st && favs.some(f => f.url_resolved === st.url_resolved); }
+  function updateFavBtn(){
+    const on = isFav(current);
+    $('favBtn').classList.toggle('on', on);
+    $('favBtn').textContent = on ? '♥' : '♡';
+  }
+  function setPlayingUI(on){
+    $('liveDot').classList.toggle('on', on);
+    $('playerCard').classList.toggle('playing', on);
+    $('playBtn').textContent = on ? '⏸' : '▶';
+    $('wPlay').textContent = on ? '⏸' : '▶';
+  }
+  function syncMedia(state){
+    if (!('mediaSession' in navigator) || !current) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: current.name || 'Emisora Musical',
+      artist: current.country || 'En vivo',
+      album: 'W Android'
+    });
+    navigator.mediaSession.playbackState = state;
+  }
+
+  function playStation(st, idx = -1){
+    if (!st) return;
+    current = st; currentIdx = idx;
+    $('stName').textContent = st.name || 'Emisora';
+    $('wName').textContent = st.name || 'Emisora';
+    $('stMeta').textContent = st.country || 'En vivo';
+    $('wMeta').textContent = st.country || 'En vivo';
+    updateFavBtn();
+    document.querySelectorAll('#rList .row-item').forEach((el, i) => el.classList.toggle('active', i === idx));
+    audio.src = st.url_resolved; audio.load();
+    audio.play().then(() => { setPlayingUI(true); $('rStatus').textContent = ''; syncMedia('playing'); })
+      .catch(() => { setPlayingUI(false); $('rStatus').textContent = 'Señal no disponible, prueba otra.'; syncMedia('paused'); });
+  }
+
+  function togglePlay(){
+    if (!current) return list[0] ? playStation(list[0], 0) : openView('vMusic');
+    if (audio.paused) audio.play().then(() => { setPlayingUI(true); syncMedia('playing'); }).catch(() => {});
+    else { audio.pause(); setPlayingUI(false); syncMedia('paused'); }
+  }
+
+  $('playBtn').onclick = togglePlay;
+  $('wPlay').onclick = togglePlay;
+  $('prevBtn').onclick = () => { if (!list.length) return; playStation(list[(currentIdx - 1 + list.length) % list.length], (currentIdx - 1 + list.length) % list.length); };
+  $('nextBtn').onclick = () => { if (!list.length) return; playStation(list[(currentIdx + 1) % list.length], (currentIdx + 1) % list.length); };
+  $('vol').oninput = e => audio.volume = parseFloat(e.target.value);
+
+  $('favBtn').onclick = () => {
+    if (!current) return;
+    if (isFav(current)) favs = favs.filter(f => f.url_resolved !== current.url_resolved);
+    else favs.unshift({ name: current.name, country: current.country, url_resolved: current.url_resolved });
+    localStorage.setItem('w_android_favs', JSON.stringify(favs));
+    updateFavBtn();
+  };
+  $('clearFavs').onclick = () => {
+    favs = []; localStorage.removeItem('w_android_favs'); updateFavBtn(); renderFavs();
+  };
+
+  function renderFavs(){
+    $('favStatus').textContent = favs.length ? `${favs.length} guardadas` : 'Aún no tienes emisoras favoritas. Toca ♡ en el reproductor.';
+    $('favList').innerHTML = favs.map((st, i) => `
+      <button type="button" class="row-item" data-fi="${i}">
+        <div><strong>${esc(st.name)}</strong><small>${esc(st.country || '')}</small></div><span>▶</span>
+      </button>`).join('');
+    $('favList').querySelectorAll('[data-fi]').forEach(b => b.onclick = () => { playStation(favs[b.dataset.fi], -1); openView('vMusic'); });
+  }
+
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.setActionHandler('play', togglePlay);
+    navigator.mediaSession.setActionHandler('pause', () => { audio.pause(); setPlayingUI(false); });
+    navigator.mediaSession.setActionHandler('nexttrack', () => $('nextBtn').click());
+    navigator.mediaSession.setActionHandler('previoustrack', () => $('prevBtn').click());
+  }
+
+  async function loadStations({ name = '', tag = '', country = '' } = {}){
+    $('rStatus').textContent = 'Buscando música...';
+    const p = new URLSearchParams({ limit: '45', hidebroken: 'true', order: 'votes', reverse: 'true' });
+    if (name) p.set('name', name); if (tag) p.set('tag', tag); if (country) p.set('country', country);
+    try {
+      const r = await fetch(`https://de1.api.radio-browser.info/json/stations/search?${p}`);
+      list = (await r.json()).filter(s => s.url_resolved && /^https?:\/\//i.test(s.url_resolved));
+      $('rStatus').textContent = list.length ? `${list.length} emisoras listas` : 'Sin resultados.';
+      $('rList').innerHTML = list.map((st, i) => `
+        <button type="button" class="row-item" data-i="${i}">
+          <div><strong>${esc(st.name)}</strong><small>${esc(st.country || '')}</small></div><span>▶</span>
+        </button>`).join('');
+      $('rList').querySelectorAll('.row-item').forEach(b => b.onclick = () => playStation(list[b.dataset.i], +b.dataset.i));
+    } catch { $('rStatus').textContent = 'Sin conexión para cargar emisoras.'; }
+  }
+
+  $('chips').querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    $('chips').querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+    c.classList.add('on');
+    loadStations(c.dataset.country ? { country: c.dataset.country } : { tag: c.dataset.tag });
+  });
+  $('rSearch').onclick = () => loadStations({ name: $('rQuery').value.trim() || 'salsa' });
+  $('rQuery').addEventListener('keydown', e => { if (e.key === 'Enter') $('rSearch').click(); });
+
+  loadStations({ tag: 'salsa' });
+})();
+</script>
+</body>
+</html>
