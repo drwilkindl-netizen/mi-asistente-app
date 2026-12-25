@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>W · Radio & Word Studio</title>
+<style id="dynamicPrintStyle">@page { size: letter portrait; margin: 2.54cm; }</style>
+<style>
+:root{
+  --bg:#0b0f14;
+  --surface:#121821;
+  --surface-2:#17202c;
+  --line:rgba(255,255,255,.1);
+  --ink:#eef2f6;
+  --muted:#8794a6;
+  --accent:#d49a6a;
+  --neon-a:#22d3ee;
+  --neon-b:#f59e0b;
+  --ok:#6ee7b7;
+  --err:#fca5a5;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;padding:0;min-height:100dvh;
+  background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,Segoe UI,Roboto,sans-serif;
+}
+
+.gate{
+  position:fixed;inset:0;z-index:30;
+  display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 45%,#151d29 0%,var(--bg) 70%);
+  transition:opacity .45s ease,transform .5s cubic-bezier(.22,1,.36,1),visibility .45s;
+}
+.gate.open{opacity:0;transform:scale(1.06);visibility:hidden;pointer-events:none}
+.w-trigger{
+  border:1px solid rgba(212,154,106,.45);background:rgba(18,24,33,.78);color:var(--ink);
+  width:148px;height:148px;border-radius:36px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  cursor:pointer;animation:neonGate 3s infinite alternate ease-in-out;
+}
+.w-glyph{font-size:64px;font-weight:700;letter-spacing:-3px;line-height:1;color:var(--accent)}
+.w-hint{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+@keyframes neonGate{
+  0%{box-shadow:0 0 18px rgba(212,154,106,.24),0 0 38px rgba(34,211,238,.12)}
+  100%{box-shadow:0 0 24px rgba(34,211,238,.32),0 0 46px rgba(245,158,11,.22)}
+}
+
+.app{
+  max-width:480px;margin:0 auto;min-height:100dvh;
+  padding:16px 14px 32px;display:flex;flex-direction:column;gap:12px;
+  opacity:0;transform:translateY(14px);
+  transition:opacity .45s ease .12s,transform .5s cubic-bezier(.22,1,.36,1) .12s,max-width .25s ease;
+}
+.app.ready{opacity:1;transform:none}
+.app.mode-word{max-width:1040px}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand-btn{border:0;background:transparent;color:var(--ink);font-size:18px;font-weight:700;letter-spacing:.08em;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:0}
+.brand-btn span{color:var(--accent)}
+.state{font-size:11px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.dot{width:6px;height:6px;border-radius:50%;background:#4b5563}
+.dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+
+.tabs{display:flex;gap:8px}
+.tab{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.tab.active{color:var(--ink);border-color:var(--neon-a);background:rgba(34,211,238,.12)}
+
+.view{display:none;flex-direction:column;gap:14px}
+.view.active{display:flex}
+
+.player{background:var(--surface);border:1px solid rgba(34,211,238,.28);border-radius:20px;padding:16px}
+.player.playing{border-color:rgba(34,211,238,.65);box-shadow:0 0 22px rgba(34,211,238,.25)}
+
+/* ===== PISTA: BAILE DISTINTO + PELEA CON PISTOLAS ===== */
+.dance-stage{
+  height:278px;border-radius:18px;
+  background:radial-gradient(circle at 50% 18%,rgba(255,255,255,.14),transparent 45%),radial-gradient(circle at 50% 92%,rgba(34,211,238,.22),rgba(11,15,20,.94) 72%);
+  border:1px solid rgba(34,211,238,.28);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding:10px 10px 10px;margin-bottom:14px;overflow:hidden;position:relative;cursor:pointer;
+}
+.dance-stage.fight-mode{
+  background:radial-gradient(circle at 50% 25%,rgba(244,63,94,.24),transparent 52%),radial-gradient(circle at 50% 95%,rgba(245,158,11,.25),rgba(14,8,14,.96) 75%);
+  border-color:rgba(244,63,94,.65);
+}
+
+.stage-hud{position:absolute;top:10px;left:10px;right:10px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+.mode-pill{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:rgba(11,15,20,.78);border:1px solid rgba(34,211,238,.45);color:var(--neon-a)}
+.fight-mode .mode-pill{border-color:rgba(244,63,94,.75);color:#fda4af}
+.hp-bars{display:flex;align-items:center;gap:6px;opacity:0;transition:opacity .25s}
+.fight-mode .hp-bars{opacity:1}
+.hp{width:54px;height:6px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden}
+.hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f43f5e,#f59e0b);transition:width .25s}
+.hp.r i{background:linear-gradient(90deg,#22d3ee,#a855f7)}
+
+.disco-beams{position:absolute;top:-36px;left:50%;width:440px;height:440px;transform:translateX(-50%);pointer-events:none;z-index:1;background:conic-gradient(from 0deg,transparent 0 22deg,rgba(34,211,238,.2) 28deg,transparent 38deg 78deg,rgba(245,158,11,.2) 84deg,transparent 94deg 140deg,rgba(232,121,249,.2) 146deg,transparent 156deg 210deg,rgba(52,211,153,.18) 216deg,transparent 226deg 360deg);border-radius:50%;filter:blur(4px);animation:beamsSpin 8s linear infinite}
+.playing .disco-beams{animation-duration:3.2s}
+@keyframes beamsSpin{to{transform:translateX(-50%) rotate(360deg)}}
+
+.disco-rig{position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:3}
+.disco-wire{width:2.5px;height:18px;background:rgba(255,255,255,.5)}
+.disco-ball{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,#cbd5e1 45%,#1e293b 100%);box-shadow:0 0 18px rgba(34,211,238,.6)}
+.fight-mode .disco-rig{opacity:.3}
+
+.dancers-row{display:flex;align-items:flex-end;justify-content:center;gap:12px;position:relative;z-index:2;width:100%;margin-bottom:6px;transition:gap .3s ease}
+.fight-mode .dancers-row{gap:20px}
+
+.dancer{position:relative;width:52px;height:96px;display:flex;flex-direction:column;align-items:center;transform-origin:50% 90%}
+.d-head{width:25px;height:25px;border-radius:50%;background:#eef2f6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;z-index:3}
+.d-eyes{display:flex;gap:6px}.d-eyes i{width:3px;height:3px;border-radius:50%;background:#0b0f14;display:block}
+.d-smile{width:8px;height:4px;border-bottom:2px solid #0b0f14;border-radius:0 0 8px 8px}
+.fight-mode .d-smile{border-bottom:0;border-top:2px solid #0b0f14;border-radius:8px 8px 0 0}
+.d-hair{position:absolute;top:-2px;left:50%;width:33px;height:44px;transform:translateX(-50%);border-radius:16px 16px 10px 10px;z-index:1}
+.dancer.c2 .d-hair{background:linear-gradient(180deg,#1e1b2e,#3b2f63)}.dancer.c3 .d-hair{background:linear-gradient(180deg,#3b1d2a,#9d174d)}.dancer.c5 .d-hair{background:linear-gradient(180deg,#451a03,#b45309)}
+.d-body{width:28px;height:34px;border-radius:11px;margin-top:-2px;position:relative;z-index:2}
+.d-arm{position:absolute;top:25px;width:6px;height:27px;border-radius:6px;z-index:1;transform-origin:50% 3px}
+.d-arm.l{left:5px}.d-arm.r{right:5px}
+.d-legs{display:flex;gap:6px;margin-top:-2px;position:relative;z-index:2}
+.d-leg{width:6px;height:30px;border-radius:6px;background:#eef2f6;transform-origin:50% 0%}
+
+/* Pistola en mano (oculta en baile, visible en pelea) */
+.gun{
+  position:absolute;top:36px;width:18px;height:7px;border-radius:2px;
+  background:linear-gradient(90deg,#94a3b8,#1e293b);
+  opacity:0;pointer-events:none;z-index:5;
+  box-shadow:0 0 6px rgba(0,0,0,.6);
+}
+.gun::after{
+  content:"";position:absolute;top:-5px;width:12px;height:16px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0%,#fde047 45%,#f43f5e 80%,transparent 100%);
+  opacity:0;
+}
+.gun.right{right:-12px;transform-origin:0% 50%}
+.gun.right::after{right:-10px}
+.gun.left{left:-12px;transform:scaleX(-1);transform-origin:100% 50%}
+.gun.left::after{left:-10px}
+
+.fight-mode .dancer.c1 .gun.right,
+.fight-mode .dancer.c2 .gun.right{opacity:1;animation:gunRecoilR .55s infinite ease-out}
+.fight-mode .dancer.c1 .gun.right::after,
+.fight-mode .dancer.c2 .gun.right::after{animation:muzzleFlash .55s infinite ease-out}
+
+.fight-mode .dancer.c4 .gun.left,
+.fight-mode .dancer.c5 .gun.left{opacity:1;animation:gunRecoilL .55s infinite ease-out .22s}
+.fight-mode .dancer.c4 .gun.left::after,
+.fight-mode .dancer.c5 .gun.left::after{animation:muzzleFlash .55s infinite ease-out .22s}
+
+@keyframes gunRecoilR{0%,100%{transform:rotate(0)}25%{transform:rotate(-26deg) translateX(-4px)}}
+@keyframes gunRecoilL{0%,100%{transform:scaleX(-1) rotate(0)}25%{transform:scaleX(-1) rotate(-26deg) translateX(-4px)}}
+@keyframes muzzleFlash{0%,45%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1.45)}}
+
+/* Trazos de bala cruzados */
+.bullets{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0}
+.fight-mode .bullets{opacity:1}
+.bullets i{position:absolute;top:56%;width:14px;height:3px;border-radius:999px;background:#fde047;box-shadow:0 0 10px #f43f5e}
+.bullets i.b1{left:22%;animation:shotR .55s infinite linear}
+.bullets i.b2{right:22%;background:#22d3ee;animation:shotL .55s infinite linear .22s}
+@keyframes shotR{0%{transform:translateX(0);opacity:1}100%{transform:translateX(210px);opacity:0}}
+@keyframes shotL{0%{transform:translateX(0);opacity:1}100%{transform:translateX(-210px);opacity:0}}
+
+.dancer.c1 .d-body,.dancer.c1 .d-arm{background:#d49a6a}.dancer.c2 .d-body,.dancer.c2 .d-arm{background:#22d3ee}.dancer.c3 .d-body,.dancer.c3 .d-arm{background:#e879f9}.dancer.c4 .d-body,.dancer.c4 .d-arm{background:#34d399}.dancer.c5 .d-body,.dancer.c5 .d-arm{background:#f59e0b}
+
+/* 5 estilos de baile distintos */
+.dancer.c1{animation:danceSalsa 1.1s infinite ease-in-out}
+.dancer.c2{animation:danceSpin 1.35s infinite ease-in-out}
+.dancer.c3{animation:danceWave .95s infinite ease-in-out}
+.dancer.c4{animation:danceFreeze 1.4s infinite steps(2)}
+.dancer.c5{animation:danceHop .72s infinite ease-in-out}
+
+@keyframes danceSalsa{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(7px,-10px) rotate(9deg)}}
+@keyframes danceSpin{0%,100%{transform:translateY(0) scaleX(1)}50%{transform:translateY(-14px) scaleX(-1)}}
+@keyframes danceWave{0%,100%{transform:translateY(-3px) skewX(-10deg)}50%{transform:translateY(-16px) skewX(10deg)}}
+@keyframes danceFreeze{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(-26deg)}}
+@keyframes danceHop{0%,100%{transform:translate(0,0)}25%{transform:translate(-5px,-15px)}75%{transform:translate(5px,-15px)}}
+
+/* Tiroteo: retroceso y esquivas */
+.fight-mode .dancer.c1{animation:shootKickL .55s infinite ease-out}
+.fight-mode .dancer.c2{animation:shootKickL .62s infinite ease-out .12s}
+.fight-mode .dancer.c3{animation:dodgeDuck .55s infinite ease-in-out .1s}
+.fight-mode .dancer.c4{animation:shootKickR .55s infinite ease-out .22s}
+.fight-mode .dancer.c5{animation:shootKickR .64s infinite ease-out .3s}
+
+@keyframes shootKickL{0%,100%{transform:translateX(0)}25%{transform:translateX(-11px) rotate(-8deg)}}
+@keyframes shootKickR{0%,100%{transform:translateX(0)}25%{transform:translateX(11px) rotate(8deg)}}
+@keyframes dodgeDuck{0%,100%{transform:translateY(0)}50%{transform:translateY(14px) rotate(-14deg)}}
+
+.playing .dancer{animation-duration:.52s}
+.fight-mode.playing .dancer{animation-duration:.46s}
+
+.neon-bars{width:100%;height:16px;margin-top:6px;display:flex;align-items:flex-end;justify-content:center;gap:5px;position:relative;z-index:2}
+.neon-bars i{display:block;width:6px;height:5px;border-radius:999px;background:linear-gradient(180deg,var(--neon-a),#e879f9,var(--neon-b));animation:barPulse 1.1s infinite ease-in-out}
+.playing .neon-bars i{animation-duration:.38s}
+@keyframes barPulse{0%,100%{height:5px;opacity:.45}50%{height:16px;opacity:1}}
+
+.station-name{font-size:17px;font-weight:700;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.station-sub{font-size:12px;color:var(--muted);margin:0 0 14px}
+.controls{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);border-radius:12px;height:40px;padding:0 13px;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.primary{flex:1;background:var(--accent);border-color:var(--accent);color:#0b0f14;font-weight:700}
+.btn.neon{border-color:var(--neon-a);color:var(--neon-a);background:rgba(34,211,238,.08)}
+.btn.fight-btn{border-color:rgba(244,63,94,.65);color:#fda4af;background:rgba(244,63,94,.12)}
+.btn.apply-dl{background:linear-gradient(135deg,var(--neon-a),var(--ok));border-color:transparent;color:#081016;font-weight:700}
+
+.vol{display:flex;align-items:center;gap:8px}
+.vol button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px;cursor:pointer}
+.vol input{flex:1;accent-color:var(--neon-a)}
+.vol span{font-size:11.5px;color:var(--muted);width:36px;text-align:right}
+
+.search{display:flex;gap:8px}
+.search input{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--ink);font-size:14px;outline:none}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;white-space:nowrap}
+.chip.on{border-color:var(--neon-a);color:var(--ink);background:rgba(34,211,238,.12)}
+.status{font-size:12px;color:var(--muted);min-height:16px}.status.err{color:var(--err)}
+.list{display:grid;gap:6px;max-height:330px;overflow-y:auto}
+.row{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row.active{border-color:var(--neon-a)}
+
+.mini-radio{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid rgba(34,211,238,.25);border-radius:14px;padding:8px 12px;flex-wrap:wrap}
+.mini-info{min-width:140px;flex:1}.mini-info strong{display:block;font-size:12.5px}.mini-info small{font-size:11px;color:var(--muted)}
+.mini-btns{display:flex;gap:6px}.mini-btns button{height:32px;min-width:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;font-size:13px;padding:0 10px}
+.mini-btns button.play{background:var(--accent);border-color:var(--accent);color:#0b0f14;font-weight:700}
+
+.word-panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.word-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.word-title-input{flex:1;min-width:180px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink);font-size:14px;font-weight:600;outline:none}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:8px}
+.tb-select{height:32px;background:#0e141d;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:12.5px}
+.tb-btn{height:32px;min-width:32px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:#0e141d;color:var(--ink);font-size:12.5px;font-weight:600;cursor:pointer}
+.tb-color{width:32px;height:32px;padding:2px;border-radius:8px;border:1px solid var(--line);background:#0e141d;cursor:pointer}
+.tb-sep{width:1px;height:22px;background:var(--line)}
+
+.params-grid{display:none;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;background:#0e141d;border:1px solid var(--line);border-radius:12px;padding:10px}
+.params-grid.open{display:grid}
+.field{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted)}
+.field input,.field select{height:32px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:12.5px}
+.field.check{flex-direction:row;align-items:center;gap:8px;padding-top:16px;color:var(--ink)}
+
+.preview-caption{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;color:var(--muted)}
+.preview-caption strong{color:var(--neon-a)}
+.paper-wrap{background:#090d12;border:1px solid rgba(34,211,238,.25);border-radius:16px;padding:18px;display:flex;justify-content:center}
+.paper{width:min(100%,620px);min-height:620px;max-height:72vh;background:#fff;color:#111;border-radius:8px;border:2px solid rgba(212,154,106,.55);display:flex;flex-direction:column;padding:2.54cm;overflow-y:auto}
+.paper-hf{font-size:10pt;color:#555;display:flex;justify-content:space-between;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:10px;min-height:22px}
+.paper-hf.footer{margin-top:auto;margin-bottom:0;border-bottom:0;border-top:1px solid #e2e8f0;padding-top:6px}
+.doc-editor{flex:1;outline:none;word-wrap:break-word;min-height:120px;font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:2;color:#111}
+.doc-editor table{width:100%;border-collapse:collapse;margin:10pt 0}
+.doc-editor td,.doc-editor th{border:1px solid #333;padding:6px 8px}
+.doc-editor .page-break{border-top:2px dashed #94a3b8;margin:18px 0;padding-top:4px;text-align:center;font-size:9pt;color:#64748b}
+.doc-editor .apa-ref{padding-left:1.27cm;text-indent:-1.27cm;margin:0 0 10pt}
+
+.word-stats{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+.norm-badge{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid rgba(212,154,106,.5);color:var(--accent);background:rgba(212,154,106,.1)}
+
+@media print{
+  body{background:#fff}
+  .gate,header,.tabs,.mini-radio,.word-top,.toolbar,.params-grid,.preview-caption,.word-stats,#radioView{display:none!important}
+  .app,.app.mode-word{max-width:none;padding:0;margin:0;opacity:1;transform:none}
+  .word-panel,.paper-wrap{border:0;padding:0;background:#fff;display:block}
+  .paper{width:100%;max-width:none;max-height:none;overflow:visible;border:0;border-radius:0}
+  .page-break{page-break-before:always;border:0!important;font-size:0!important}
+}
+</style>
+</head>
+<body>
+  <div class="gate" id="gate">
+    <button type="button" class="w-trigger" id="openBtn" aria-label="Abrir emisoras">
+      <span class="w-glyph">W</span>
+      <span class="w-hint">Abrir</span>
+    </button>
+  </div>
+
+  <div class="app" id="app">
+    <header>
+      <button type="button" class="brand-btn" id="backGate"><span>W</span> · Radio &amp; Word</button>
+      <div class="state"><span class="dot" id="dot"></span><span id="stateTxt">Listo</span></div>
+    </header>
+
+    <div class="tabs">
+      <button type="button" class="tab active" id="tabRadio">Radio en Vivo</button>
+      <button type="button" class="tab" id="tabWord">Editor Word</button>
+    </div>
+
+    <div class="view active" id="radioView">
+      <section class="player" id="player">
+        <div class="dance-stage" id="danceStage" title="Toca para alternar Baile / Tiroteo">
+          <div class="stage-hud">
+            <span class="mode-pill" id="modePill">Baile libre</span>
+            <div class="hp-bars">
+              <div class="hp"><i id="hpLeft"></i></div>
+              <div class="hp r"><i id="hpRight"></i></div>
+            </div>
+          </div>
+          <div class="disco-beams"></div>
+          <div class="disco-rig"><div class="disco-wire"></div><div class="disco-ball"></div></div>
+          <div class="bullets"><i class="b1"></i><i class="b2"></i></div>
+          <div class="dancers-row">
+            <div class="dancer c1"><div class="gun right"></div><div class="d-head"><div class="d-eyes"><i></i><i></i></div><div class="d-smile"></div></div><div class="d-arm l"></div><div class="d-arm r"></div><div class="d-body"></div><div class="d-legs"><div class="d-leg l"></div><div class="d-leg r"></div></div></div>
+            <div class="dancer c2"><div class="gun right"></div><div class="d-hair"></div><div class="d-head"><div class="d-eyes"><i></i><i></i></div><div class="d-smile"></div></div><div class="d-arm l"></div><div class="d-arm r"></div><div class="d-body"></div><div class="d-legs"><div class="d-leg l"></div><div class="d-leg r"></div></div></div>
+            <div class="dancer c3"><div class="d-hair"></div><div class="d-head"><div class="d-eyes"><i></i><i></i></div><div class="d-smile"></div></div><div class="d-arm l"></div><div class="d-arm r"></div><div class="d-body"></div><div class="d-legs"><div class="d-leg l"></div><div class="d-leg r"></div></div></div>
+            <div class="dancer c4"><div class="gun left"></div><div class="d-head"><div class="d-eyes"><i></i><i></i></div><div class="d-smile"></div></div><div class="d-arm l"></div><div class="d-arm r"></div><div class="d-body"></div><div class="d-legs"><div class="d-leg l"></div><div class="d-leg r"></div></div></div>
+            <div class="dancer c5"><div class="gun left"></div><div class="d-hair"></div><div class="d-head"><div class="d-eyes"><i></i><i></i></div><div class="d-smile"></div></div><div class="d-arm l"></div><div class="d-arm r"></div><div class="d-body"></div><div class="d-legs"><div class="d-leg l"></div><div class="d-leg r"></div></div></div>
+          </div>
+          <div class="neon-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+
+        <div class="station-name" id="stName">Selecciona una emisora</div>
+        <div class="station-sub" id="stSub">Señal en vivo</div>
+
+        <div class="controls">
+          <button type="button" class="btn" id="prevBtn">‹</button>
+          <button type="button" class="btn primary" id="playBtn">Reproducir</button>
+          <button type="button" class="btn fight-btn" id="fightBtn">Tiroteo</button>
+          <button type="button" class="btn" id="nextBtn">›</button>
+          <button type="button" class="btn" id="stopBtn">■</button>
+        </div>
+
+        <div class="vol">
+          <button type="button" id="volDown">−</button>
+          <input type="range" id="volRange" min="0" max="1" step="0.05" value="0.85">
+          <button type="button" id="volUp">+</button>
+          <span id="volPct">85%</span>
+        </div>
+      </section>
+
+      <div class="search">
+        <input type="text" id="qInput" placeholder="Buscar emisora...">
+        <button type="button" class="btn" id="qBtn">Buscar</button>
+      </div>
+
+      <div class="chips" id="chips">
+        <button type="button" class="chip on" data-tag="salsa">Salsa</button>
+        <button type="button" class="chip" data-tag="merengue">Merengue</button>
+        <button type="button" class="chip" data-tag="bachata">Bachata</button>
+        <button type="button" class="chip" data-tag="reggaeton">Urbano</button>
+        <button type="button" class="chip" data-country="Dominican Republic">RD</button>
+      </div>
+
+      <div class="status" id="status"></div>
+      <div class="list" id="list"></div>
+    </div>
+
+    <div class="view" id="wordView">
+      <div class="mini-radio">
+        <div class="mini-info">
+          <strong id="miniName">Sin emisora seleccionada</strong>
+          <small id="miniState">Radio en espera</small>
+        </div>
+        <div class="mini-btns">
+          <button type="button" id="mPrev">‹</button>
+          <button type="button" class="play" id="mPlay">▶</button>
+          <button type="button" id="mNext">›</button>
+          <button type="button" id="mStop">■</button>
+        </div>
+      </div>
+
+      <div class="word-panel">
+        <div class="word-top">
+          <input type="text" class="word-title-input" id="docTitle" value="Documento sin título">
+          <select class="tb-select" id="normSelect">
+            <option value="apa7">APA 7ª Edición</option>
+            <option value="mla9">MLA 9ª Edición</option>
+            <option value="chicago">Chicago / Turabian</option>
+            <option value="std">Estándar / Carta</option>
+            <option value="custom">Personalizado</option>
+          </select>
+          <button type="button" class="btn neon" id="toggleParams">Página y Márgenes</button>
+          <button type="button" class="btn" id="btnCopy">Copiar</button>
+          <button type="button" class="btn apply-dl" id="btnApplyDl">Aplicar formato y descargar editable</button>
+          <button type="button" class="btn primary" style="flex:0 0 auto" id="btnPrint">PDF / Imprimir</button>
+        </div>
+
+        <div class="params-grid" id="paramsGrid">
+          <label class="field">Tamaño de papel<select id="pSize"><option value="letter">Carta</option><option value="a4">A4</option><option value="legal">Legal</option></select></label>
+          <label class="field">Orientación<select id="pOrient"><option value="portrait">Vertical</option><option value="landscape">Horizontal</option></select></label>
+          <label class="field">Sup. (cm)<input type="number" id="mTop" step="0.1" min="0.5" max="6" value="2.54"></label>
+          <label class="field">Inf. (cm)<input type="number" id="mBot" step="0.1" min="0.5" max="6" value="2.54"></label>
+          <label class="field">Izq. (cm)<input type="number" id="mLeft" step="0.1" min="0.5" max="6" value="2.54"></label>
+          <label class="field">Der. (cm)<input type="number" id="mRight" step="0.1" min="0.5" max="6" value="2.54"></label>
+          <label class="field">Interlineado<select id="pLine"><option value="1">1.0</option><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2" selected>2.0</option></select></label>
+          <label class="field">Encabezado<input type="text" id="pHeader" placeholder="Título corto..."></label>
+          <label class="field">Pie de página<input type="text" id="pFooter" placeholder="Autor / Institución..."></label>
+          <label class="field check"><input type="checkbox" id="pNum" checked> Numerar página</label>
+        </div>
+
+        <div class="toolbar">
+          <select class="tb-select" id="fFamily"><option value='"Times New Roman", Times, serif'>Times New Roman</option><option value='Arial, Helvetica, sans-serif'>Arial</option><option value='Calibri, "Segoe UI", sans-serif'>Calibri</option><option value='Georgia, serif'>Georgia</option><option value='"Courier New", monospace'>Courier New</option></select>
+          <select class="tb-select" id="fSize"><option>8</option><option>9</option><option>10</option><option>11</option><option selected>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>36</option></select>
+          <span class="tb-sep"></span>
+          <button type="button" class="tb-btn" data-cmd="bold"><b>N</b></button>
+          <button type="button" class="tb-btn" data-cmd="italic"><i>K</i></button>
+          <button type="button" class="tb-btn" data-cmd="underline"><u>S</u></button>
+          <button type="button" class="tb-btn" data-cmd="strikeThrough"><s>ab</s></button>
+          <input type="color" class="tb-color" id="fColor" value="#111111">
+          <input type="color" class="tb-color" id="fBg" value="#fff59d">
+          <span class="tb-sep"></span>
+          <button type="button" class="tb-btn" data-cmd="justifyLeft">Izq</button>
+          <button type="button" class="tb-btn" data-cmd="justifyCenter">Cen</button>
+          <button type="button" class="tb-btn" data-cmd="justifyRight">Der</button>
+          <button type="button" class="tb-btn" data-cmd="justifyFull">Jus</button>
+          <span class="tb-sep"></span>
+          <button type="button" class="tb-btn" data-cmd="insertUnorderedList">• Lista</button>
+          <button type="button" class="tb-btn" data-cmd="insertOrderedList">1. Lista</button>
+          <button type="button" class="tb-btn" id="btnTable">Tabla</button>
+          <button type="button" class="tb-btn" id="btnLink">Enlace</button>
+          <button type="button" class="tb-btn" id="btnBreak">Salto pág.</button>
+          <button type="button" class="tb-btn" id="btnApaRef">Ref. APA</button>
+          <button type="button" class="tb-btn" id="btnClear">Nuevo</button>
+        </div>
+
+        <div class="preview-caption"><span>Vista previa del trabajo terminado</span><strong>Capacidad ilimitada</strong></div>
+        <div class="paper-wrap">
+          <div class="paper" id="paper">
+            <div class="paper-hf"><span id="outHeader"></span><span id="outNumTop">1</span></div>
+            <div class="doc-editor" id="editor" contenteditable="true" spellcheck="true"><p>Escribe aquí tu documento o pega todo el texto que necesites.</p></div>
+            <div class="paper-hf footer"><span id="outFooter"></span><span id="outNumBot"></span></div>
+          </div>
+        </div>
+        <div class="word-stats">
+          <div>Palabras: <strong id="cWords">0</strong> · Caracteres: <strong id="cChars">0</strong> · Párrafos: <strong id="cParas">0</strong> · Páginas est.: <strong id="cPages">1</strong></div>
+          <span class="norm-badge" id="normBadge">APA 7ª · 2.54 cm · 2.0</span>
+          <span id="saveMsg">Autoguardado listo</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audio" preload="none" playsinline></audio>
+
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const SERVERS = ['https://de1.api.radio-browser.info','https://nl1.api.radio-browser.info','https://at1.api.radio-browser.info'];
+
+    let fightMode = false, hpL = 100, hpR = 100;
+    function setFightMode(on){
+      fightMode = on;
+      $('danceStage').classList.toggle('fight-mode', on);
+      $('modePill').textContent = on ? 'Tiroteo' : 'Baile libre';
+      $('fightBtn').textContent = on ? 'Bailar' : 'Tiroteo';
+      if (on) { hpL = 100; hpR = 100; $('hpLeft').style.width = '100%'; $('hpRight').style.width = '100%'; }
+    }
+    $('fightBtn').onclick = () => setFightMode(!fightMode);
+    $('danceStage').onclick = () => setFightMode(!fightMode);
+
+    setInterval(() => {
+      if (!fightMode) return;
+      hpL = Math.max(8, hpL - (Math.random() * 14));
+      hpR = Math.max(8, hpR - (Math.random() * 14));
+      if (hpL <= 12 || hpR <= 12) { hpL = 100; hpR = 100; }
+      $('hpLeft').style.width = hpL + '%'; $('hpRight').style.width = hpR + '%';
+    }, 600);
+
+    const audio = $('audio');
+    let stations = [], idx = -1, current = null, loaded = false, playToken = 0;
+
+    function openRadio(){ $('gate').classList.add('open'); $('app').classList.add('ready'); if (!loaded) { loaded = true; load({ tag: 'salsa' }); } }
+    $('openBtn').onclick = openRadio;
+    $('backGate').onclick = () => { $('app').classList.remove('ready'); $('gate').classList.remove('open'); };
+
+    function switchTab(mode){
+      const isWord = mode === 'word';
+      $('tabRadio').classList.toggle('active', !isWord); $('tabWord').classList.toggle('active', isWord);
+      $('radioView').classList.toggle('active', !isWord); $('wordView').classList.toggle('active', isWord);
+      $('app').classList.toggle('mode-word', isWord);
+    }
+    $('tabRadio').onclick = () => switchTab('radio');
+    $('tabWord').onclick = () => switchTab('word');
+
+    function setVol(v){ const n = Math.max(0, Math.min(1, Math.round(v * 20) / 20)); audio.volume = n; $('volRange').value = String(n); $('volPct').textContent = Math.round(n * 100) + '%'; }
+    setVol(0.85);
+    $('volRange').oninput = e => setVol(parseFloat(e.target.value));
+    $('volDown').onclick = () => setVol(audio.volume - 0.1);
+    $('volUp').onclick = () => setVol(audio.volume + 0.1);
+
+    function setLive(on, label){
+      $('player').classList.toggle('playing', on); $('dot').classList.toggle('on', on);
+      const txt = label || (on ? 'Al aire' : 'Pausa');
+      $('stateTxt').textContent = txt; $('playBtn').textContent = on ? 'Pausar' : 'Reproducir';
+      $('mPlay').textContent = on ? '❚❚' : '▶'; $('miniState').textContent = txt;
+    }
+
+    async function playAt(i){
+      const st = stations[i]; if (!st) return;
+      const token = ++playToken; idx = i; current = st;
+      $('stName').textContent = st.name || 'Emisora'; $('miniName').textContent = st.name || 'Emisora';
+      $('stSub').textContent = st.country || 'En vivo';
+      document.querySelectorAll('.row').forEach((el, k) => el.classList.toggle('active', k === i));
+      $('status').className = 'status'; $('status').textContent = 'Conectando...';
+
+      const urls = [...new Set([st.url_resolved, st.url].filter(u => u && /^https:\/\//i.test(u)))];
+      for (const url of urls) {
+        if (token !== playToken) return;
+        try { audio.pause(); audio.src = url; audio.load(); await audio.play(); if (token !== playToken) return; setLive(true, 'Al aire'); $('status').textContent = ''; return; } catch {}
+      }
+      if (token !== playToken) return;
+      setLive(false, 'Error'); $('status').className = 'status err'; $('status').textContent = 'Señal no disponible; prueba otra.';
+    }
+
+    const togglePlay = () => !current ? (stations.length ? playAt(0) : null) : (audio.paused ? audio.play().then(() => setLive(true, 'Al aire')).catch(() => playAt(idx)) : (audio.pause(), setLive(false, 'Pausa')));
+    const stopPlay = () => { playToken++; audio.pause(); audio.removeAttribute('src'); audio.load(); setLive(false, 'Detenida'); };
+    const prevPlay = () => stations.length && playAt((idx - 1 + stations.length) % stations.length);
+    const nextPlay = () => stations.length && playAt((idx + 1) % stations.length);
+    $('playBtn').onclick = togglePlay; $('mPlay').onclick = togglePlay; $('stopBtn').onclick = stopPlay; $('mStop').onclick = stopPlay;
+    $('prevBtn').onclick = prevPlay; $('mPrev').onclick = prevPlay; $('nextBtn').onclick = nextPlay; $('mNext').onclick = nextPlay;
+
+    async function load({ name = '', tag = '', country = '' } = {}){
+      $('status').className = 'status'; $('status').textContent = 'Cargando emisoras...';
+      const p = new URLSearchParams({ limit: '45', hidebroken: 'true', order: 'votes', reverse: 'true' });
+      if (name) p.set('name', name); if (tag) p.set('tag', tag); if (country) p.set('country', country);
+      let data = null;
+      for (const base of SERVERS) {
+        try { const r = await fetch(`${base}/json/stations/search?${p}`); if (r.ok) { data = await r.json(); break; } } catch {}
+      }
+      if (!Array.isArray(data)) { $('status').className = 'status err'; $('status').textContent = 'Sin conexión.'; return; }
+      stations = data.filter(s => s.url_resolved || s.url);
+      $('status').textContent = `${stations.length} emisoras`;
+      $('list').innerHTML = stations.map((st, i) => `<button type="button" class="row ${current && current.stationuuid === st.stationuuid ? 'active' : ''}" data-i="${i}"><div><strong>${esc(st.name)}</strong><small>${esc(st.country || 'En vivo')}</small></div><span>›</span></button>`).join('');
+      $('list').querySelectorAll('.row').forEach(b => b.onclick = () => playAt(+b.dataset.i));
+    }
+
+    $('chips').querySelectorAll('.chip').forEach(c => c.onclick = () => { $('chips').querySelectorAll('.chip').forEach(x => x.classList.remove('on')); c.classList.add('on'); load(c.dataset.country ? { country: c.dataset.country } : { tag: c.dataset.tag }); });
+    $('qBtn').onclick = () => load({ name: $('qInput').value.trim() || 'salsa' });
+    $('qInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('qBtn').click(); });
+
+    const editor = $('editor'), paper = $('paper'), STORE_KEY = 'w_word_studio_v4';
+    const PRESETS = { apa7:{label:'APA 7ª',font:'"Times New Roman", Times, serif',size:'12',line:'2',mt:2.54,mb:2.54,ml:2.54,mr:2.54}, mla9:{label:'MLA 9ª',font:'"Times New Roman", Times, serif',size:'12',line:'2',mt:2.54,mb:2.54,ml:2.54,mr:2.54}, chicago:{label:'Chicago',font:'"Times New Roman", Times, serif',size:'12',line:'2',mt:2.54,mb:2.54,ml:2.54,mr:2.54}, std:{label:'Estándar',font:'Calibri, "Segoe UI", sans-serif',size:'11',line:'1.15',mt:2.5,mb:2.5,ml:3.0,mr:3.0} };
+
+    function applyPage(){
+      const mt = +$('mTop').value || 2.54, mb = +$('mBot').value || 2.54, ml = +$('mLeft').value || 2.54, mr = +$('mRight').value || 2.54;
+      paper.style.padding = `${mt}cm ${mr}cm ${mb}cm ${ml}cm`;
+      editor.style.fontFamily = $('fFamily').value; editor.style.fontSize = $('fSize').value + 'pt'; editor.style.lineHeight = $('pLine').value;
+      $('dynamicPrintStyle').textContent = `@page { size: ${$('pSize').value} ${$('pOrient').value}; margin: ${mt}cm ${mr}cm ${mb}cm ${ml}cm; }`;
+      $('outHeader').textContent = $('pHeader').value; $('outFooter').textContent = $('pFooter').value; $('outNumTop').textContent = $('pNum').checked ? '1' : '';
+      const n = $('normSelect').value;
+      $('normBadge').textContent = `${PRESETS[n] ? PRESETS[n].label : 'Personalizado'} · ${mt} cm · ${$('pLine').value}`;
+      saveDoc();
+    }
+    function applyPreset(key){ const p = PRESETS[key]; if (!p) return applyPage(); $('fFamily').value = p.font; $('fSize').value = p.size; $('pLine').value = p.line; $('mTop').value = p.mt; $('mBot').value = p.mb; $('mLeft').value = p.ml; $('mRight').value = p.mr; applyPage(); }
+    $('toggleParams').onclick = () => $('paramsGrid').classList.toggle('open');
+    $('normSelect').onchange = e => applyPreset(e.target.value);
+    ['pSize','pOrient','mTop','mBot','mLeft','mRight','pLine','pHeader','pFooter','pNum','fFamily','fSize'].forEach(id => { $(id).addEventListener('change', () => { if (!['fFamily','fSize','pLine'].includes(id)) $('normSelect').value = 'custom'; applyPage(); }); if (['pHeader','pFooter','mTop','mBot','mLeft','mRight'].includes(id)) $(id).addEventListener('input', applyPage); });
+    document.querySelectorAll('.tb-btn[data-cmd]').forEach(btn => btn.onclick = () => { editor.focus(); document.execCommand(btn.dataset.cmd, false, null); updateStats(); saveDoc(); });
+    $('fColor').oninput = e => { editor.focus(); document.execCommand('foreColor', false, e.target.value); saveDoc(); };
+    $('fBg').oninput = e => { editor.focus(); if (!document.execCommand('hiliteColor', false, e.target.value)) document.execCommand('backColor', false, e.target.value); saveDoc(); };
+    $('btnTable').onclick = () => { editor.focus(); document.execCommand('insertHTML', false, '<table><tr><th>Col 1</th><th>Col 2</th></tr><tr><td>Dato</td><td>Dato</td></tr></table><p><br></p>'); updateStats(); saveDoc(); };
+    $('btnLink').onclick = () => { const url = prompt('URL:', 'https://'); if (url && /^https?:\/\//i.test(url)) { editor.focus(); document.execCommand('createLink', false, url); saveDoc(); } };
+    $('btnBreak').onclick = () => { editor.focus(); document.execCommand('insertHTML', false, '<div class="page-break">── Salto de página ──</div><p><br></p>'); updateStats(); saveDoc(); };
+    $('btnApaRef').onclick = () => { editor.focus(); document.execCommand('insertHTML', false, '<p class="apa-ref">Apellido, N. (2026). <i>Título</i>. Editorial.</p>'); updateStats(); saveDoc(); };
+    $('btnClear').onclick = () => { if (confirm('¿Iniciar un documento en blanco?')) { $('docTitle').value = 'Documento sin título'; editor.innerHTML = '<p><br></p>'; updateStats(); saveDoc(); } };
+
+    function updateStats(){ const txt = (editor.innerText || '').trim(); const w = txt ? txt.split(/\s+/).length : 0; $('cWords').textContent = w; $('cChars').textContent = txt.length; $('cParas').textContent = txt ? txt.split(/\n+/).filter(Boolean).length : 0; $('cPages').textContent = Math.max(1, Math.ceil(w / 250)); }
+    function saveDoc(){ try { localStorage.setItem(STORE_KEY, JSON.stringify({ title:$('docTitle').value, html:editor.innerHTML, norm:$('normSelect').value, pSize:$('pSize').value, pOrient:$('pOrient').value, mTop:$('mTop').value, mBot:$('mBot').value, mLeft:$('mLeft').value, mRight:$('mRight').value, pLine:$('pLine').value, pHeader:$('pHeader').value, pFooter:$('pFooter').value, pNum:$('pNum').checked, fFamily:$('fFamily').value, fSize:$('fSize').value })); $('saveMsg').textContent = 'Guardado'; } catch {} }
+    function loadDoc(){ try { const d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (!d) return; if (d.title) $('docTitle').value = d.title; if (d.html) editor.innerHTML = d.html; ['norm','pSize','pOrient','mTop','mBot','mLeft','mRight','pLine','pHeader','pFooter','fFamily','fSize'].forEach(k => { const el = $(k === 'norm' ? 'normSelect' : k); if (el && d[k] !== undefined) el.value = d[k]; }); if (typeof d.pNum === 'boolean') $('pNum').checked = d.pNum; } catch {} }
+    editor.addEventListener('input', () => { updateStats(); saveDoc(); });
+    $('docTitle').addEventListener('input', saveDoc);
+    $('btnCopy').onclick = () => navigator.clipboard?.writeText(editor.innerText || '').then(() => { $('saveMsg').textContent = 'Texto copiado'; });
+    $('btnApplyDl').onclick = () => {
+      const norm = $('normSelect').value; if (PRESETS[norm]) applyPreset(norm); else applyPage();
+      const title = ($('docTitle').value || 'documento').trim();
+      const mt = +$('mTop').value || 2.54, mb = +$('mBot').value || 2.54, ml = +$('mLeft').value || 2.54, mr = +$('mRight').value || 2.54;
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{margin:${mt}cm ${mr}cm ${mb}cm ${ml}cm;}body{font-family:${$('fFamily').value.replace(/"/g,"'")};font-size:${$('fSize').value}pt;line-height:${$('pLine').value};color:#111;}</style></head><body>${editor.innerHTML}</body></html>`;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/msword' })); a.download = title.replace(/[^\w\-áéíóúñÁÉÍÓÚÑ ]+/g, '_') + '.doc'; a.click();
+    };
+    $('btnPrint').onclick = () => { applyPage(); window.print(); };
+
+    loadDoc(); applyPage(); updateStats();
+  })();
+  </script>
+</body>
+</html>
