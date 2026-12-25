@@ -1,8 +1,9 @@
 const CACHE_NAME = 'mi-asistente-app-v2';
 const PRECACHE_ASSETS = [
-  './',
   './index.html',
-  './manifest.json'
+  './manifest.webmanifest?v=2',
+  './icon-192.png?v=2',
+  './icon-512.png?v=2'
   // Si ya confirmaste los nombres exactos de tus iconos, descoméntalos aquí:
   // './assets/icons/icon-192.png',
   // './assets/icons/icon-512.png'
