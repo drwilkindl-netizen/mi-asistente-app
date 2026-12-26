@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1217">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<title>WDL CV · Currículum, Diseño, PPT, Docs &amp; Emisora</title>
+<meta name="apple-mobile-web-app-title" content="WDL CV">
+<link rel="manifest" href="./manifest.webmanifest?v=8">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-192.png?v=8">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=8">
+
+<style>
+:root{
+  --bg:#0e1217;--surface:#151b23;--surface-2:#1c2430;--line:rgba(255,255,255,.12);
+  --ink:#eef2f6;--muted:#94a3b8;--accent:#c89d66;--ok:#6ee7b7;--err:#fca5a5;--voice:#ef4444;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.app{max-width:1240px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;user-select:none}
+.brand-mark{width:38px;height:38px;border-radius:10px;border:1px solid rgba(200,157,102,.55);background:var(--surface);display:grid;place-items:center;font-weight:800;color:var(--accent);font-size:18px;cursor:pointer;overflow:hidden}
+.brand-mark img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{margin:0;font-size:15.5px}.brand small{display:block;font-size:11.5px;color:var(--muted)}
+.top-controls,.tabs,.radio-actions,.photo-btns,.voice-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tab,.btn{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.tab.active{border-color:var(--accent);background:rgba(200,157,102,.16)}
+.btn.gold{background:var(--accent);border-color:var(--accent);color:#0e1217;font-weight:700}
+.btn.doc{background:#1d4ed8;border-color:#2563eb;color:#fff}
+.btn.pdf{background:#b45309;border-color:#d97706;color:#fff}
+.btn.ok{background:#047857;border-color:#10b981;color:#fff}
+.btn.voice.rec{background:var(--voice);border-color:var(--voice);color:#fff;box-shadow:0 0 0 3px rgba(239,68,68,.28)}
+.badge{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(200,157,102,.18);color:var(--accent);border:1px solid rgba(200,157,102,.4)}
+.badge.unlocked{background:rgba(16,185,129,.18);color:var(--ok);border-color:rgba(16,185,129,.45)}
+
+.radio-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid rgba(200,157,102,.32);border-radius:12px;padding:9px 12px}
+.radio-meta{display:flex;align-items:center;gap:10px;min-width:210px;flex:1}
+.dot{width:9px;height:9px;border-radius:50%;background:#475569;flex-shrink:0}
+.dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.radio-meta strong{display:block;font-size:13px}.radio-meta small{display:block;font-size:11px;color:var(--muted)}
+.radio-actions select{height:34px;max-width:200px;font-size:12px}
+.radio-actions input[type="range"]{width:80px;accent-color:var(--accent)}
+
+.radio-eq{display:inline-flex;align-items:flex-end;gap:3px;height:20px;padding:0 4px}
+.radio-eq i{width:3px;height:5px;border-radius:999px;background:var(--accent);display:block;opacity:.45;transition:height .2s ease}
+.radio-bar.playing .radio-eq i,.radio-stage.playing .radio-eq i{opacity:1;animation:wdlEq .75s ease-in-out infinite alternate}
+.radio-eq i:nth-child(2){animation-delay:.12s}
+.radio-eq i:nth-child(3){animation-delay:.24s}
+.radio-eq i:nth-child(4){animation-delay:.36s}
+.radio-eq i:nth-child(5){animation-delay:.48s}
+@keyframes wdlEq{0%{height:4px}100%{height:20px}}
+.radio-stage{position:relative;display:flex;align-items:center;gap:16px;padding:16px;border-radius:14px;background:linear-gradient(135deg,rgba(200,157,102,.14),rgba(14,18,23,.92));border:1px solid rgba(200,157,102,.35);overflow:hidden}
+.radio-disc{position:relative;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);border:2px solid var(--accent);font-weight:800;color:var(--accent);font-size:20px;flex-shrink:0}
+.radio-disc::before,.radio-disc::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(200,157,102,.45);opacity:0;pointer-events:none}
+.radio-stage.playing .radio-disc{animation:wdlSpin 6s linear infinite}
+.radio-stage.playing .radio-disc::before{animation:wdlPulse 1.6s ease-out infinite}
+.radio-stage.playing .radio-disc::after{animation:wdlPulse 1.6s ease-out .8s infinite}
+@keyframes wdlSpin{to{transform:rotate(360deg)}}
+@keyframes wdlPulse{0%{transform:scale(.96);opacity:.85}100%{transform:scale(1.45);opacity:0}}
+.radio-bar.playing .dot.on{animation:wdlDot 1.1s ease-in-out infinite}
+@keyframes wdlDot{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+
+.view{display:none;flex-direction:column;gap:12px}.view.active{display:flex}
+.workspace,.radio-grid{display:grid;grid-template-columns:380px 1fr;gap:14px;align-items:start}
+@media(max-width:960px){.workspace,.radio-grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.panel h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted)}
+input,select,textarea{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:7px 9px;color:var(--ink);font-size:12.5px;font-family:inherit;outline:none}
+textarea{min-height:56px;resize:vertical}
+
+.voice-box{background:var(--surface-2);border:1px solid rgba(200,157,102,.28);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.voice-status{font-size:11.5px;color:var(--muted)}
+.voice-status.live{color:var(--ok);font-weight:600}
+
+.photo-box{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.photo-box img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);background:#334155}
+.photo-box img.square{border-radius:10px}
+
+.styles-head,.preview-bar,.search-row,.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.styles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:6px;max-height:290px;overflow-y:auto}
+.style-card{text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:7px 9px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.style-card.active{border-color:var(--accent)}
+.style-swatches{display:flex;gap:3px;height:6px}.style-swatches i{flex:1;border-radius:2px;display:block}
+.style-card strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.style-card small{font-size:9.5px;color:var(--muted)}
+
+.chip{border:1px solid var(--line);background:var(--surface-2);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:11.5px;cursor:pointer}
+.chip.on{border-color:var(--accent);color:var(--ink);background:rgba(200,157,102,.16)}
+.status{font-size:12px;color:var(--muted);min-height:16px}.status.err{color:var(--err)}
+.station-list{display:grid;gap:6px;max-height:380px;overflow-y:auto}
+.st-row{width:100%;text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.st-row.active{border-color:var(--accent)}
+
+.sheet-shell{background:#090c10;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;justify-content:center;overflow-x:auto}
+.sheet{width:100%;max-width:820px;background:#fff;color:#18202c;border-radius:6px;overflow:hidden;outline:none;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.cv-sidebar{display:grid;grid-template-columns:245px 1fr;min-height:860px}
+.cv-editorial{display:grid;grid-template-columns:1fr 228px;min-height:860px}
+.cv-split{display:grid;grid-template-columns:1fr 1fr;min-height:860px}
+.cv-top{display:flex;flex-direction:column;min-height:860px}
+.cv-classic{padding:26px 30px;min-height:860px;display:flex;flex-direction:column;gap:12px}
+.cv-exec{display:grid;grid-template-columns:210px 1fr;min-height:860px}
+.cv-aside{padding:22px 18px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.cv-aside>div{width:100%;text-align:left}
+.cv-avatar{width:98px;height:98px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.85);background:#475569}
+.cv-banner{padding:20px 24px;display:flex;align-items:center;gap:16px}
+.cv-banner .cv-avatar{width:80px;height:80px;flex-shrink:0}
+.cv-top-body{display:grid;grid-template-columns:1.5fr .95fr;gap:18px;padding:20px 24px;flex:1}
+.cv-main{padding:24px 26px}
+.cv-name{margin:0;font-size:20.5pt;font-weight:800;letter-spacing:-.01em}.cv-role{margin:4px 0 12px;font-size:10.5pt;font-weight:700}
+.cv-sec{margin-top:14px}.cv-sec h3{margin:0 0 6px;font-size:9.8pt;text-transform:uppercase;letter-spacing:.08em;padding-bottom:3px;border-bottom:2px solid currentColor}
+.cv-sec p,.cv-sec li,.cv-aside p,.cv-aside li{font-size:9.6pt;line-height:1.48;margin:0 0 5px}
+.cv-sec ul,.cv-aside ul{margin:0;padding-left:18px}
+.cv-tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:8.5pt;font-weight:700;margin-bottom:6px;background:rgba(15,23,42,.08)}
+@media(max-width:680px){.cv-sidebar,.cv-editorial,.cv-split,.cv-top-body,.cv-exec{grid-template-columns:1fr}}
+
+/* DISEÑO: BROCHURE, FLYER Y POSTER */
+.ds-brochure{display:grid;grid-template-columns:repeat(3,1fr);min-height:460px;background:#fff;color:#18202c}
+.ds-col{padding:22px 18px;display:flex;flex-direction:column;gap:10px;border-right:1px dashed rgba(15,23,42,.22)}
+.ds-col:last-child{border-right:none}
+.ds-flyer{display:flex;flex-direction:column;min-height:660px;background:#fff;color:#18202c}
+.ds-poster{display:flex;flex-direction:column;justify-content:space-between;min-height:760px;text-align:center;color:#fff;padding:34px 28px}
+.ds-badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.ds-hero-img{width:100%;max-height:240px;object-fit:cover;border-radius:12px;border:3px solid rgba(255,255,255,.35)}
+.ds-list{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.ds-cta-box{border-radius:12px;padding:12px 16px;font-weight:800;text-align:center;font-size:16px}
+@media(max-width:740px){.ds-brochure{grid-template-columns:1fr}.ds-col{border-right:none;border-bottom:1px dashed rgba(15,23,42,.22)}}
+
+/* POWERPOINT 50 DIAPOSITIVAS */
+.ppt-stage{aspect-ratio:16/9;width:100%;max-width:860px;border-radius:10px;padding:36px 42px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:0 14px 36px rgba(0,0,0,.4)}
+.ppt-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;opacity:.85;text-transform:uppercase;letter-spacing:.08em}
+.ppt-title{margin:8px 0 6px;font-size:clamp(22px,3.2vw,36px);font-weight:800;line-height:1.12}
+.ppt-sub{margin:0 0 14px;font-size:15px;opacity:.9}
+.ppt-bullets{margin:0;padding-left:22px;display:grid;gap:8px;font-size:16px;line-height:1.45}
+.ppt-foot{display:flex;justify-content:space-between;font-size:12px;opacity:.8;border-top:1px solid rgba(255,255,255,.22);padding-top:10px}
+.slide-thumbs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.slide-chip{flex:0 0 auto;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-size:11.5px;cursor:pointer}
+.slide-chip.active{border-color:var(--accent);color:var(--ink);background:rgba(200,157,102,.18);font-weight:700}
+
+/* EDITOR UNIVERSAL DE DOCUMENTOS */
+.doc-toolbar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:8px}
+.doc-toolbar .btn{height:32px;padding:0 9px;font-size:12px;border-radius:8px}
+.doc-toolbar select,.doc-toolbar input[type="color"]{height:32px;padding:0 6px;font-size:12px;border-radius:8px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.doc-toolbar input[type="color"]{width:34px;padding:2px;cursor:pointer}
+.doc-sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+.doc-canvas{width:100%;max-width:860px;min-height:620px;background:#fff;color:#18202c;border-radius:8px;padding:34px 38px;line-height:1.5;font-size:12pt;font-family:"Times New Roman",Georgia,serif;outline:none;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.doc-canvas blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid #c89d66;background:#f8fafc;color:#334155}
+.doc-canvas pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;font-family:Consolas,monospace;font-size:10.5pt}
+.doc-canvas table{width:100%;border-collapse:collapse;margin:12px 0}
+.doc-canvas th,.doc-canvas td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}
+.doc-canvas img{max-width:100%;height:auto;border-radius:6px}
+
+.footer-download{margin-top:4px;background:var(--surface);border:1px solid rgba(200,157,102,.35);border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.footer-download small{color:var(--muted);font-size:12px}
+.footer-btns{display:flex;flex-wrap:wrap;gap:8px}
+
+.modal-backdrop{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,7,12,.84)}
+.modal-backdrop.open{display:flex}
+.modal-card{width:min(820px,100%);max-height:92dvh;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.modal-card.narrow{width:min(500px,100%)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal-head h3{margin:0;font-size:15px}
+.modal-body{overflow:auto;background:#0b0f14;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:center}
+.modal-body.col{flex-direction:column;gap:10px;background:var(--surface-2)}
+.modal-body img{max-width:100%;height:auto;border-radius:6px;background:#fff}
+.modal-doc-box{width:100%;max-height:420px;overflow:auto;background:#fff;color:#18202c;border-radius:8px;padding:16px;font-size:12px}
+.modal-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.price-box{background:rgba(200,157,102,.12);border:1px solid rgba(200,157,102,.4);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.5}
+.code-list{background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:8px;font-family:monospace;font-size:11.5px;max-height:130px;overflow:auto;white-space:pre-wrap}
+.admin-box{border:1px solid var(--line);border-radius:10px;padding:10px;background:#0e1217;display:flex;flex-direction:column;gap:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-mark" id="brandLogo" title="WDL">W</div>
+      <div>
+        <h1>WDL CV · Currículum, Diseño, PPT, Docs &amp; Emisora <span class="badge" id="lockBadge">Paquete 5 CV: Bloqueado</span></h1>
+        <small id="msgLine">Borrador aislado · Voz · 50 PPT · 20 Fuentes · Editor Universal · PWA</small>
+      </div>
+    </div>
+    <div class="top-controls">
+      <div class="tabs">
+        <button type="button" class="tab active" id="tabCv">Currículum (120)</button>
+        <button type="button" class="tab" id="tabDesign">Brochure / Flyer / Póster</button>
+        <button type="button" class="tab" id="tabPpt">PowerPoint (50)</button>
+        <button type="button" class="tab" id="tabDocs">Editor Docs</button>
+        <button type="button" class="tab" id="tabRadio">Emisora</button>
+      </div>
+      <button type="button" class="btn gold" id="btnInstallApp">Instalar app</button>
+      <button type="button" class="btn" id="btnShareClean">Copiar link limpio</button>
+      <button type="button" class="btn" id="btnNewDraft">Limpiar / Nuevo</button>
+      <input type="text" id="fileName" value="Curriculum_Vitae" style="width:140px;height:36px">
+      <button type="button" class="btn doc" id="btnPreviewDoc">Vista previa .DOC</button>
+      <button type="button" class="btn pdf" id="btnPreviewPdf">Vista previa .PDF</button>
+    </div>
+  </header>
+
+  <div class="radio-bar">
+    <div class="radio-meta">
+      <span class="dot" id="dot"></span>
+      <div><strong id="barTitle">SomaFM Groove Salad</strong><small id="barSub">Emisora lista · Toca Reproducir</small></div>
+    </div>
+    <div class="radio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="radio-actions">
+      <select id="quickStation" title="Cambiar emisora rápido"></select>
+      <button type="button" class="btn" id="rPrev">‹</button>
+      <button type="button" class="btn gold" id="rPlay">Reproducir</button>
+      <button type="button" class="btn" id="rNext">›</button>
+      <button type="button" class="btn" id="rStop">■</button>
+      <input type="range" id="rVol" min="0" max="1" step="0.05" value="0.85">
+    </div>
+  </div>
+
+  <!-- VISTA 1: CURRÍCULUM -->
+  <section class="view active" id="cvView">
+    <div class="workspace">
+      <aside class="panel">
+        <h2>1. Edición por voz</h2>
+        <div class="voice-box">
+          <div class="voice-bar">
+            <select id="voiceTarget" style="flex:1;height:34px;font-size:12px">
+              <option value="fSummary">Dictar → Perfil profesional</option>
+              <option value="fExp">Dictar → Experiencia</option>
+              <option value="fEdu">Dictar → Formación</option>
+              <option value="fSkills">Dictar → Competencias</option>
+              <option value="fRole">Dictar → Cargo / Título</option>
+              <option value="fName">Dictar → Nombre</option>
+            </select>
+            <button type="button" class="btn voice" id="btnVoice">Hablar</button>
+          </div>
+          <div class="voice-status" id="voiceStatus">Dictado en español listo. También puedes decir "perfil:", "experiencia:", "formación:" o "competencias:".</div>
+        </div>
+
+        <h2>2. Foto y datos del usuario</h2>
+        <div class="photo-box">
+          <img id="photoThumb" alt="Foto">
+          <div class="photo-btns">
+            <label class="btn gold" style="height:30px;font-size:11.5px;cursor:pointer">Subir foto<input type="file" id="photoInput" accept="image/*" hidden></label>
+            <button type="button" class="btn" id="photoReset" style="height:30px;font-size:11.5px">Quitar</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <label class="field">Nombre completo<input id="fName" placeholder="Escribe tu nombre"></label>
+          <label class="field">Cargo o especialidad<input id="fRole" placeholder="Ej. Ingeniero, Médico, Diseñador"></label>
+        </div>
+        <div class="grid-2">
+          <label class="field">Contacto<input id="fContact" placeholder="Correo · Teléfono"></label>
+          <label class="field">Ubicación<input id="fLoc" placeholder="Ciudad, País"></label>
+        </div>
+        <label class="field">Perfil profesional<textarea id="fSummary" placeholder="Resumen breve de tu trayectoria..."></textarea></label>
+        <label class="field">Experiencia (1 por línea)<textarea id="fExp" placeholder="Puesto — Empresa: funciones y logros"></textarea></label>
+        <div class="grid-2">
+          <label class="field">Formación<textarea id="fEdu" placeholder="Título — Institución"></textarea></label>
+          <label class="field">Competencias<textarea id="fSkills" placeholder="Habilidad 1&#10;Habilidad 2"></textarea></label>
+        </div>
+        <div class="styles-head">
+          <h2>3. 120 plantillas</h2>
+          <select id="layoutFilter" style="padding:4px 7px;font-size:11px">
+            <option value="all">Todas (120)</option>
+            <option value="sidebar">Lateral izq.</option>
+            <option value="top">Cabecera</option>
+            <option value="editorial">Lateral der.</option>
+            <option value="split">Doble col.</option>
+            <option value="classic">Clásico</option>
+            <option value="exec">Ejecutivo</option>
+          </select>
+          <input type="search" id="styleFilter" placeholder="Buscar..." style="width:110px;padding:5px 8px;font-size:11.5px">
+        </div>
+        <div class="styles-grid" id="stylesGrid"></div>
+      </aside>
+
+      <main class="panel">
+        <div class="preview-bar">
+          <div>Plantilla: <strong id="activeStyleLabel">001 · Pizarra Nórdica</strong></div>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn" id="btnCopy" style="height:30px;font-size:11.5px">Copiar</button>
+            <button type="button" class="btn" id="btnReapply" style="height:30px;font-size:11.5px">Restablecer</button>
+          </div>
+        </div>
+        <div class="sheet-shell"><div class="sheet" id="sheet" contenteditable="true" spellcheck="true"></div></div>
+      </main>
+    </div>
+  </section>
+
+  <!-- VISTA 2: BROCHURE / FLYER / PÓSTER -->
+  <section class="view" id="designView">
+    <div class="workspace">
+      <aside class="panel">
+        <h2>1. Tipo de pieza</h2>
+        <div class="chips" id="dsTypeChips">
+          <button type="button" class="chip on" data-type="brochure">Brochure (Tríptico)</button>
+          <button type="button" class="chip" data-type="flyer">Flyer (Volante)</button>
+          <button type="button" class="chip" data-type="poster">Póster (Cartel)</button>
+        </div>
+
+        <h2>2. Imagen o logo</h2>
+        <div class="photo-box">
+          <img id="dsImgThumb" class="square" alt="Imagen diseño">
+          <div class="photo-btns">
+            <label class="btn gold" style="height:30px;font-size:11.5px;cursor:pointer">Subir imagen<input type="file" id="dsImgInput" accept="image/*" hidden></label>
+            <button type="button" class="btn" id="dsImgReset" style="height:30px;font-size:11.5px">Quitar</button>
+          </div>
+        </div>
+
+        <h2>3. Contenido</h2>
+        <label class="field">Etiqueta / Marca<input id="dsBrand" value="WDL SERVICIOS DIGITALES" placeholder="Ej. Nombre de tu marca o evento"></label>
+        <label class="field">Título principal<input id="dsTitle" value="Diseño Profesional y Documentos" placeholder="Titular llamativo"></label>
+        <label class="field">Subtítulo / Oferta<input id="dsSub" value="Brochures, Flyers, Pósters, CV y Presentaciones" placeholder="Subtítulo breve"></label>
+        <label class="field">Descripción<textarea id="dsDesc" placeholder="Explica brevemente tu servicio, producto o evento...">Impulsa tu marca o proyecto con materiales visuales listos para imprimir o compartir en redes sociales y WhatsApp.</textarea></label>
+        <label class="field">Puntos clave / Servicios (1 por línea)<textarea id="dsPoints" placeholder="Servicio 1&#10;Servicio 2&#10;Servicio 3">Entrega rápida y editable
+Diseños para redes y WhatsApp
+Alta calidad para impresión (PDF y PNG)
+Asesoría personalizada</textarea></label>
+        <div class="grid-2">
+          <label class="field">Precio / Llamado (CTA)<input id="dsCta" value="¡Cotiza hoy!" placeholder="Ej. RD$500 · Inscríbete"></label>
+          <label class="field">Fecha / Dirección<input id="dsDate" value="Santo Domingo, RD" placeholder="Fecha o lugar"></label>
+        </div>
+        <label class="field">Contacto / WhatsApp / Redes<input id="dsContact" value="WhatsApp: 809-555-0199 · @wdl" placeholder="Teléfono, IG o correo"></label>
+
+        <h2>4. Paleta de color</h2>
+        <div class="styles-grid" id="dsPalettesGrid" style="max-height:170px"></div>
+      </aside>
+
+      <main class="panel">
+        <div class="preview-bar">
+          <div>Vista previa: <strong id="dsActiveLabel">Brochure (Tríptico)</strong></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn" id="dsBtnCopy" style="height:30px;font-size:11.5px">Copiar texto</button>
+            <button type="button" class="btn ok" id="dsBtnPng" style="height:32px;font-size:12px">Descargar .PNG</button>
+            <button type="button" class="btn pdf" id="dsBtnPdf" style="height:32px;font-size:12px">Descargar .PDF</button>
+          </div>
+        </div>
+        <div class="sheet-shell">
+          <div class="sheet" id="dsSheet" contenteditable="true" spellcheck="true"></div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- VISTA 3: POWERPOINT (HASTA 50 DIAPOSITIVAS) -->
+  <section class="view" id="pptView">
+    <div class="workspace">
+      <aside class="panel">
+        <h2>1. Configuración (1–50)</h2>
+        <div class="grid-2">
+          <label class="field">Cantidad de diapositivas
+            <input type="number" id="pptCount" min="1" max="50" value="10">
+          </label>
+          <label class="field">Tema visual
+            <select id="pptTheme">
+              <option value="wdl">Carbón &amp; Oro WDL</option>
+              <option value="navy">Azul Ejecutivo</option>
+              <option value="emerald">Clínico Esmeralda</option>
+              <option value="crimson">Borgoña Académico</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">Título de la presentación
+          <input id="pptTitle" value="Presentación Ejecutiva WDL">
+        </label>
+        <label class="field">Autor / Institución
+          <input id="pptAuthor" value="WDL · Santo Domingo, RD">
+        </label>
+        <label class="field">Contenido / Ideas (1 por línea; se reparten hasta 50)
+          <textarea id="pptSource" style="min-height:150px">Introducción y objetivos del proyecto
+Contexto actual y diagnóstico
+Metodología de trabajo aplicada
+Resultados clave y métricas
+Cronograma de ejecución por fases
+Recursos necesarios y presupuesto
+Gestión de riesgos y contingencias
+Conclusiones y próximos pasos</textarea>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn gold" id="btnBuildPpt">Generar diapositivas</button>
+          <button type="button" class="btn" id="btnFill50">Rellenar 50 demo</button>
+        </div>
+      </aside>
+
+      <main class="panel">
+        <div class="preview-bar">
+          <div>Diapositiva <strong id="pptCounter">1 / 10</strong></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn" id="pptPrev">‹ Ant.</button>
+            <button type="button" class="btn" id="pptNext">Sig. ›</button>
+            <button type="button" class="btn ok" id="pptPng">Descargar .PNG</button>
+            <button type="button" class="btn pdf" id="pptPptx">Descargar .PPTX</button>
+            <button type="button" class="btn doc" id="pptEditable">Descargar .PPT</button>
+          </div>
+        </div>
+        <div class="slide-thumbs" id="pptThumbs"></div>
+        <div class="sheet-shell">
+          <div class="ppt-stage" id="pptStage" contenteditable="true" spellcheck="true"></div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- VISTA 4: EDITOR UNIVERSAL DE DOCUMENTOS -->
+  <section class="view" id="docsView">
+    <div class="workspace">
+      <aside class="panel">
+        <h2>1. Abrir / Importar archivo</h2>
+        <label class="btn gold" style="height:38px;justify-content:center;cursor:pointer">
+          Abrir documento (.DOCX, .DOC, .TXT, .MD, .CSV, .RTF, .HTML, .JSON)
+          <input type="file" id="docFileInput" accept=".doc,.docx,.txt,.md,.csv,.rtf,.html,.htm,.json" hidden>
+        </label>
+        <div class="grid-2">
+          <label class="field">Nombre de archivo
+            <input id="docTitle" value="Documento_WDL">
+          </label>
+          <label class="field">20 tipos de letra (documento)
+            <select id="docFont">
+              <option value='"Times New Roman",serif'>1. Times New Roman (APA)</option>
+              <option value="Arial,sans-serif">2. Arial</option>
+              <option value="Calibri,sans-serif">3. Calibri</option>
+              <option value="Georgia,serif">4. Georgia</option>
+              <option value="Verdana,sans-serif">5. Verdana</option>
+              <option value="Tahoma,sans-serif">6. Tahoma</option>
+              <option value='"Trebuchet MS",sans-serif'>7. Trebuchet MS</option>
+              <option value="Garamond,serif">8. Garamond</option>
+              <option value="Cambria,serif">9. Cambria</option>
+              <option value='"Palatino Linotype",Palatino,serif'>10. Palatino</option>
+              <option value='"Book Antiqua",serif'>11. Book Antiqua</option>
+              <option value='"Courier New",monospace'>12. Courier New</option>
+              <option value="Consolas,monospace">13. Consolas</option>
+              <option value='"Segoe UI",sans-serif'>14. Segoe UI</option>
+              <option value="Roboto,sans-serif">15. Roboto</option>
+              <option value="Helvetica,Arial,sans-serif">16. Helvetica</option>
+              <option value="Impact,sans-serif">17. Impact</option>
+              <option value='"Comic Sans MS",cursive'>18. Comic Sans MS</option>
+              <option value='"Lucida Sans Unicode",sans-serif'>19. Lucida Sans</option>
+              <option value="ui-monospace,monospace">20. Monospace</option>
+            </select>
+          </label>
+        </div>
+        <h2>2. Plantillas rápidas</h2>
+        <div class="chips">
+          <button type="button" class="chip on" id="tplInforme">Informe</button>
+          <button type="button" class="chip" id="tplActa">Acta / Nota</button>
+          <button type="button" class="chip" id="tplTabla">Tabla / CSV</button>
+          <button type="button" class="chip" id="tplApa">Formato APA 7</button>
+        </div>
+        <div class="status" id="docStats">0 palabras · 0 caracteres</div>
+      </aside>
+
+      <main class="panel">
+        <div class="doc-toolbar" id="docToolbar">
+          <button type="button" class="btn" data-cmd="undo" title="Deshacer">↶</button>
+          <button type="button" class="btn" data-cmd="redo" title="Rehacer">↷</button>
+          <span class="doc-sep"></span>
+          <select id="docBlock" title="Estilo de párrafo">
+            <option value="P">Párrafo</option>
+            <option value="H1">Título H1</option>
+            <option value="H2">Título H2</option>
+            <option value="H3">Subtítulo H3</option>
+            <option value="H4">Sección H4</option>
+            <option value="BLOCKQUOTE">Cita</option>
+            <option value="PRE">Código</option>
+          </select>
+          <select id="docFontSel" title="Fuente de selección">
+            <option value='"Times New Roman",serif'>Times New Roman</option>
+            <option value="Arial,sans-serif">Arial</option>
+            <option value="Calibri,sans-serif">Calibri</option>
+            <option value="Georgia,serif">Georgia</option>
+            <option value="Verdana,sans-serif">Verdana</option>
+            <option value="Tahoma,sans-serif">Tahoma</option>
+            <option value='"Trebuchet MS",sans-serif'>Trebuchet MS</option>
+            <option value="Garamond,serif">Garamond</option>
+            <option value="Cambria,serif">Cambria</option>
+            <option value='"Palatino Linotype",Palatino,serif'>Palatino</option>
+            <option value='"Book Antiqua",serif'>Book Antiqua</option>
+            <option value='"Courier New",monospace'>Courier New</option>
+            <option value="Consolas,monospace">Consolas</option>
+            <option value='"Segoe UI",sans-serif'>Segoe UI</option>
+            <option value="Roboto,sans-serif">Roboto</option>
+            <option value="Helvetica,Arial,sans-serif">Helvetica</option>
+            <option value="Impact,sans-serif">Impact</option>
+            <option value='"Comic Sans MS",cursive'>Comic Sans MS</option>
+            <option value='"Lucida Sans Unicode",sans-serif'>Lucida Sans</option>
+            <option value="ui-monospace,monospace">Monospace</option>
+          </select>
+          <select id="docSize" title="Tamaño">
+            <option value="1">10pt</option>
+            <option value="2">11pt</option>
+            <option value="3" selected>12pt</option>
+            <option value="4">14pt</option>
+            <option value="5">18pt</option>
+            <option value="6">24pt</option>
+            <option value="7">32pt</option>
+          </select>
+          <span class="doc-sep"></span>
+          <button type="button" class="btn" data-cmd="bold" title="Negrita"><b>B</b></button>
+          <button type="button" class="btn" data-cmd="italic" title="Cursiva"><i>I</i></button>
+          <button type="button" class="btn" data-cmd="underline" title="Subrayado"><u>U</u></button>
+          <button type="button" class="btn" data-cmd="strikeThrough" title="Tachado"><s>S</s></button>
+          <button type="button" class="btn" data-cmd="subscript" title="Subíndice">X₂</button>
+          <button type="button" class="btn" data-cmd="superscript" title="Superíndice">X²</button>
+          <input type="color" id="docForeColor" value="#18202c" title="Color de texto">
+          <input type="color" id="docBackColor" value="#fef08a" title="Resaltado">
+          <span class="doc-sep"></span>
+          <button type="button" class="btn" data-cmd="justifyLeft" title="Alinear izquierda">Izq</button>
+          <button type="button" class="btn" data-cmd="justifyCenter" title="Centrar">Centro</button>
+          <button type="button" class="btn" data-cmd="justifyRight" title="Alinear derecha">Der</button>
+          <button type="button" class="btn" data-cmd="justifyFull" title="Justificar">Just.</button>
+          <button type="button" class="btn" data-cmd="insertUnorderedList" title="Lista con viñetas">• Lista</button>
+          <button type="button" class="btn" data-cmd="insertOrderedList" title="Lista numerada">1. Lista</button>
+          <button type="button" class="btn" data-cmd="outdent" title="Reducir sangría">⇤</button>
+          <button type="button" class="btn" data-cmd="indent" title="Aumentar sangría">⇥</button>
+          <button type="button" class="btn" data-cmd="insertHorizontalRule" title="Línea horizontal">―</button>
+          <span class="doc-sep"></span>
+          <button type="button" class="btn" id="btnInsertLink" title="Insertar enlace">Link</button>
+          <label class="btn" style="cursor:pointer" title="Insertar imagen">Img<input type="file" id="docImgInput" accept="image/*" hidden></label>
+          <button type="button" class="btn" id="btnInsertTable">+ Tabla</button>
+          <button type="button" class="btn" id="btnClearFmt">Limpiar</button>
+          <span class="doc-sep"></span>
+          <button type="button" class="btn doc" id="expDoc">.DOC</button>
+          <button type="button" class="btn ok" id="expTxt">.TXT</button>
+          <button type="button" class="btn" id="expMd">.MD</button>
+          <button type="button" class="btn" id="expCsv">.CSV</button>
+          <button type="button" class="btn pdf" id="expHtml">.HTML</button>
+          <button type="button" class="btn" id="expPrint">Imprimir / PDF</button>
+        </div>
+        <div class="sheet-shell">
+          <div class="doc-canvas" id="docEditor" contenteditable="true" spellcheck="true">
+            <h2>Informe / Documento editable</h2>
+            <p>Abre cualquier archivo local (<b>.docx</b>, <b>.doc</b>, <b>.txt</b>, <b>.md</b>, <b>.csv</b>, <b>.rtf</b>, <b>.html</b>, <b>.json</b>) o escribe aquí directamente usando los 20 tipos de letra y todos los formatos de edición.</p>
+            <table><thead><tr><th>Concepto</th><th>Detalle</th><th>Estado</th></tr></thead><tbody><tr><td>Revisión</td><td>Borrador inicial</td><td>Listo</td></tr></tbody></table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- VISTA 5: EMISORA -->
+  <section class="view" id="radioView">
+    <div class="radio-grid">
+      <div class="panel">
+        <h2>Emisoras en vivo</h2>
+        <div class="search-row">
+          <input type="search" id="qInput" placeholder="Buscar estación..." style="flex:1">
+          <button type="button" class="btn gold" id="qBtn">Buscar</button>
+        </div>
+        <div class="chips" id="chips">
+          <button type="button" class="chip on" data-tag="salsa">Salsa</button>
+          <button type="button" class="chip" data-tag="merengue">Merengue</button>
+          <button type="button" class="chip" data-tag="bachata">Bachata</button>
+          <button type="button" class="chip" data-tag="jazz">Jazz</button>
+          <button type="button" class="chip" data-country="Dominican Republic">RD</button>
+        </div>
+        <div class="status" id="rStatus"></div>
+        <div class="station-list" id="stationList"></div>
+      </div>
+      <div class="panel">
+        <h2>Estado de señal</h2>
+        <div class="radio-stage" id="radioStage">
+          <div class="radio-disc" id="radioDisc">W</div>
+          <div>
+            <p id="rBigName" style="margin:0;font-size:17px;font-weight:700">SomaFM Groove Salad</p>
+            <p id="rBigSub" style="margin:4px 0 8px;color:var(--muted);font-size:13px">Usa el selector rápido de arriba o busca estaciones en vivo.</p>
+            <div class="radio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer-download">
+    <small id="footerStatus">Edita y previsualiza gratis · Autoriza 5 descargas (.DOC / .PDF) con tu celular y código.</small>
+    <div class="footer-btns">
+      <button type="button" class="btn" id="btnOpenAuth">Autorizar 5 CV</button>
+      <button type="button" class="btn gold" id="btnFooterPreview">Vista previa</button>
+      <button type="button" class="btn doc" id="btnFooterDoc">Descargar .DOC</button>
+      <button type="button" class="btn pdf" id="btnFooterPdf">Descargar .PDF</button>
+    </div>
+  </footer>
+</div>
+
+<!-- VENTANA 1: VISTA PREVIA -->
+<div class="modal-backdrop" id="previewModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modalTitle">Vista previa del currículum</h3>
+      <button type="button" class="btn" id="modalClose">Cerrar</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="modalCancel">Seguir editando</button>
+      <button type="button" class="btn doc" id="modalDoc">Descargar .DOC editable</button>
+      <button type="button" class="btn pdf" id="modalPdf">Descargar .PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- VENTANA 2: COBRO AUTOMÁTICO + AUTORIZACIÓN + ADMIN PRIVADO -->
+<div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true">
+  <div class="modal-card narrow">
+    <div class="modal-head">
+      <h3>Paquete · 5 descargas</h3>
+      <button type="button" class="btn" id="authClose">Cerrar</button>
+    </div>
+    <div class="modal-body col">
+      <div class="price-box" id="autoPayBox">
+        <strong>Cobro automático — Paquete 5 CV</strong><br>
+        <span id="autoPayPriceText">Incluye: 5 descargas (.DOC / .PDF)</span><br>
+        <small style="color:var(--muted)">Respaldo manual: Banco Popular Dominicano · Cta. corriente <span id="bankAccText">816504716</span> · Titular: Wilkin De la Rosa Lorenzo</small>
+      </div>
+      <div class="grid-2">
+        <label class="field">Tu número de celular (10 dígitos)
+          <input id="phoneInput" type="tel" placeholder="8095550199" inputmode="tel">
+        </label>
+        <label class="field">Código recibido (5 CV)
+          <input id="codeInput" placeholder="Ej. WDL-0199-ABC" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700">
+        </label>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn ok" id="btnAutoPay">Pagar y activar automático</button>
+        <button type="button" class="btn" id="btnVerifyAutoPay">Verificar pago</button>
+        <button type="button" class="btn" id="btnCopyBank">Copiar cuenta</button>
+        <a class="btn gold" id="btnRequestCodeWa" target="_blank" rel="noopener">Pedir código por WhatsApp</a>
+      </div>
+      <div class="status" id="codeStatus"></div>
+
+      <button type="button" class="btn" id="btnToggleAdmin">Ajustes privados (PIN)</button>
+      <div class="admin-box" id="adminBox" style="display:none">
+        <label class="field">Tu WhatsApp RD (1 + área + número, sin +)
+          <input id="waCfg" placeholder="18095550199">
+        </label>
+        <label class="field">Enlace de cobro automático (Stripe/PayPal/pasarela)
+          <input id="payLinkCfg" type="url" placeholder="https://buy.stripe.com/...">
+        </label>
+        <label class="field">Endpoint de verificación (JSON: {"paid":true,"credits":5})
+          <input id="verifyUrlCfg" type="url" placeholder="https://tu-endpoint/verify">
+        </label>
+        <label class="field">Celular del cliente para generar código de 5 CV
+          <input id="adminPhoneInput" type="tel" placeholder="8095550199" inputmode="tel">
+        </label>
+        <div class="code-list" id="adminCodeList"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn gold" id="btnGenPhoneCode">Generar código 5 CV</button>
+          <button type="button" class="btn" id="btnCopyReceipt">Copiar mensaje WhatsApp</button>
+          <button type="button" class="btn" id="btnResetRoomCredits">Resetear sala a 0</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="authCancel">Cancelar</button>
+      <button type="button" class="btn ok" id="btnAuthorizePack">Activar 5 descargas</button>
+    </div>
+  </div>
+</div>
+
+<audio id="audio" preload="none" playsinline></audio>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ICON_VER = 'v=8';
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    if (typeof ctx.roundRect === 'function') { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath();
+  }
+
+  function makeWdlIconDataUrl(size) {
+    const c = document.createElement('canvas'); c.width = c.height = size; const ctx = c.getContext('2d');
+    const pad = size * 0.06, rad = size * 0.22;
+    ctx.fillStyle = '#0e1217'; ctx.fillRect(0, 0, size, size);
+    drawRoundedRect(ctx, pad, pad, size - pad * 2, size - pad * 2, rad);
+    ctx.fillStyle = '#151b23'; ctx.fill(); ctx.lineWidth = Math.max(4, size * 0.03); ctx.strokeStyle = '#c89d66'; ctx.stroke();
+    ctx.fillStyle = '#c89d66'; ctx.font = `800 ${Math.round(size * 0.54)}px system-ui,-apple-system,sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('W', size / 2, size * 0.54);
+    return c.toDataURL('image/png');
+  }
+
+  function applyWdlFallbackIcons() {
+    const icon192 = makeWdlIconDataUrl(192), icon512 = makeWdlIconDataUrl(512);
+    const fav = document.querySelector('link[rel="icon"]'), apple = document.querySelector('link[rel="apple-touch-icon"]');
+    if (fav && !fav.dataset.wdlChecked) { fav.dataset.wdlChecked = '1'; fetch(fav.href, { cache: 'no-store' }).then(r => { if (!r.ok) fav.href = icon192; }).catch(() => { fav.href = icon192; }); }
+    if (apple && !apple.dataset.wdlChecked) { apple.dataset.wdlChecked = '1'; fetch(apple.href, { cache: 'no-store' }).then(r => { if (!r.ok) apple.href = icon192; }).catch(() => { apple.href = icon192; }); }
+    window.descargarIconosWDL = () => [[192, 'icon-192.png'], [512, 'icon-512.png']].forEach(([sz, name]) => {
+      const a = document.createElement('a'); a.href = sz === 512 ? icon512 : icon192; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+
+  async function reinstallPwaWorker() {
+    if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+    try {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      for (const reg of regs) { if (reg.active && !reg.active.scriptURL.includes(ICON_VER)) await reg.unregister(); }
+      if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.filter(k => k !== 'wdl-cv-v8').map(k => caches.delete(k))); }
+      const reg = await navigator.serviceWorker.register(`./sw.js?${ICON_VER}`, { updateViaCache: 'none' });
+      await reg.update();
+    } catch {}
+  }
+
+  applyWdlFallbackIcons();
+  window.addEventListener('load', reinstallPwaWorker);
+
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; $('msgLine').textContent = 'Listo para instalar como ícono.'; });
+  $('btnInstallApp').onclick = async () => {
+    if (deferredPrompt) { deferredPrompt.prompt(); const r = await deferredPrompt.userChoice; deferredPrompt = null; $('msgLine').textContent = r.outcome === 'accepted' ? 'App instalada.' : 'Instalación cancelada.'; return; }
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const tip = isIos ? 'En Safari (iPhone/iPad): toca Compartir (□↑) y luego "Agregar a inicio".' : 'En Chrome/Edge: abre el menú (⋮) y toca "Instalar app" o "Agregar a pantalla principal".';
+    $('msgLine').textContent = tip; alert(tip);
+  };
+
+  const dlBtn = document.createElement('button'); dlBtn.type = 'button'; dlBtn.id = 'btnDlIconsW'; dlBtn.className = 'btn'; dlBtn.textContent = 'Bajar PNG W';
+  dlBtn.onclick = () => window.descargarIconosWDL && window.descargarIconosWDL();
+  $('btnInstallApp').insertAdjacentElement('afterend', dlBtn);
+
+  function safeReplaceHash(hashVal){ try { history.replaceState(null, '', `${location.pathname}${location.search}#${hashVal}`); } catch { location.hash = hashVal; } }
+  function getRoomId(){ const h = (location.hash||'').replace(/^#/,'').trim(); return h.startsWith('sala=') ? h.slice(5) : 'sin-sala'; }
+  function getSessionKey(){
+    const params = new URLSearchParams(location.search);
+    if (params.get('limpio') === '1') { const id = 'inv_' + Math.random().toString(36).slice(2,10); safeReplaceHash(`sala=${id}`); return 'wdl_cv_'+id; }
+    const h = (location.hash||'').replace(/^#/,'').trim();
+    if (h.startsWith('sala=')) { const clean = h.slice(5).replace(/[^\w\-]/g,'').slice(0,24); if (clean) return 'wdl_cv_'+clean; }
+    const id = 'inv_' + Math.random().toString(36).slice(2,10); safeReplaceHash(`sala=${id}`); return 'wdl_cv_'+id;
+  }
+
+  const STORAGE_KEY = getSessionKey(), CREDITS_KEY = STORAGE_KEY + '_cv_credits', ACTIVE_PHONE_KEY = STORAGE_KEY + '_phone', PENDING_REF_KEY = STORAGE_KEY + '_pay_ref', DOC_KEY = STORAGE_KEY + '_doc';
+  const PHONE_CODES_KEY = 'wdl_phone_codes_v1', WA_KEY = 'wdl_wa_number_v1', PAYMENT_LINK_KEY = 'wdl_cv_payment_link_v1', VERIFY_URL_KEY = 'wdl_cv_verify_url_v1';
+  const DEFAULT_WA = '18095550199', PACK_SIZE = 5;
+
+  function cleanPhone(p){ return String(p||'').replace(/\D/g,'').slice(-10); }
+  function getWaNumber(){ try { return (localStorage.getItem(WA_KEY) || DEFAULT_WA).replace(/\D/g,'') || DEFAULT_WA; } catch { return DEFAULT_WA; } }
+  function getPaymentLink(){ try { return (localStorage.getItem(PAYMENT_LINK_KEY) || '').trim(); } catch { return ''; } }
+  function getVerifyUrl(){ try { return (localStorage.getItem(VERIFY_URL_KEY) || '').trim(); } catch { return ''; } }
+  function getPhoneCodesMap(){ try { return JSON.parse(localStorage.getItem(PHONE_CODES_KEY)||'{}'); } catch { return {}; } }
+  function savePhoneCodesMap(map){ try { localStorage.setItem(PHONE_CODES_KEY, JSON.stringify(map)); } catch {} }
+  function issueCodeForPhone(phone){ const p = cleanPhone(phone); if (p.length < 10) return null; const code = `WDL-${p.slice(-4)}-${Math.random().toString(36).slice(2,5).toUpperCase()}`; const map = getPhoneCodesMap(); map[code] = { phone: p, credits: PACK_SIZE }; savePhoneCodesMap(map); return code; }
+
+  let downloadCredits = 0, activePhone = '';
+  try { downloadCredits = Math.max(0, parseInt(localStorage.getItem(CREDITS_KEY)||'0', 10) || 0); activePhone = localStorage.getItem(ACTIVE_PHONE_KEY) || ''; if (activePhone) $('phoneInput').value = activePhone; } catch {}
+  let pendingDownloadAction = null, lastIssued = { phone: '', code: '' };
+
+  function setCredits(n, phoneOpt){ downloadCredits = Math.max(0, Number(n) || 0); try { localStorage.setItem(CREDITS_KEY, String(downloadCredits)); } catch {} if (typeof phoneOpt === 'string') { activePhone = cleanPhone(phoneOpt); try { localStorage.setItem(ACTIVE_PHONE_KEY, activePhone); } catch {} } syncAuthUi(); }
+  function syncRequestCodeLink(){ const p = cleanPhone($('phoneInput').value || activePhone); $('btnRequestCodeWa').href = `https://wa.me/${getWaNumber()}?text=${encodeURIComponent(`Hola, ya transferí a Banco Popular (Cta. Corriente 816504716). Mi celular es ${p || 'sin-numero'} y mi sala es ${getRoomId()}. Envíenme mi código de 5 descargas.`)}`; }
+  function syncAuthUi(){ const b = $('lockBadge'); if (downloadCredits > 0) { b.textContent = `Paquete: ${downloadCredits}/${PACK_SIZE}${activePhone ? ' · ' + activePhone : ''}`; b.classList.add('unlocked'); $('btnOpenAuth').textContent = `Restantes: ${downloadCredits}`; } else { b.textContent = 'Paquete 5 CV: Bloqueado'; b.classList.remove('unlocked'); $('btnOpenAuth').textContent = 'Autorizar 5 CV'; } }
+  function authorizeByPhoneAndCode(phone, code){ const p = cleanPhone(phone), c = String(code||'').trim().toUpperCase(); if (p.length < 10) { $('codeStatus').className = 'status err'; $('codeStatus').textContent = 'Escribe un número de celular válido (10 dígitos).'; return false; } const entry = getPhoneCodesMap()[c]; if (!entry || entry.phone !== p || entry.credits <= 0) { $('codeStatus').className = 'status err'; $('codeStatus').textContent = 'Código no válido para ese número o sin descargas restantes.'; return false; } setCredits(entry.credits, p); window.wdlRecordAudit && window.wdlRecordAudit('code_activated', `${p} / ${c}`); $('codeStatus').className = 'status'; $('codeStatus').textContent = `Activado para ${p}: ${entry.credits} descargas.`; return true; }
+  function requirePack5Authorization(action){ if (downloadCredits > 0) { action(); return; } pendingDownloadAction = action; $('codeStatus').textContent = ''; $('codeStatus').className = 'status'; $('codeInput').value = ''; syncRequestCodeLink(); $('authModal').classList.add('open'); }
+  function consumeCreditAndRun(action){ requirePack5Authorization(() => { const next = Math.max(0, downloadCredits - 1); setCredits(next); window.wdlRecordAudit && window.wdlRecordAudit('download_cv', `restantes=${next}`); action(); }); }
+
+  async function verifyPaymentRef(ref){
+    const cleanRef = String(ref || '').trim(), verifyUrl = getVerifyUrl();
+    if (!cleanRef || !verifyUrl || !/^https:\/\//i.test(verifyUrl)) return false;
+    try { const res = await fetch(`${verifyUrl}?ref=${encodeURIComponent(cleanRef)}`, { cache: 'no-store' }); if (!res.ok) return false; const data = await res.json(); if (data && data.paid === true) { const credits = Number(data.credits) > 0 ? Number(data.credits) : PACK_SIZE; setCredits(credits, data.phone || activePhone); $('codeStatus').className = 'status'; $('codeStatus').textContent = `Pago confirmado (${cleanRef}). Se activaron ${credits} descargas.`; return true; } } catch {}
+    return false;
+  }
+
+  $('btnAutoPay').onclick = () => { const payUrl = getPaymentLink(), phone = cleanPhone($('phoneInput').value || activePhone), ref = `WDL-${Date.now().toString(36).toUpperCase()}-${getRoomId().slice(-6)}`; try { localStorage.setItem(PENDING_REF_KEY, ref); } catch {} if (!payUrl || !/^https:\/\//i.test(payUrl)) { $('codeStatus').className = 'status err'; $('codeStatus').textContent = 'Configura tu enlace de cobro automático en "Ajustes privados (PIN)" o usa transferencia/WhatsApp.'; return; } const sep = payUrl.includes('?') ? '&' : '?'; window.open(`${payUrl}${sep}client_reference_id=${encodeURIComponent(ref)}&phone=${encodeURIComponent(phone)}`, '_blank', 'noopener'); $('codeStatus').className = 'status'; $('codeStatus').textContent = `Pago abierto (Ref: ${ref}). Al terminar, toca "Verificar pago".`; };
+  $('btnVerifyAutoPay').onclick = async () => { const params = new URLSearchParams(location.search); const ref = params.get('paid_ref') || params.get('session_id') || (()=>{ try { return localStorage.getItem(PENDING_REF_KEY)||''; } catch { return ''; } })(); if (!ref) { $('codeStatus').className = 'status err'; $('codeStatus').textContent = 'No hay referencia de pago pendiente en esta sala.'; return; } const ok = await verifyPaymentRef(ref); if (!ok) { $('codeStatus').className = 'status err'; $('codeStatus').textContent = 'No se pudo confirmar automáticamente.'; } };
+  $('phoneInput').addEventListener('input', syncRequestCodeLink);
+  $('btnCopyBank').onclick = () => { const acc = ($('bankAccText')?.textContent || '816504716').trim(); navigator.clipboard?.writeText(acc).then(() => { $('codeStatus').className = 'status'; $('codeStatus').textContent = `Cuenta corriente copiada: ${acc}`; }); };
+  function closeAuth(){ $('authModal').classList.remove('open'); $('adminBox').style.display = 'none'; }
+  $('btnOpenAuth').onclick = () => { pendingDownloadAction = null; $('codeStatus').textContent = ''; syncRequestCodeLink(); $('authModal').classList.add('open'); };
+  $('authClose').onclick = closeAuth; $('authCancel').onclick = closeAuth; $('authModal').onclick = e => { if (e.target === $('authModal')) closeAuth(); };
+  $('btnAuthorizePack').onclick = () => { if (!authorizeByPhoneAndCode($('phoneInput').value, $('codeInput').value)) return; setTimeout(() => { closeAuth(); if (pendingDownloadAction) { const fn = pendingDownloadAction; pendingDownloadAction = null; consumeCreditAndRun(fn); } }, 250); };
+
+  const AUDIT_KEY = 'wdl_cv_audit_log_v1', ADMIN_PIN_KEY = 'wdl_cv_admin_pin_v1';
+  let adminUnlocked = false;
+  function readAudit(){ try { return JSON.parse(localStorage.getItem(AUDIT_KEY)||'[]'); } catch { return []; } }
+  function recordUsage(eventType, detail=''){ const entry = { at:new Date().toISOString(), event:eventType, room:getRoomId(), detail }; const list = readAudit(); list.unshift(entry); try { localStorage.setItem(AUDIT_KEY, JSON.stringify(list.slice(0,300))); } catch {} }
+  window.wdlRecordAudit = recordUsage; recordUsage('open_app');
+
+  function refreshAdminCodes(){ const map = getPhoneCodesMap(); const lines = Object.entries(map).map(([k,v]) => `${k} → ${v.phone} (${v.credits} CV)`); const logs = readAudit().slice(0, 20).map(x => `${x.at.slice(0,19).replace('T',' ')} | ${x.event} | sala=${x.room}${x.detail?' | '+x.detail:''}`); $('adminCodeList').textContent = (lines.length ? lines.join('\n') : 'Sin códigos emitidos aún.') + '\n\n--- USO ---\n' + (logs.length ? logs.join('\n') : 'Sin registros aún.'); }
+  function openAdminBox(){ if (!adminUnlocked) { let savedPin = localStorage.getItem(ADMIN_PIN_KEY); if (!savedPin) { savedPin = (prompt('Crea tu PIN privado (4+ dígitos):') || '').trim(); if (savedPin.length < 4) return; localStorage.setItem(ADMIN_PIN_KEY, savedPin); } const entered = (prompt('PIN de administrador:') || '').trim(); if (entered !== savedPin) { alert('PIN incorrecto.'); return; } adminUnlocked = true; } $('adminBox').style.display = 'flex'; $('waCfg').value = getWaNumber(); $('payLinkCfg').value = getPaymentLink(); $('verifyUrlCfg').value = getVerifyUrl(); refreshAdminCodes(); }
+  $('btnToggleAdmin').onclick = () => { $('adminBox').style.display = $('adminBox').style.display === 'flex' ? 'none' : 'flex'; if ($('adminBox').style.display === 'flex') openAdminBox(); };
+  $('brandLogo').onclick = () => { $('authModal').classList.add('open'); openAdminBox(); };
+  $('waCfg').oninput = () => { try { localStorage.setItem(WA_KEY, $('waCfg').value.replace(/\D/g,'')); syncRequestCodeLink(); } catch {} };
+  $('payLinkCfg').oninput = () => { try { localStorage.setItem(PAYMENT_LINK_KEY, $('payLinkCfg').value.trim()); } catch {} };
+  $('verifyUrlCfg').oninput = () => { try { localStorage.setItem(VERIFY_URL_KEY, $('verifyUrlCfg').value.trim()); } catch {} };
+  $('btnGenPhoneCode').onclick = () => { const p = cleanPhone($('adminPhoneInput').value); const code = issueCodeForPhone(p); if (!code) { alert('Escribe un celular válido de 10 dígitos.'); return; } lastIssued = { phone: p, code }; refreshAdminCodes(); $('msgLine').textContent = `Código ${code} generado para ${p} (5 CV).`; };
+  $('btnCopyReceipt').onclick = () => { if (!lastIssued.code) { alert('Primero genera un código.'); return; } navigator.clipboard?.writeText(`Pago recibido — WDL CV\nCelular: ${lastIssued.phone}\nCódigo (5 descargas): ${lastIssued.code}`).then(() => { $('msgLine').textContent = `Mensaje copiado (${lastIssued.code}).`; }); };
+  $('btnResetRoomCredits').onclick = () => { setCredits(0); $('msgLine').textContent = 'Créditos de la sala reseteados a 0.'; };
+
+  /* ========== CV 120 PLANTILLAS ========== */
+  function makeDefaultPhoto(){ const c=document.createElement('canvas');c.width=240;c.height=240;const ctx=c.getContext('2d');ctx.fillStyle='#334155';ctx.fillRect(0,0,240,240);ctx.fillStyle='#cbd5e1';ctx.beginPath();ctx.arc(120,90,42,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(120,202,72,48,0,0,Math.PI*2);ctx.fill();return c.toDataURL('image/jpeg',0.88); }
+  const DEFAULT_PHOTO = makeDefaultPhoto(); let photo = DEFAULT_PHOTO; $('photoThumb').src = photo;
+  const BASES = ['Pizarra Nórdica','Teal Clínico','Carbón WDL','Azul Marino','Borgoña Sobrio','Bosque Profundo','Grafito Clásico','Bronce Editorial','Índigo Académico','Pizarra Cálida','Acero Ejecutivo','Cobre Sobrio','Oliva Institucional','Ciruela Calmado','Arena Clásico','Obsidiana Limpio','Esmeralda Médico','Cobalto Directivo','Terracota Suave','Cromo Editorial'];
+  const PALETTES = [['#1e293b','#0f172a'],['#0f766e','#134e4a'],['#b45309','#18181b'],['#1d4ed8','#0f172a'],['#881337','#2a0c16'],['#166534','#0c2918'],['#334155','#1e293b'],['#92400e','#271a10'],['#3730a3','#1e1b4b'],['#78350f','#292524'],['#0369a1','#082f49'],['#c2410c','#431407'],['#4d7c0f','#1a2e05'],['#6d28d9','#2e1065'],['#a16207','#422006'],['#374151','#111827'],['#047857','#064e3b'],['#2563eb','#172554'],['#9f1239','#4c0519'],['#0e7490','#164e63']];
+  const LAYOUTS = ['sidebar','top','editorial','split','classic','exec'];
+  const TEMPLATES = Array.from({length:120},(_,i)=>({num:i+1,name:`${BASES[i%BASES.length]}${i>=20?` · Ed. ${Math.floor(i/20)+1}`:''}`,primary:PALETTES[i%PALETTES.length][0],dark:PALETTES[i%PALETTES.length][1],layout:LAYOUTS[Math.floor(i/20)%LAYOUTS.length]}));
+  let activeIdx = 0;
+  function layoutLabel(l){ return {sidebar:'Lateral izq.',top:'Cabecera',editorial:'Lateral der.',split:'Doble col.',classic:'Clásico',exec:'Ejecutivo'}[l]||l; }
+  const FIELDS = ['fName','fRole','fContact','fLoc','fSummary','fExp','fEdu','fSkills','fileName'];
+  function saveDraft(){ try{ const d={activeIdx,photo}; FIELDS.forEach(id=>d[id]=$(id).value); localStorage.setItem(STORAGE_KEY,JSON.stringify(d)); }catch{} }
+  function loadDraft(){ try{ const raw=localStorage.getItem(STORAGE_KEY); if(!raw)return; const d=JSON.parse(raw); FIELDS.forEach(id=>{if(typeof d[id]==='string')$(id).value=d[id];}); if(typeof d.activeIdx==='number'&&TEMPLATES[d.activeIdx])activeIdx=d.activeIdx; if(typeof d.photo==='string'&&d.photo.startsWith('data:image/')){photo=d.photo;$('photoThumb').src=photo;} }catch{} }
+  function clearDraft(){ FIELDS.forEach(id=>$(id).value=id==='fileName'?'Curriculum_Vitae':''); photo=DEFAULT_PHOTO;$('photoThumb').src=photo;$('photoInput').value=''; activeIdx=0; try{localStorage.removeItem(STORAGE_KEY);}catch{} renderCards();renderSheet(); }
+  function renderCards(){ const q=$('styleFilter').value.trim().toLowerCase(),lf=$('layoutFilter').value; $('stylesGrid').innerHTML=TEMPLATES.map((t,i)=>{const lbl=`${String(t.num).padStart(3,'0')} · ${t.name}`;if((lf!=='all'&&t.layout!==lf)||(q&&!lbl.toLowerCase().includes(q)&&!t.layout.includes(q)))return '';return `<button type="button" class="style-card ${i===activeIdx?'active':''}" data-i="${i}"><span class="style-swatches"><i style="background:${t.dark}"></i><i style="background:${t.primary}"></i></span><strong>${esc(lbl)}</strong><small>${layoutLabel(t.layout)}</small></button>`;}).join(''); $('stylesGrid').querySelectorAll('.style-card').forEach(b=>b.onclick=()=>{activeIdx=+b.dataset.i;saveDraft();renderCards();renderSheet();}); }
+  function renderSheet(){
+    const t=TEMPLATES[activeIdx]; $('activeStyleLabel').textContent=`${String(t.num).padStart(3,'0')} · ${t.name} (${layoutLabel(t.layout)})`;
+    const name=esc($('fName').value.trim()||'Tu Nombre Completo'),role=esc($('fRole').value.trim()||'Cargo o Especialidad'),contact=esc($('fContact').value.trim()||'correo@ejemplo.com · 000-000-0000'),loc=esc($('fLoc').value.trim()||'Ciudad, País'),summary=esc($('fSummary').value.trim()||'Escribe aquí tu perfil profesional o díctalo por voz.');
+    const li=id=>{const a=$(id).value.split('\n').map(s=>s.trim()).filter(Boolean);return(a.length?a:['Completa este apartado']).map(s=>`<li>${esc(s)}</li>`).join('');};
+    const exp=li('fExp'),edu=li('fEdu'),skills=li('fSkills'),av=`<img class="cv-avatar" src="${photo}" width="98" height="98" alt="Foto">`;
+    const main=`<span class="cv-tag" style="color:${t.dark}">CV ${String(t.num).padStart(3,'0')}</span><h1 class="cv-name">${name}</h1><div class="cv-role" style="color:${t.primary}">${role}</div><div class="cv-sec" style="color:${t.primary}"><h3 style="color:${t.dark}">Perfil profesional</h3><p style="color:#1e293b">${summary}</p></div><div class="cv-sec" style="color:${t.primary}"><h3 style="color:${t.dark}">Experiencia</h3><ul style="color:#1e293b">${exp}</ul></div><div class="cv-sec" style="color:${t.primary}"><h3 style="color:${t.dark}">Formación</h3><ul style="color:#1e293b">${edu}</ul></div>`;
+    const side=`${av}<div><h4>Contacto</h4><p>${contact}</p><p>${loc}</p></div><div><h4>Competencias</h4><ul>${skills}</ul></div>`;
+    const sh=$('sheet');
+    if(t.layout==='top')sh.innerHTML=`<div class="cv-top"><div class="cv-banner" style="background:${t.dark};color:#fff;border-bottom:4px solid ${t.primary}">${av}<div><h1 class="cv-name" style="color:#fff">${name}</h1><div class="cv-role" style="color:#fde68a;margin:2px 0">${role}</div><div style="font-size:9.3pt;opacity:.9">${contact} · ${loc}</div></div></div><div class="cv-top-body"><div>${main}</div><div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px"><div class="cv-sec" style="margin-top:0"><h3 style="color:${t.dark};border-color:${t.primary}">Competencias</h3><ul>${skills}</ul></div></div></div></div>`;
+    else if(t.layout==='editorial')sh.innerHTML=`<div class="cv-editorial"><main class="cv-main">${main}</main><aside class="cv-aside" style="background:${t.dark};color:#f1f5f9;border-left:4px solid ${t.primary}">${side}</aside></div>`;
+    else if(t.layout==='split')sh.innerHTML=`<div class="cv-split"><main class="cv-main" style="border-top:6px solid ${t.dark}">${main}</main><aside class="cv-main" style="background:#f8fafc;border-top:6px solid ${t.primary}"><div style="display:flex;align-items:center;gap:12px">${av}<div><strong>${contact}</strong><div style="font-size:9.5pt;color:#475569">${loc}</div></div></div><div class="cv-sec"><h3 style="color:${t.dark};border-color:${t.primary}">Competencias</h3><ul>${skills}</ul></div></aside></div>`;
+    else if(t.layout==='classic')sh.innerHTML=`<div class="cv-classic" style="border-top:6px solid ${t.dark}"><div style="display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:2px solid ${t.primary};padding-bottom:12px"><div><h1 class="cv-name">${name}</h1><div class="cv-role" style="color:${t.primary};margin:3px 0">${role}</div><div style="font-size:9.5pt;color:#475569">${contact} · ${loc}</div></div>${av}</div>${main}<div class="cv-sec"><h3 style="color:${t.dark};border-color:${t.primary}">Competencias</h3><ul>${skills}</ul></div></div>`;
+    else if(t.layout==='exec')sh.innerHTML=`<div class="cv-exec"><aside class="cv-aside" style="background:${t.primary};color:#fff;border-right:5px solid ${t.dark}">${side}</aside><main class="cv-main" style="border-top:8px solid ${t.dark}">${main}</main></div>`;
+    else sh.innerHTML=`<div class="cv-sidebar"><aside class="cv-aside" style="background:${t.dark};color:#f1f5f9;border-right:4px solid ${t.primary}">${side}</aside><main class="cv-main">${main}</main></div>`;
+  }
+
+  $('btnShareClean').onclick=()=>{const id='inv_'+Math.random().toString(36).slice(2,10);const u=`${location.origin}${location.pathname}?limpio=1#sala=${id}`;navigator.clipboard?.writeText(u).then(()=>{$('msgLine').textContent='Link limpio copiado.';});};
+  $('btnNewDraft').onclick=clearDraft;
+
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,listening=false;
+  function applyVoiceTranscript(raw){const text=String(raw||'').trim();if(!text)return;const lower=text.toLowerCase();let targetId=$('voiceTarget').value,payload=text;const rules=[['perfil:','fSummary'],['experiencia:','fExp'],['formación:','fEdu'],['formacion:','fEdu'],['competencias:','fSkills'],['cargo:','fRole'],['nombre:','fName']];for(const[p,id]of rules){if(lower.startsWith(p)){targetId=id;payload=text.slice(p.length).trim();break;}}const el=$(targetId);if(!el)return;el.value=el.tagName==='TEXTAREA'?(el.value.trim()?el.value.trim()+(targetId==='fSummary'?' ':'\n')+payload:payload):payload;saveDraft();renderSheet();$('voiceStatus').textContent=`Añadido por voz: "${payload}"`;}
+  $('btnVoice').onclick=()=>{if(!SR){$('voiceStatus').textContent='Dictado no disponible.';return;}if(listening&&rec){rec.stop();return;}rec=new SR();rec.lang='es-DO';rec.onstart=()=>{listening=true;$('btnVoice').classList.add('rec');$('btnVoice').textContent='Detener';$('voiceStatus').className='voice-status live';$('voiceStatus').textContent='Escuchando...';};rec.onresult=e=>applyVoiceTranscript(e.results?.[0]?.[0]?.transcript||'');rec.onerror=()=>{$('voiceStatus').className='voice-status';$('voiceStatus').textContent='Sin audio.';};rec.onend=()=>{listening=false;$('btnVoice').classList.remove('rec');$('btnVoice').textContent='Hablar';$('voiceStatus').className='voice-status';};rec.start();};
+
+  function downloadBlob(name,ext,blob){const safe=(name||'Archivo').replace(/[^\w\-áéíóúñÁÉÍÓÚÑ ]+/g,'_')+ext;const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=safe;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2500);$('msgLine').textContent=`Descargado: ${safe}`;}
+  function buildDocBodyFragment(){const t=TEMPLATES[activeIdx];const c=$('sheet').cloneNode(true);c.querySelectorAll('img').forEach(img=>{img.src=photo;img.width=96;img.height=96;});return `<style>.cv-sidebar,.cv-editorial,.cv-split,.cv-exec{display:table;width:100%;border-collapse:collapse}.cv-aside{display:table-cell;width:30%;background:${t.dark};color:#f1f5f9;padding:18px;vertical-align:top}.cv-main{display:table-cell;width:70%;background:#ffffff;color:#18202c;padding:20px;vertical-align:top}.cv-banner{background:${t.dark};color:#ffffff;padding:18px;border-bottom:4px solid ${t.primary}}.cv-avatar{width:96px;height:96px;border-radius:50%;display:block;margin:0 auto 10px}.cv-name{font-size:20pt;margin:0;font-weight:700}.cv-role{color:${t.primary};font-weight:700;margin:4px 0 12px}.cv-sec h3{color:${t.dark};border-bottom:2px solid ${t.primary};font-size:11pt;text-transform:uppercase;padding-bottom:3px}.cv-aside h4{color:#ffffff;border-bottom:1px solid rgba(255,255,255,.35);font-size:10pt;text-transform:uppercase}</style>${c.innerHTML}`;}
+  function buildDocHtml(){return `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family:Calibri,Arial,sans-serif;color:#18202c;margin:0;padding:16px">${buildDocBodyFragment()}</body></html>`;}
+  function wrapLines(ctx,text,maxW){const w=String(text||'').split(/\s+/).filter(Boolean),l=[];let cur='';for(const x of w){const t=cur?cur+' '+x:x;if(ctx.measureText(t).width>maxW&&cur){l.push(cur);cur=x;}else cur=t;}if(cur)l.push(cur);return l;}
+  function dataUrlToBytes(u){const b=atob((u.split(',')[1]||''));const out=new Uint8Array(b.length);for(let i=0;i<b.length;i++)out[i]=b.charCodeAt(i);return out;}
+  function buildPdfWithJpeg(j,w,h,pw,ph){const enc=new TextEncoder(),parts=[];let pos=0;const off=[0];const push=c=>{const b=typeof c==='string'?enc.encode(c):c;parts.push(b);pos+=b.length;};const obj=(id,hd,bd)=>{off[id]=pos;push(`${id} 0 obj\n${hd}\n`);if(bd)push(bd);push('\nendobj\n');};const st=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;push('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);off[4]=pos;push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>\nstream\n`);push(j);push('\nendstream\nendobj\n');obj(5,`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);const xr=pos;push(`xref\n0 6\n0000000000 65535 f \n`);for(let i=1;i<=5;i++)push(String(off[i]).padStart(10,'0')+' 00000 n \n');push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts,{type:'application/pdf'});}
+  function renderPdfCanvas(avatarImg){
+    const t=TEMPLATES[activeIdx],W=1240,H=1754,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d'),sh=$('sheet');
+    const name=(sh.querySelector('.cv-name')?.innerText||$('fName').value||'Tu Nombre').trim(),role=(sh.querySelector('.cv-role')?.innerText||$('fRole').value||'').trim(),contact=$('fContact').value.trim(),loc=$('fLoc').value.trim(),summary=$('fSummary').value.trim();
+    const exp=$('fExp').value.split('\n').map(s=>s.trim()).filter(Boolean),edu=$('fEdu').value.split('\n').map(s=>s.trim()).filter(Boolean),skills=$('fSkills').value.split('\n').map(s=>s.trim()).filter(Boolean);
+    const drawAvatar=(cx,cy,r)=>{ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();try{ctx.drawImage(avatarImg,cx-r,cy-r,r*2,r*2);}catch{}ctx.restore();ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=5;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();};
+    const drawMain=(x,y,w)=>{ctx.fillStyle='#0f172a';ctx.font='bold 46px sans-serif';ctx.fillText(name,x,y);y+=44;ctx.fillStyle=t.primary;ctx.font='bold 24px sans-serif';ctx.fillText(role,x,y);y+=46;const sec=(ti,it)=>{ctx.fillStyle=t.dark;ctx.font='bold 21px sans-serif';ctx.fillText(ti.toUpperCase(),x,y);y+=10;ctx.strokeStyle=t.primary;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y);ctx.stroke();y+=30;ctx.fillStyle='#1e293b';ctx.font='20px sans-serif';const list=Array.isArray(it)?it.map(s=>'• '+s):[it];for(const k of list){for(const l of wrapLines(ctx,k,w)){ctx.fillText(l,x,y);y+=30;}y+=8;}y+=14;};sec('Perfil profesional',summary);sec('Experiencia',exp);sec('Formación',edu);};
+    const drawSide=(x,y,w)=>{ctx.fillStyle='#ffffff';ctx.font='bold 19px sans-serif';ctx.fillText('CONTACTO',x,y);y+=30;ctx.fillStyle='#e2e8f0';ctx.font='18px sans-serif';for(const l of [...wrapLines(ctx,contact,w),...wrapLines(ctx,loc,w)]){ctx.fillText(l,x,y);y+=26;}y+=24;ctx.fillStyle='#ffffff';ctx.font='bold 19px sans-serif';ctx.fillText('COMPETENCIAS',x,y);y+=30;ctx.fillStyle='#e2e8f0';ctx.font='18px sans-serif';for(const s of skills){for(const l of wrapLines(ctx,'• '+s,w)){ctx.fillText(l,x,y);y+=26;}}};
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);const sideW=360;
+    if(t.layout==='editorial'){ctx.fillStyle=t.dark;ctx.fillRect(W-sideW,0,sideW,H);ctx.fillStyle=t.primary;ctx.fillRect(W-sideW-8,0,8,H);drawAvatar(W-sideW/2,160,92);drawSide(W-sideW+36,300,sideW-72);drawMain(60,110,W-sideW-130);}
+    else if(t.layout==='top'){ctx.fillStyle=t.dark;ctx.fillRect(0,0,W,250);ctx.fillStyle=t.primary;ctx.fillRect(0,250,W,10);drawAvatar(145,125,78);ctx.fillStyle='#fff';ctx.font='bold 42px sans-serif';ctx.fillText(name,260,108);ctx.fillStyle='#fde68a';ctx.font='bold 22px sans-serif';ctx.fillText(role,260,148);ctx.fillStyle='#e2e8f0';ctx.font='19px sans-serif';ctx.fillText(`${contact} · ${loc}`,260,186);drawMain(60,325,W-sideW-70);ctx.fillStyle='#f8fafc';ctx.fillRect(W-sideW,285,sideW-40,420);ctx.fillStyle=t.dark;ctx.font='bold 20px sans-serif';ctx.fillText('COMPETENCIAS',W-sideW+24,330);ctx.fillStyle='#1e293b';ctx.font='18px sans-serif';let sy=370;for(const s of skills){for(const l of wrapLines(ctx,'• '+s,sideW-84)){ctx.fillText(l,W-sideW+24,sy);sy+=28;}}}
+    else if(t.layout==='exec'){ctx.fillStyle=t.primary;ctx.fillRect(0,0,sideW,H);ctx.fillStyle=t.dark;ctx.fillRect(sideW,0,10,H);ctx.fillRect(sideW,0,W-sideW,18);drawAvatar(sideW/2,160,92);drawSide(36,300,sideW-72);drawMain(sideW+56,118,W-sideW-110);}
+    else{ctx.fillStyle=t.dark;ctx.fillRect(0,0,sideW,H);ctx.fillStyle=t.primary;ctx.fillRect(sideW,0,8,H);drawAvatar(sideW/2,160,92);drawSide(36,300,sideW-72);drawMain(sideW+56,110,W-sideW-110);}
+    return canvas;
+  }
+  function loadPhotoImage(){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r($('photoThumb'));i.src=photo;});}
+  function downloadDocNow(){downloadBlob($('fileName').value,'.doc',new Blob(['\ufeff',buildDocHtml()],{type:'application/msword'}));}
+  async function downloadPdfNow(){const i=await loadPhotoImage();const c=renderPdfCanvas(i);downloadBlob($('fileName').value,'.pdf',buildPdfWithJpeg(dataUrlToBytes(c.toDataURL('image/jpeg',0.9)),c.width,c.height,612,792));}
+
+  async function openPreview(mode){const body=$('modalBody');if(mode==='doc'){$('modalTitle').textContent='Vista previa · Currículum editable (.DOC)';body.innerHTML=`<div class="modal-doc-box">${buildDocBodyFragment()}</div>`;}else{$('modalTitle').textContent='Vista previa · PDF profesional con foto';body.innerHTML='<small style="color:var(--muted)">Generando vista previa...</small>';const i=await loadPhotoImage();const c=renderPdfCanvas(i);body.innerHTML=`<img src="${c.toDataURL('image/jpeg',0.92)}" alt="Vista previa PDF">`;} $('previewModal').classList.add('open');}
+  const closePreview=()=>$('previewModal').classList.remove('open');
+  $('modalClose').onclick=closePreview;$('modalCancel').onclick=closePreview;$('previewModal').onclick=e=>{if(e.target===$('previewModal'))closePreview();};
+  $('modalDoc').onclick=()=>consumeCreditAndRun(()=>{downloadDocNow();closePreview();});
+  $('modalPdf').onclick=()=>consumeCreditAndRun(async()=>{await downloadPdfNow();closePreview();});
+  $('btnPreviewDoc').onclick=()=>openPreview('doc');$('btnPreviewPdf').onclick=()=>openPreview('pdf');
+  $('btnFooterPreview').onclick=()=>openPreview('pdf');$('btnFooterDoc').onclick=()=>consumeCreditAndRun(downloadDocNow);$('btnFooterPdf').onclick=()=>consumeCreditAndRun(downloadPdfNow);
+
+  /* ========== NAVEGACIÓN ========== */
+  function showTab(which){
+    const map = { cv: ['tabCv','cvView'], design: ['tabDesign','designView'], ppt: ['tabPpt','pptView'], docs: ['tabDocs','docsView'], radio: ['tabRadio','radioView'] };
+    Object.entries(map).forEach(([k,[tId,vId]]) => { $(tId).classList.toggle('active', k === which); $(vId).classList.toggle('active', k === which); });
+    if (which === 'radio') loadStations({tag:'salsa'});
+    if (which === 'design') renderDesign();
+    if (which === 'ppt') renderPpt();
+    if (which === 'docs') updateDocStats();
+  }
+  $('tabCv').onclick = () => showTab('cv');
+  $('tabDesign').onclick = () => showTab('design');
+  $('tabPpt').onclick = () => showTab('ppt');
+  $('tabDocs').onclick = () => showTab('docs');
+  $('tabRadio').onclick = () => showTab('radio');
+
+  $('photoInput').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=240;c.height=240;const ctx=c.getContext('2d'),s=Math.min(img.width,img.height);ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,240,240);photo=c.toDataURL('image/jpeg',0.88);$('photoThumb').src=photo;saveDraft();renderSheet();};img.src=r.result;};r.readAsDataURL(f);};
+  $('photoReset').onclick=()=>{photo=DEFAULT_PHOTO;$('photoThumb').src=photo;$('photoInput').value='';saveDraft();renderSheet();};
+  FIELDS.forEach(id=>$(id).addEventListener('input',()=>{saveDraft();renderSheet();}));
+  $('styleFilter').oninput=renderCards;$('layoutFilter').onchange=renderCards;$('btnReapply').onclick=renderSheet;
+  $('btnCopy').onclick=()=>navigator.clipboard?.writeText($('sheet').innerText||'').then(()=>{$('msgLine').textContent='Texto copiado.';});
+
+  /* ========== BROCHURE / FLYER / PÓSTER ========== */
+  const DS_PALETTES = [
+    { name: 'Negro & Oro WDL', bg: '#0e1217', primary: '#c89d66', dark: '#151b23', soft: '#f8f5ef' },
+    { name: 'Azul Corporativo', bg: '#0f172a', primary: '#2563eb', dark: '#1e3a8a', soft: '#eff6ff' },
+    { name: 'Clínico Esmeralda', bg: '#064e3b', primary: '#10b981', dark: '#047857', soft: '#ecfdf5' },
+    { name: 'Rojo Promoción', bg: '#450a0a', primary: '#dc2626', dark: '#991b1b', soft: '#fef2f2' },
+    { name: 'Violeta Creativo', bg: '#2e1065', primary: '#8b5cf6', dark: '#5b21b6', soft: '#f5f3ff' },
+    { name: 'Naranja Impacto', bg: '#431407', primary: '#f97316', dark: '#c2410c', soft: '#fff7ed' }
+  ];
+  let dsType = 'brochure', dsPalIdx = 0;
+  const DS_FIELDS = ['dsBrand','dsTitle','dsSub','dsDesc','dsPoints','dsCta','dsDate','dsContact'];
+  function makeDefaultDsImg(){ const c=document.createElement('canvas');c.width=400;c.height=240;const ctx=c.getContext('2d');const g=ctx.createLinearGradient(0,0,400,240);g.addColorStop(0,'#151b23');g.addColorStop(1,'#c89d66');ctx.fillStyle=g;ctx.fillRect(0,0,400,240);ctx.fillStyle='#ffffff';ctx.font='800 54px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('WDL',200,120);return c.toDataURL('image/png'); }
+  let dsImage = makeDefaultDsImg(); $('dsImgThumb').src = dsImage;
+  function renderDsPalettes(){ $('dsPalettesGrid').innerHTML = DS_PALETTES.map((p,i)=>`<button type="button" class="style-card ${i===dsPalIdx?'active':''}" data-p="${i}"><span class="style-swatches"><i style="background:${p.bg}"></i><i style="background:${p.primary}"></i><i style="background:${p.dark}"></i></span><strong>${esc(p.name)}</strong></button>`).join(''); $('dsPalettesGrid').querySelectorAll('.style-card').forEach(b=>b.onclick=()=>{dsPalIdx=+b.dataset.p;renderDsPalettes();renderDesign();}); }
+  function renderDesign(){
+    const p = DS_PALETTES[dsPalIdx], brand = esc($('dsBrand').value.trim()||'MARCA'), title = esc($('dsTitle').value.trim()||'Título Principal'), sub = esc($('dsSub').value.trim()||''), desc = esc($('dsDesc').value.trim()||''), pts = $('dsPoints').value.split('\n').map(s=>s.trim()).filter(Boolean), ptsHtml = (pts.length?pts:['Agrega puntos clave']).map(s=>`<li>${esc(s)}</li>`).join(''), cta = esc($('dsCta').value.trim()||'¡Contáctanos!'), date = esc($('dsDate').value.trim()||''), contact = esc($('dsContact').value.trim()||''), imgHtml = dsImage ? `<img class="ds-hero-img" src="${dsImage}" alt="Imagen">` : '';
+    const labels = { brochure: 'Brochure (Tríptico)', flyer: 'Flyer (Volante)', poster: 'Póster (Cartel)' };
+    $('dsActiveLabel').textContent = `${labels[dsType]} · ${p.name}`;
+    const sh = $('dsSheet');
+    if (dsType === 'brochure') sh.innerHTML = `<div class="ds-brochure"><div class="ds-col" style="background:${p.soft}"><span class="ds-badge" style="background:${p.primary};color:#0e1217;align-self:flex-start">${brand}</span><h2 style="margin:6px 0 0;color:${p.dark};font-size:20px">${title}</h2><p style="margin:0;color:${p.primary};font-weight:700;font-size:13px">${sub}</p><p style="margin:4px 0 0;font-size:12.5px;color:#334155">${desc}</p></div><div class="ds-col">${imgHtml}<h3 style="margin:6px 0 2px;color:${p.dark};font-size:14px;border-bottom:2px solid ${p.primary};padding-bottom:4px">¿Qué ofrecemos?</h3><ul class="ds-list" style="color:#1e293b;font-size:12.5px">${ptsHtml}</ul></div><div class="ds-col" style="background:${p.bg};color:#fff;justify-content:space-between"><div><span class="ds-badge" style="background:${p.primary};color:#0e1217">CONTACTO</span><h3 style="margin:12px 0 6px;font-size:18px">¿Listo para empezar?</h3><p style="margin:0;font-size:12.5px;opacity:.9">${date}</p><p style="margin:6px 0 0;font-size:13px;font-weight:700;color:${p.primary}">${contact}</p></div><div class="ds-cta-box" style="background:${p.primary};color:#0e1217">${cta}</div></div></div>`;
+    else if (dsType === 'flyer') sh.innerHTML = `<div class="ds-flyer"><div style="background:${p.bg};color:#fff;padding:28px 26px;border-bottom:6px solid ${p.primary}"><span class="ds-badge" style="background:${p.primary};color:#0e1217">${brand}</span><h1 style="margin:10px 0 6px;font-size:32px">${title}</h1><p style="margin:0;font-size:16px;color:#fde68a;font-weight:600">${sub}</p></div><div style="padding:22px 26px;display:grid;gap:16px;flex:1;background:${p.soft}">${imgHtml}<p style="margin:0;font-size:14px;color:#1e293b">${desc}</p><div style="background:#fff;border-radius:12px;padding:16px;border-left:5px solid ${p.primary}"><h3 style="margin:0 0 8px;color:${p.dark};font-size:14px">Destacados</h3><ul class="ds-list" style="color:#1e293b">${ptsHtml}</ul></div><div class="ds-cta-box" style="background:${p.primary};color:#0e1217;font-size:20px">${cta}</div></div><div style="background:${p.dark};color:#fff;padding:14px 26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px"><span>${date}</span><strong>${contact}</strong></div></div>`;
+    else sh.innerHTML = `<div class="ds-poster" style="background:linear-gradient(160deg,${p.bg} 0%,${p.dark} 65%,${p.primary} 150%)"><div><span class="ds-badge" style="background:${p.primary};color:#0e1217">${brand}</span><h1 style="margin:18px 0 10px;font-size:40px">${title}</h1><p style="margin:0;font-size:18px;color:#fde68a;font-weight:700">${sub}</p></div><div style="margin:16px auto;width:100%;max-width:460px;display:grid;gap:14px">${imgHtml}<p style="margin:0;font-size:14.5px;opacity:.92">${desc}</p><ul class="ds-list" style="text-align:left;background:rgba(0,0,0,.28);padding:14px 18px 14px 32px;border-radius:12px">${ptsHtml}</ul></div><div style="display:grid;gap:10px"><div class="ds-cta-box" style="background:${p.primary};color:#0e1217;font-size:22px;padding:14px">${cta}</div><div style="font-size:13.5px;opacity:.95">${date}${date&&contact?' · ':''}${contact}</div></div></div>`;
+  }
+  function renderDesignCanvas(imgObj){
+    const p=DS_PALETTES[dsPalIdx],brand=$('dsBrand').value.trim()||'MARCA',title=$('dsTitle').value.trim()||'Título Principal',sub=$('dsSub').value.trim()||'',desc=$('dsDesc').value.trim()||'',pts=$('dsPoints').value.split('\n').map(s=>s.trim()).filter(Boolean),cta=$('dsCta').value.trim()||'¡Contáctanos!',date=$('dsDate').value.trim()||'',contact=$('dsContact').value.trim()||'';
+    const canvas=document.createElement('canvas'),isBrochure=dsType==='brochure',W=isBrochure?1600:1080,H=isBrochure?1000:(dsType==='poster'?1520:1350);canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    if(isBrochure){const cw=W/3;ctx.fillStyle=p.soft;ctx.fillRect(0,0,cw,H);ctx.fillStyle='#fff';ctx.fillRect(cw,0,cw,H);ctx.fillStyle=p.bg;ctx.fillRect(cw*2,0,cw,H);ctx.fillStyle=p.primary;drawRoundedRect(ctx,44,60,290,44,22);ctx.fill();ctx.fillStyle='#0e1217';ctx.font='bold 18px sans-serif';ctx.fillText(brand.slice(0,22),62,88);ctx.fillStyle=p.dark;ctx.font='bold 46px sans-serif';let y=175;wrapLines(ctx,title,cw-88).forEach(l=>{ctx.fillText(l,44,y);y+=54;});ctx.fillStyle=p.primary;ctx.font='bold 26px sans-serif';y+=16;wrapLines(ctx,sub,cw-88).forEach(l=>{ctx.fillText(l,44,y);y+=34;});ctx.fillStyle='#334155';ctx.font='23px sans-serif';y+=28;wrapLines(ctx,desc,cw-88).forEach(l=>{ctx.fillText(l,44,y);y+=34;});let y2=60;if(imgObj){ctx.save();drawRoundedRect(ctx,cw+40,y2,cw-80,290,18);ctx.clip();ctx.drawImage(imgObj,cw+40,y2,cw-80,290);ctx.restore();y2+=340;}ctx.fillStyle=p.dark;ctx.font='bold 28px sans-serif';ctx.fillText('¿QUÉ OFRECEMOS?',cw+44,y2);y2+=60;ctx.fillStyle='#1e293b';ctx.font='23px sans-serif';pts.forEach(pt=>{wrapLines(ctx,'• '+pt,cw-88).forEach(l=>{ctx.fillText(l,cw+44,y2);y2+=34;});y2+=10;});ctx.fillStyle=p.primary;drawRoundedRect(ctx,cw*2+44,H-140,cw-88,84,18);ctx.fill();ctx.fillStyle='#0e1217';ctx.font='bold 34px sans-serif';ctx.textAlign='center';ctx.fillText(cta,cw*2.5,H-86);ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='bold 26px sans-serif';ctx.fillText(contact,cw*2+44,240);}
+    else if(dsType==='flyer'){ctx.fillStyle=p.soft;ctx.fillRect(0,0,W,H);ctx.fillStyle=p.bg;ctx.fillRect(0,0,W,310);ctx.fillStyle=p.primary;ctx.fillRect(0,310,W,12);ctx.fillStyle='#fff';ctx.font='bold 62px sans-serif';ctx.fillText(title,64,170);ctx.fillStyle='#fde68a';ctx.font='bold 28px sans-serif';ctx.fillText(sub,64,260);let cy=365;if(imgObj){ctx.save();drawRoundedRect(ctx,64,cy,W-128,320,20);ctx.clip();ctx.drawImage(imgObj,64,cy,W-128,320);ctx.restore();cy+=365;}ctx.fillStyle='#1e293b';ctx.font='27px sans-serif';wrapLines(ctx,desc,W-128).forEach(l=>{ctx.fillText(l,64,cy);cy+=38;});ctx.fillStyle=p.primary;drawRoundedRect(ctx,64,H-205,W-128,86,18);ctx.fill();ctx.fillStyle='#0e1217';ctx.font='bold 38px sans-serif';ctx.textAlign='center';ctx.fillText(cta,W/2,H-150);ctx.textAlign='left';ctx.fillStyle=p.dark;ctx.fillRect(0,H-90,W,90);ctx.fillStyle='#fff';ctx.font='bold 25px sans-serif';ctx.fillText(`${date} · ${contact}`,64,H-36);}
+    else{const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,p.bg);g.addColorStop(1,p.primary);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 78px sans-serif';ctx.fillText(title,W/2,220);ctx.fillStyle='#fde68a';ctx.font='bold 32px sans-serif';ctx.fillText(sub,W/2,290);if(imgObj){ctx.save();drawRoundedRect(ctx,130,340,W-260,390,24);ctx.clip();ctx.drawImage(imgObj,130,340,W-260,390);ctx.restore();}ctx.fillStyle=p.primary;drawRoundedRect(ctx,130,H-195,W-260,92,20);ctx.fill();ctx.fillStyle='#0e1217';ctx.font='bold 42px sans-serif';ctx.fillText(cta,W/2,H-135);ctx.textAlign='left';}
+    return canvas;
+  }
+  function loadDsImage(){ return new Promise(r => { if (!dsImage) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = dsImage; }); }
+  $('dsTypeChips').querySelectorAll('.chip').forEach(c => c.onclick = () => { $('dsTypeChips').querySelectorAll('.chip').forEach(x => x.classList.remove('on')); c.classList.add('on'); dsType = c.dataset.type; renderDesign(); });
+  DS_FIELDS.forEach(id => $(id).addEventListener('input', renderDesign));
+  $('dsImgInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { dsImage = r.result; $('dsImgThumb').src = dsImage; renderDesign(); }; r.readAsDataURL(f); };
+  $('dsImgReset').onclick = () => { dsImage = null; $('dsImgThumb').src = makeDefaultDsImg(); $('dsImgInput').value = ''; renderDesign(); };
+  $('dsBtnCopy').onclick = () => navigator.clipboard?.writeText($('dsSheet').innerText || '').then(() => { $('msgLine').textContent = 'Texto del diseño copiado.'; });
+  $('dsBtnPng').onclick = async () => { const img = await loadDsImage(); const c = renderDesignCanvas(img); c.toBlob(b => b && downloadBlob(`WDL_${dsType}`, '.png', b), 'image/png'); };
+  $('dsBtnPdf').onclick = async () => { const img = await loadDsImage(); const c = renderDesignCanvas(img); const pw = dsType==='brochure'?792:612, ph = dsType==='brochure'?495:(dsType==='poster'?860:765); downloadBlob(`WDL_${dsType}`, '.pdf', buildPdfWithJpeg(dataUrlToBytes(c.toDataURL('image/jpeg',0.92)), c.width, c.height, pw, ph)); };
+
+  /* ========== POWERPOINT (HASTA 50 DIAPOSITIVAS) ========== */
+  const PPT_THEMES = {
+    wdl: { bg: 'linear-gradient(135deg,#0e1217,#1f2937)', accent: '#c89d66', hexBg: '0E1217', hexAcc: 'C89D66' },
+    navy: { bg: 'linear-gradient(135deg,#0f172a,#1e3a8a)', accent: '#60a5fa', hexBg: '0F172A', hexAcc: '60A5FA' },
+    emerald: { bg: 'linear-gradient(135deg,#064e3b,#047857)', accent: '#6ee7b7', hexBg: '064E3B', hexAcc: '6EE7B7' },
+    crimson: { bg: 'linear-gradient(135deg,#450a0a,#991b1b)', accent: '#fca5a5', hexBg: '450A0A', hexAcc: 'FCA5A5' }
+  };
+  let slides = [], pptIdx = 0;
+
+  function buildSlides(){
+    const count = Math.max(1, Math.min(50, parseInt($('pptCount').value, 10) || 10));
+    $('pptCount').value = count;
+    const baseTitle = ($('pptTitle').value.trim() || 'Presentación Ejecutiva');
+    const author = ($('pptAuthor').value.trim() || 'WDL');
+    const lines = $('pptSource').value.split('\n').map(s => s.trim()).filter(Boolean);
+    if (!lines.length) lines.push('Punto clave del proyecto');
+    slides = Array.from({ length: count }, (_, i) => {
+      if (i === 0) return { num: 1, title: baseTitle, sub: 'Portada · Presentación 16:9', bullets: [author, `Total: ${count} diapositivas`, 'Editables en PowerPoint y vista previa'] };
+      const mainLine = lines[(i - 1) % lines.length];
+      const nextLine = lines[i % lines.length];
+      return { num: i + 1, title: `${mainLine} (${i + 1})`, sub: `${baseTitle} · Sección ${Math.ceil(i / 5)}`, bullets: [`Desarrollo principal: ${mainLine}`, `Aplicación práctica y métricas de seguimiento`, `Enlace con siguiente etapa: ${nextLine}`] };
+    });
+    pptIdx = Math.min(pptIdx, slides.length - 1);
+    renderPpt();
+  }
+  function renderPpt(){
+    if (!slides.length) buildSlides();
+    const theme = PPT_THEMES[$('pptTheme').value] || PPT_THEMES.wdl, s = slides[pptIdx];
+    $('pptCounter').textContent = `${pptIdx + 1} / ${slides.length}`;
+    $('pptThumbs').innerHTML = slides.map((x, i) => `<button type="button" class="slide-chip ${i===pptIdx?'active':''}" data-s="${i}">Diap. ${x.num}</button>`).join('');
+    $('pptThumbs').querySelectorAll('.slide-chip').forEach(b => b.onclick = () => { pptIdx = +b.dataset.s; renderPpt(); });
+    const stage = $('pptStage'); stage.style.background = theme.bg;
+    stage.innerHTML = `<div><div class="ppt-top"><span style="color:${theme.accent};font-weight:800">${esc($('pptTitle').value||'WDL PPT')}</span><span>Diapositiva ${s.num} de ${slides.length}</span></div><h2 class="ppt-title">${esc(s.title)}</h2><p class="ppt-sub" style="color:${theme.accent}">${esc(s.sub)}</p><ul class="ppt-bullets">${s.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul></div><div class="ppt-foot"><span>${esc($('pptAuthor').value||'WDL')}</span><span>16:9 · WDL</span></div>`;
+  }
+  function crc32(bytes){ let c = -1; for (let i = 0; i < bytes.length; i++) c = (c >>> 8) ^ CRC_TABLE[(c ^ bytes[i]) & 0xff]; return (c ^ -1) >>> 0; }
+  const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; } return t; })();
+  function buildZipBlob(files){
+    const enc = new TextEncoder(), chunks = [], central = []; let offset = 0;
+    for (const [name, content] of files) {
+      const nb = enc.encode(name), db = typeof content === 'string' ? enc.encode(content) : content, crc = crc32(db);
+      const lh = new Uint8Array(30 + nb.length); const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint32(14, crc, true); lv.setUint32(18, db.length, true); lv.setUint32(22, db.length, true); lv.setUint16(26, nb.length, true); lh.set(nb, 30); chunks.push(lh, db);
+      const ch = new Uint8Array(46 + nb.length); const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint32(16, crc, true); cv.setUint32(20, db.length, true); cv.setUint32(24, db.length, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true); ch.set(nb, 46); central.push(ch); offset += lh.length + db.length;
+    }
+    const cdSize = central.reduce((a, b) => a + b.length, 0);
+    const eocd = new Uint8Array(22); const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+    return new Blob([...chunks, ...central, eocd], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
+  }
+  function xmlEsc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function downloadPptxNow(){
+    if (!slides.length) buildSlides();
+    const theme = PPT_THEMES[$('pptTheme').value] || PPT_THEMES.wdl;
+    const files = [
+      ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>${slides.map((_,i)=>`<Override PartName="/ppt/slides/slide${i+1}.xml" ContentType="application/vnd.openxmlformats-package.presentationml.slide+xml"/>`).join('')}</Types>`],
+      ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>`],
+      ['ppt/presentation.xml', `<?xml version="1.0" encoding="UTF-8"?><p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:sldIdLst>${slides.map((_,i)=>`<p:sldId id="${256+i}" r:id="rId${i+1}"/>`).join('')}</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/></p:presentation>`],
+      ['ppt/_rels/presentation.xml.rels', `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${slides.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${i+1}.xml"/>`).join('')}</Relationships>`]
+    ];
+    slides.forEach((s, i) => {
+      const paras = [s.title, s.sub, ...s.bullets].map((t, idx) => `<a:p><a:r><a:rPr lang="es-DO" sz="${idx===0?3200:idx===1?2000:1800}" b="${idx<2?1:0}"><a:solidFill><a:srgbClr val="${idx===1?theme.hexAcc:'FFFFFF'}"/></a:solidFill></a:rPr><a:t>${xmlEsc(t)}</a:t></a:r></a:p>`).join('');
+      files.push([`ppt/slides/slide${i+1}.xml`, `<?xml version="1.0" encoding="UTF-8"?><p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${theme.hexBg}"/></a:solidFill></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id="2" name="Box"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="600000" y="500000"/><a:ext cx="10900000" cy="5800000"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/>${paras}</p:txBody></p:sp></p:spTree></p:cSld></p:sld>`]);
+    });
+    downloadBlob($('pptTitle').value || 'Presentacion_WDL', '.pptx', buildZipBlob(files));
+  }
+  function downloadEditablePptHtml(){
+    if (!slides.length) buildSlides();
+    const theme = PPT_THEMES[$('pptTheme').value] || PPT_THEMES.wdl;
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial,sans-serif;background:#111;margin:0;padding:20px}.slide{width:960px;height:540px;margin:0 auto 24px;padding:42px;box-sizing:border-box;background:${theme.bg};color:#fff;page-break-after:always;border-radius:8px}h1{font-size:34px;margin:0 0 10px}h3{color:${theme.accent};margin:0 0 18px}li{font-size:20px;margin-bottom:10px}</style></head><body>${slides.map(s=>`<section class="slide"><small>Diapositiva ${s.num}/${slides.length}</small><h1>${esc(s.title)}</h1><h3>${esc(s.sub)}</h3><ul>${s.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul></section>`).join('')}</body></html>`;
+    downloadBlob($('pptTitle').value || 'Presentacion_WDL', '.ppt', new Blob(['\ufeff', html], { type: 'application/vnd.ms-powerpoint' }));
+  }
+  function downloadSlidePng(){
+    if (!slides.length) buildSlides();
+    const theme = PPT_THEMES[$('pptTheme').value] || PPT_THEMES.wdl, s = slides[pptIdx];
+    const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0,0,1280,720); g.addColorStop(0,'#'+theme.hexBg); g.addColorStop(1,'#1e293b'); ctx.fillStyle = g; ctx.fillRect(0,0,1280,720);
+    ctx.fillStyle = theme.accent; ctx.font = 'bold 24px sans-serif'; ctx.fillText(`DIAPOSITIVA ${s.num} / ${slides.length}`, 70, 80);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 52px sans-serif'; wrapLines(ctx, s.title, 1140).slice(0,2).forEach((l,i)=>ctx.fillText(l,70,155+i*62));
+    ctx.fillStyle = theme.accent; ctx.font = 'bold 28px sans-serif'; ctx.fillText(s.sub, 70, 300);
+    ctx.fillStyle = '#f1f5f9'; ctx.font = '28px sans-serif'; let y = 375; s.bullets.forEach(b=>{ wrapLines(ctx,'• '+b,1120).forEach(l=>{ctx.fillText(l,70,y);y+=42;}); y+=12; });
+    c.toBlob(b => b && downloadBlob(`Diapositiva_${s.num}`, '.png', b), 'image/png');
+  }
+  $('btnBuildPpt').onclick = buildSlides; $('btnFill50').onclick = () => { $('pptCount').value = 50; buildSlides(); };
+  $('pptTheme').onchange = renderPpt; $('pptPrev').onclick = () => { pptIdx = (pptIdx - 1 + slides.length) % slides.length; renderPpt(); };
+  $('pptNext').onclick = () => { pptIdx = (pptIdx + 1) % slides.length; renderPpt(); };
+  $('pptPng').onclick = downloadSlidePng; $('pptPptx').onclick = downloadPptxNow; $('pptEditable').onclick = downloadEditablePptHtml;
+
+  /* ========== EDITOR UNIVERSAL DE DOCUMENTOS (20 FUENTES + TODOS LOS FORMATOS) ========== */
+  function updateDocStats(){
+    const txt = ($('docEditor').innerText || '').trim();
+    const words = txt ? txt.split(/\s+/).filter(Boolean).length : 0;
+    $('docStats').textContent = `${words} palabras · ${txt.length} caracteres`;
+    try { localStorage.setItem(DOC_KEY, JSON.stringify({ title: $('docTitle').value, font: $('docFont').value, html: $('docEditor').innerHTML })); } catch {}
+  }
+  function loadDocDraft(){
+    try { const raw = localStorage.getItem(DOC_KEY); if (!raw) return; const d = JSON.parse(raw); if (d.title) $('docTitle').value = d.title; if (d.font) { $('docFont').value = d.font; $('docEditor').style.fontFamily = d.font; } if (d.html) $('docEditor').innerHTML = d.html; } catch {}
+    updateDocStats();
+  }
+  function execDoc(cmd, val = null){
+    $('docEditor').focus();
+    document.execCommand(cmd, false, val);
+    updateDocStats();
+  }
+  function csvToTableHtml(csv){
+    const rows = csv.split(/\r?\n/).filter(Boolean).map(r => r.split(/[,;\t]/).map(c => c.replace(/^"|"$/g,'').trim()));
+    if (!rows.length) return '<p></p>';
+    const th = rows[0].map(c => `<th>${esc(c)}</th>`).join('');
+    const tb = rows.slice(1).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+    return `<table><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
+  }
+  async function extractDocxText(file){
+    const buf = new Uint8Array(await file.arrayBuffer());
+    const text = new TextDecoder('utf-8', { fatal: false }).decode(buf);
+    const matches = [...text.matchAll(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g)].map(m => m[1]);
+    if (matches.length) return `<p>${matches.join(' ')}</p>`;
+    return `<pre>${esc(text.replace(/[^\x20-\x7E\n\r\táéíóúñÁÉÍÓÚÑ]/g,' ').slice(0,20000))}</pre>`;
+  }
+  $('docFileInput').onchange = async e => {
+    const f = e.target.files?.[0]; if (!f) return;
+    $('docTitle').value = f.name.replace(/\.[^.]+$/, '');
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    if (ext === 'docx') $('docEditor').innerHTML = await extractDocxText(f);
+    else if (ext === 'csv') $('docEditor').innerHTML = csvToTableHtml(await f.text());
+    else if (ext === 'html' || ext === 'htm') { const doc = new DOMParser().parseFromString(await f.text(), 'text/html'); $('docEditor').innerHTML = doc.body?.innerHTML || ''; }
+    else { const raw = await f.text(); $('docEditor').innerHTML = raw.split(/\r?\n\r?\n/).map(p => `<p>${esc(p).replace(/\r?\n/g,'<br>')}</p>`).join(''); }
+    updateDocStats(); $('msgLine').textContent = `Documento cargado: ${f.name}`;
+  };
+  document.querySelectorAll('#docToolbar [data-cmd]').forEach(b => b.onclick = () => execDoc(b.dataset.cmd, b.dataset.val || null));
+  $('docBlock').onchange = () => execDoc('formatBlock', $('docBlock').value);
+  $('docFontSel').onchange = () => execDoc('fontName', $('docFontSel').value);
+  $('docSize').onchange = () => execDoc('fontSize', $('docSize').value);
+  $('docForeColor').oninput = () => execDoc('foreColor', $('docForeColor').value);
+  $('docBackColor').oninput = () => execDoc('hiliteColor', $('docBackColor').value);
+  $('btnInsertLink').onclick = () => { const url = prompt('Pega el enlace (https://...):', 'https://'); if (url) execDoc('createLink', url); };
+  $('docImgInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => execDoc('insertImage', r.result); r.readAsDataURL(f); };
+  $('btnInsertTable').onclick = () => execDoc('insertHTML', '<table><thead><tr><th>Col 1</th><th>Col 2</th><th>Col 3</th></tr></thead><tbody><tr><td>Dato</td><td>Dato</td><td>Dato</td></tr></tbody></table>');
+  $('btnClearFmt').onclick = () => execDoc('removeFormat');
+  $('docFont').onchange = () => { $('docEditor').style.fontFamily = $('docFont').value; updateDocStats(); };
+  $('docTitle').oninput = updateDocStats;
+  $('docEditor').addEventListener('input', updateDocStats);
+
+  $('tplInforme').onclick = () => { $('docEditor').innerHTML = '<h2>Informe Ejecutivo</h2><p><b>Fecha:</b> ' + new Date().toLocaleDateString('es-DO') + '</p><p>Resumen de hallazgos, objetivos y recomendaciones.</p>'; updateDocStats(); };
+  $('tplActa').onclick = () => { $('docEditor').innerHTML = '<h2>Acta / Nota</h2><ul><li>Asistentes:</li><li>Acuerdos:</li><li>Próxima revisión:</li></ul>'; updateDocStats(); };
+  $('tplTabla').onclick = () => { $('docEditor').innerHTML = csvToTableHtml('Item,Cantidad,Responsable,Estado\nTarea 1,1,WDL,En curso\nTarea 2,2,Equipo,Pendiente'); updateDocStats(); };
+  $('tplApa').onclick = () => {
+    $('docFont').value = '"Times New Roman",serif';
+    $('docEditor').style.fontFamily = '"Times New Roman",serif';
+    $('docEditor').style.fontSize = '12pt';
+    $('docEditor').style.lineHeight = '1.5';
+    $('docEditor').innerHTML = '<h2 style="text-align:center">Título del Trabajo en Formato APA 7</h2><p style="text-align:center">Autor(a) · Institución · ' + new Date().toLocaleDateString('es-DO') + '</p><h3>Resumen</h3><p style="text-align:justify">Escribe aquí el resumen del documento con fuente Times New Roman 12 pt e interlineado 1.5.</p><h3>Referencias</h3><p style="padding-left:36px;text-indent:-36px">Apellido, N. (Año). <i>Título del libro o artículo</i>. Editorial.</p>';
+    updateDocStats();
+  };
+
+  $('expDoc').onclick = () => downloadBlob($('docTitle').value, '.doc', new Blob(['\ufeff', `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family:${$('docFont').value};font-size:12pt;line-height:1.5">${$('docEditor').innerHTML}</body></html>`], { type: 'application/msword' }));
+  $('expTxt').onclick = () => downloadBlob($('docTitle').value, '.txt', new Blob([$('docEditor').innerText || ''], { type: 'text/plain;charset=utf-8' }));
+  $('expMd').onclick = () => { const md = ($('docEditor').innerHTML || '').replace(/<h1[^>]*>(.*?)<\/h1>/gi,'\n# $1\n').replace(/<h2[^>]*>(.*?)<\/h2>/gi,'\n## $1\n').replace(/<h3[^>]*>(.*?)<\/h3>/gi,'\n### $1\n').replace(/<li[^>]*>(.*?)<\/li>/gi,'- $1\n').replace(/<[^>]+>/g,'').replace(/\n{3,}/g,'\n\n').trim(); downloadBlob($('docTitle').value, '.md', new Blob([md], { type: 'text/markdown;charset=utf-8' })); };
+  $('expCsv').onclick = () => { const rows = [...$('docEditor').querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('th,td')].map(td => `"${(td.innerText||'').replace(/"/g,'""')}"`).join(',')); const csv = rows.length ? rows.join('\n') : ($('docEditor').innerText||'').split(/\r?\n/).map(l => `"${l.replace(/"/g,'""')}"`).join('\n'); downloadBlob($('docTitle').value, '.csv', new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' })); };
+  $('expHtml').onclick = () => downloadBlob($('docTitle').value, '.html', new Blob([`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc($('docTitle').value)}</title></head><body style="font-family:${$('docFont').value}">${$('docEditor').innerHTML}</body></html>`], { type: 'text/html;charset=utf-8' }));
+  $('expPrint').onclick = () => {
+    const w = window.open('', '_blank');
+    if (!w) return alert('Permite ventanas emergentes para imprimir o guardar en PDF.');
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc($('docTitle').value)}</title><style>body{font-family:${$('docFont').value};font-size:12pt;line-height:1.5;padding:36px;color:#18202c}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:6px 8px}blockquote{border-left:4px solid #c89d66;padding:6px 12px;margin:10px 0}</style></head><body>${$('docEditor').innerHTML}</body></html>`);
+    w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
+  };
+
+  /* ========== EMISORA ========== */
+  const FALLBACKS=[{name:'SomaFM Groove Salad',country:'Respaldo',url_resolved:'https://ice1.somafm.com/groovesalad-128-mp3'},{name:'SomaFM Lush',country:'Respaldo',url_resolved:'https://ice1.somafm.com/lush-128-mp3'},{name:'SomaFM Def Con Radio',country:'Respaldo',url_resolved:'https://ice1.somafm.com/defcon-128-mp3'}];
+  const SERVERS=['https://de1.api.radio-browser.info','https://nl1.api.radio-browser.info'];
+  const audio=$('audio');audio.volume=0.85;let stations=[...FALLBACKS],idx=0,token=0;
+  function syncQuickSelect(){$('quickStation').innerHTML=stations.map((s,i)=>`<option value="${i}" ${i===idx?'selected':''}>${esc(s.name)}</option>`).join('');}
+  $('quickStation').onchange=e=>playAt(+e.target.value);$('rVol').oninput=e=>{audio.volume=parseFloat(e.target.value);};
+  function setRadioUi(live,sub){$('dot').classList.toggle('on',live);$('rPlay').textContent=live?'Pausar':'Reproducir';$('barSub').textContent=sub;document.querySelector('.radio-bar')?.classList.toggle('playing',live);$('radioStage')?.classList.toggle('playing',live);}
+  async function playAt(i){const st=stations[i];if(!st)return;const t=++token;idx=i;syncQuickSelect();$('barTitle').textContent=st.name;$('rBigName').textContent=st.name;$('rBigSub').textContent=st.country||'En vivo';setRadioUi(false,'Conectando...');try{audio.pause();audio.src=st.url_resolved||st.url;audio.load();await audio.play();if(t===token)setRadioUi(true,`${st.country||'En vivo'} · Al aire`);}catch{if(t!==token)return;if(st!==FALLBACKS[0]){audio.src=FALLBACKS[0].url_resolved;try{await audio.play();setRadioUi(true,'Respaldo · Al aire');return;}catch{}}setRadioUi(false,'Señal bloqueada en este entorno');}}
+  $('rPlay').onclick=()=>(!audio.src?playAt(idx):(audio.paused?playAt(idx):(audio.pause(),setRadioUi(false,'Pausa'))));
+  $('rStop').onclick=()=>{token++;audio.pause();audio.removeAttribute('src');setRadioUi(false,'Detenida');};
+  $('rPrev').onclick=()=>playAt((idx-1+stations.length)%stations.length);$('rNext').onclick=()=>playAt((idx+1)%stations.length);
+  async function fetchTimeout(url,ms=4500){const ctrl=new AbortController();const id=setTimeout(()=>ctrl.abort(),ms);try{const r=await fetch(url,{signal:ctrl.signal});return r.ok?r.json():null;}catch{return null;}finally{clearTimeout(id);}}
+  async function loadStations({name='',tag='',country=''}={}){$('rStatus').className='status';$('rStatus').textContent='Cargando...';const p=new URLSearchParams({limit:'25',hidebroken:'true',order:'votes',reverse:'true'});if(name)p.set('name',name);if(tag)p.set('tag',tag);if(country)p.set('country',country);let data=null;for(const s of SERVERS){data=await fetchTimeout(`${s}/json/stations/search?${p}`);if(Array.isArray(data))break;}const list=Array.isArray(data)?data.filter(x=>x.url_resolved||x.url):[];stations=list.length?[...list,...FALLBACKS]:[...FALLBACKS];idx=0;syncQuickSelect();$('rStatus').textContent=list.length?`${list.length} emisoras + respaldo`:'Usando señales de respaldo';$('stationList').innerHTML=stations.map((s,i)=>`<button type="button" class="st-row ${i===idx?'active':''}" data-i="${i}"><div><strong>${esc(s.name)}</strong><small>${esc(s.country||'En vivo')}</small></div><span>▶</span></button>`).join('');$('stationList').querySelectorAll('.st-row').forEach(b=>b.onclick=()=>playAt(+b.dataset.i));}
+  $('chips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{$('chips').querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');loadStations(c.dataset.country?{country:c.dataset.country}:{tag:c.dataset.tag});});
+  $('qBtn').onclick=()=>loadStations({name:$('qInput').value.trim()||'salsa'});
+
+  syncRequestCodeLink();
+  syncAuthUi();
+  loadDraft();
+  loadDocDraft();
+  syncQuickSelect();
+  renderCards();
+  renderSheet();
+  renderDsPalettes();
+  renderDesign();
+  buildSlides();
+})();
+</script>
+</body>
+</html>
