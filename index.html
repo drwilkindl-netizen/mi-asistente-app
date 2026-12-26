@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WDL Reel Generator</title>
+<style>
+:root{
+  --bg:#0b0f14;--surface:#131922;--surface-2:#1a222e;--line:rgba(255,255,255,.12);
+  --ink:#eef2f6;--muted:#94a3b8;--accent:#c89d66;--ok:#6ee7b7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 88% 0%,rgba(56,189,248,.07),transparent 36%),radial-gradient(circle at 12% 100%,rgba(200,157,102,.09),transparent 42%),var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,system-ui,sans-serif;padding:14px}
+.wrap{max-width:1160px;margin:0 auto;display:grid;gap:14px}
+.top{background:rgba(13,18,26,.96);border:1px solid rgba(200,157,102,.35);border-radius:16px;padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.top h1{margin:0;font-size:16px}
+.top small{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:14px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+label{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;display:flex;flex-direction:column;gap:5px}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--ink);font-family:inherit;font-size:13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-weight:700;font-size:12.5px;cursor:pointer}
+.btn.gold{background:var(--accent);border-color:var(--accent);color:#0e1217}
+.script-box{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;line-height:1.5;min-height:190px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(200,157,102,.14);border:1px solid rgba(200,157,102,.35);color:var(--accent)}
+.preview-col{display:flex;flex-direction:column;align-items:center;gap:10px}
+.reel-frame{width:min(330px,100%);aspect-ratio:9/16;border-radius:24px;border:2px solid rgba(200,157,102,.55);background:linear-gradient(165deg,#1d2636 0%,#0d1117 65%,#2b1f12 100%);position:relative;overflow:hidden;padding:22px 18px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.reel-badge{align-self:flex-start;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(11,15,20,.72);border:1px solid rgba(200,157,102,.45);color:var(--accent)}
+.reel-center{text-align:center;display:flex;flex-direction:column;gap:10px}
+.reel-hook{font-size:22px;font-weight:900;line-height:1.15;text-shadow:0 2px 16px rgba(0,0,0,.65)}
+.reel-sub{font-size:13px;color:#e2e8f0;background:rgba(11,15,20,.65);border:1px solid var(--line);border-radius:12px;padding:10px 12px;line-height:1.4}
+.reel-cta{align-self:center;font-size:12px;font-weight:800;padding:8px 14px;border-radius:12px;background:var(--accent);color:#0e1217}
+.status{font-size:12px;color:var(--ok);min-height:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>WDL Reel Generator</h1>
+      <small>Guion 9:16, portada, hashtags y vista previa para Instagram</small>
+    </div>
+    <div class="btns">
+      <button class="btn gold" id="btnGen">Generar Reel</button>
+      <button class="btn" id="btnCopy">Copiar todo</button>
+      <button class="btn" id="btnDownload">Descargar .txt</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="row2">
+        <label>Tema / Oferta
+          <input id="topic" value="Cómo armar un CV que sí responde">
+        </label>
+        <label>Público
+          <input id="audience" value="jóvenes y profesionales en RD">
+        </label>
+      </div>
+      <div class="row2">
+        <label>Tono
+          <select id="tone">
+            <option value="directo">Directo y de autoridad</option>
+            <option value="cercano">Cercano / historia</option>
+            <option value="urgente">Oferta / acción rápida</option>
+          </select>
+        </label>
+        <label>Llamado a la acción (CTA)
+          <input id="cta" value="Comenta GUÍA o entra al link del perfil">
+        </label>
+      </div>
+
+      <label>Guion por bloques (editable)
+        <textarea id="scriptOut" class="script-box"></textarea>
+      </label>
+
+      <div>
+        <label style="margin-bottom:6px">Hashtags sugeridos</label>
+        <div class="tags" id="tagsOut"></div>
+      </div>
+      <div class="status" id="status"></div>
+    </section>
+
+    <aside class="panel preview-col">
+      <div class="reel-frame" id="reelFrame">
+        <div class="reel-badge" id="pScene">0–3s · Gancho</div>
+        <div class="reel-center">
+          <div class="reel-hook" id="pHook">Tu gancho aquí</div>
+          <div class="reel-sub" id="pSub">Texto en pantalla para el corte actual.</div>
+        </div>
+        <div class="reel-cta" id="pCta">CTA</div>
+      </div>
+      <div class="btns">
+        <button class="btn" data-step="0">1. Gancho</button>
+        <button class="btn" data-step="1">2. Valor</button>
+        <button class="btn" data-step="2">3. Prueba</button>
+        <button class="btn" data-step="3">4. CTA</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let scenes = [];
+
+const THEMES = [
+  'linear-gradient(165deg,#1d2636 0%,#0d1117 65%,#2b1f12 100%)',
+  'linear-gradient(165deg,#0f293a 0%,#0b0f14 70%,#1f2937 100%)',
+  'linear-gradient(165deg,#2b1c12 0%,#0b0f14 68%,#3b2a14 100%)',
+  'linear-gradient(165deg,#162421 0%,#0b0f14 70%,#2a2113 100%)'
+];
+
+function buildReel() {
+  const topic = ($('topic').value || 'tu servicio').trim();
+  const audience = ($('audience').value || 'tu audiencia').trim();
+  const tone = $('tone').value;
+  const cta = ($('cta').value || 'Escríbeme por DM').trim();
+
+  const openers = {
+    directo: `Deja de perder oportunidades por esto: ${topic}.`,
+    cercano: `Nadie te explica esto sobre ${topic} cuando estás empezando.`,
+    urgente: `Si hoy necesitas resultados con ${topic}, haz esto primero.`
+  };
+
+  scenes = [
+    { label: '0–3s · Gancho', hook: openers[tone], sub: `Para ${audience}` },
+    { label: '3–12s · Valor', hook: 'La regla simple', sub: `Enfócate en impacto medible, claridad en 5 segundos y prueba real de ${topic}.` },
+    { label: '12–22s · Prueba', hook: 'Antes vs. Después', sub: `Muestra un ejemplo real o captura rápida de cómo cambia ${topic}.` },
+    { label: '22–30s · CTA', hook: 'Siguiente paso', sub: cta }
+  ];
+
+  $('scriptOut').value = [
+    `TÍTULO DE PORTADA: ${topic.toUpperCase()}`,
+    '',
+    `[0–3s] GANCHO: ${scenes[0].hook}`,
+    `[3–12s] DESARROLLO: ${scenes[1].sub}`,
+    `[12–22s] PRUEBA: ${scenes[2].sub}`,
+    `[22–30s] CTA: ${cta}`,
+    '',
+    `CAPCIÓN: ${openers[tone]} Guarda este Reel para revisarlo antes de publicar. ${cta}.`
+  ].join('\n');
+
+  const baseWords = topic.toLowerCase().replace(/[^a-záéíóúñ0-9\s]/gi, '').split(/\s+/).filter(w => w.length > 2).slice(0, 3);
+  const tags = [...baseWords.map(w => '#' + w), '#reels', '#instagramreels', '#marcaPersonal', '#wdl', '#emprendimientoRD'];
+  $('tagsOut').innerHTML = [...new Set(tags)].map(t => `<span class="tag">${t}</span>`).join('');
+
+  setStep(0);
+  $('status').textContent = 'Guion y vista previa actualizados.';
+}
+
+function setStep(i) {
+  const s = scenes[i] || scenes[0];
+  if (!s) return;
+  $('pScene').textContent = s.label;
+  $('pHook').textContent = s.hook;
+  $('pSub').textContent = s.sub;
+  $('pCta').textContent = ($('cta').value || 'CTA').trim();
+  $('reelFrame').style.background = THEMES[i % THEMES.length];
+}
+
+$('btnGen').onclick = buildReel;
+document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => setStep(Number(b.dataset.step)));
+
+$('btnCopy').onclick = async () => {
+  const tags = [...$('tagsOut').querySelectorAll('.tag')].map(el => el.textContent).join(' ');
+  const full = `${$('scriptOut').value}\n\n${tags}`;
+  await navigator.clipboard?.writeText(full);
+  $('status').textContent = 'Guion y hashtags copiados al portapapeles.';
+};
+
+$('btnDownload').onclick = () => {
+  const tags = [...$('tagsOut').querySelectorAll('.tag')].map(el => el.textContent).join(' ');
+  const blob = new Blob([`${$('scriptOut').value}\n\n${tags}`], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'wdl-reel.txt';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+};
+
+buildReel();
+</script>
+</body>
+</html>
