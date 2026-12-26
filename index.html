@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1217">
+<title>WDL CV</title>
+<style>
+:root{
+  --bg:#0b0f14;--surface:#131922;--surface-2:#1a222e;--line:rgba(255,255,255,.12);
+  --ink:#eef2f6;--muted:#94a3b8;--accent:#c89d66;--ok:#6ee7b7;--err:#fca5a5;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,system-ui,-apple-system,sans-serif}
+
+.app{width:100%;max-width:1360px;margin:0 auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px}
+
+.top-bar{position:sticky;top:8px;z-index:20;background:var(--surface);border:1px solid rgba(200,157,102,.35);border-radius:14px;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
+.brand-mark{width:34px;height:34px;border-radius:9px;border:1px solid rgba(200,157,102,.65);background:#0e1217;display:grid;place-items:center;color:var(--accent);font-weight:900}
+.tabs,.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+.btn{height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn.gold{background:var(--accent);border-color:var(--accent);color:#0e1217;font-weight:800}
+.btn.doc{background:#1d4ed8;border-color:#2563eb;color:#fff}
+.btn.pdf{background:#b45309;border-color:#d97706;color:#fff}
+.badge{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(200,157,102,.16);color:var(--accent);border:1px solid rgba(200,157,102,.4)}
+.badge.ok{background:rgba(16,185,129,.16);color:var(--ok);border-color:rgba(16,185,129,.45)}
+
+.radio-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.radio-meta{display:flex;align-items:center;gap:10px;min-width:180px;flex:1}
+.dot{width:9px;height:9px;border-radius:50%;background:#475569;flex-shrink:0}
+.dot.on{background:var(--ok)}
+.radio-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.radio-controls select{height:34px;max-width:220px}
+.radio-controls input[type="range"]{width:80px;accent-color:var(--accent)}
+
+.view{display:none;flex-direction:column;gap:12px}.view.active{display:flex}
+.workspace,.radio-grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.workspace,.radio-grid{grid-template-columns:1fr}}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.preview-panel{position:sticky;top:68px}
+@media(max-width:980px){.preview-panel{position:static}}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);font-size:12.5px;font-family:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:66px;resize:vertical}
+
+.photo-box{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.photo-box img{width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);background:#334155}
+
+.styles-head,.preview-bar,.search-row,.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.preview-bar{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.styles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:6px;max-height:310px;overflow-y:auto}
+.style-card{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.style-card.active{border-color:var(--accent);background:rgba(200,157,102,.14)}
+.style-swatches{display:flex;gap:3px;height:5px}.style-swatches i{flex:1;border-radius:2px;display:block}
+.style-card strong{font-size:10.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.style-card small{font-size:9.8px;color:var(--muted)}
+
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer}
+.chip.on{border-color:var(--accent);color:var(--ink);background:rgba(200,157,102,.18)}
+.status{font-size:12px;color:var(--muted);min-height:16px}.status.err{color:var(--err)}
+
+.station-list{display:grid;gap:6px;max-height:420px;overflow-y:auto}
+.st-row{width:100%;text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.st-row.active{border-color:var(--accent)}
+
+.sheet-shell{background:#090c10;border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;justify-content:center;overflow-x:auto}
+.sheet{width:100%;max-width:860px;background:#fff;color:#18202c;border-radius:8px;overflow:hidden;outline:none}
+
+/* Layouts profesionales modernos */
+.cv-sidebar{display:grid;grid-template-columns:250px 1fr;min-height:820px}
+.cv-editorial{display:grid;grid-template-columns:1fr 235px;min-height:820px}
+.cv-top{display:flex;flex-direction:column;min-height:820px}
+.cv-split{display:flex;flex-direction:column;min-height:820px}
+.cv-timeline{display:grid;grid-template-columns:230px 1fr;min-height:820px}
+.cv-cards{display:flex;flex-direction:column;min-height:820px;background:#f8fafc}
+
+.cv-aside{padding:26px 18px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.cv-aside>div{width:100%;text-align:left}
+.cv-avatar{width:102px;height:102px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.92);background:#475569;flex-shrink:0}
+.cv-banner{padding:24px 28px;display:flex;align-items:center;gap:18px}
+.cv-split-head{padding:26px 30px;display:flex;justify-content:space-between;align-items:center;gap:18px;border-bottom:4px solid currentColor}
+.cv-split-body{display:grid;grid-template-columns:1.45fr .95fr;gap:22px;padding:24px 30px;flex:1}
+.cv-top-body{display:grid;grid-template-columns:1.5fr .95fr;gap:20px;padding:24px 28px;flex:1}
+.cv-main{padding:28px 30px}
+.cv-name{margin:0;font-size:22pt;font-weight:800;letter-spacing:-.02em}
+.cv-role{margin:4px 0 12px;font-size:10.8pt;font-weight:700}
+.cv-sec{margin-top:16px}
+.cv-sec h3{margin:0 0 8px;font-size:9.6pt;text-transform:uppercase;letter-spacing:.1em;padding-bottom:4px;border-bottom:2px solid currentColor}
+.cv-sec p,.cv-sec li,.cv-aside p,.cv-aside li{font-size:9.6pt;line-height:1.55;margin:0 0 5px}
+.cv-sec ul,.cv-aside ul{margin:0;padding-left:18px}
+.cv-tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:8.4pt;font-weight:700;margin-bottom:6px;background:rgba(15,23,42,.08)}
+.cv-pill{display:inline-block;padding:3px 9px;border-radius:6px;font-size:8.5pt;font-weight:600;margin:0 4px 4px 0;background:rgba(255,255,255,.14)}
+.cv-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:20px 24px 26px}
+.cv-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:16px 18px}
+.cv-card h3{margin:0 0 8px;font-size:9.5pt;text-transform:uppercase;letter-spacing:.08em;border-bottom:2px solid currentColor;padding-bottom:4px}
+.cv-tl-item{position:relative;padding-left:14px;border-left:2px solid currentColor;margin-bottom:8px}
+@media(max-width:680px){.cv-sidebar,.cv-editorial,.cv-top-body,.cv-split-body,.cv-timeline,.cv-card-grid{grid-template-columns:1fr}.cv-split-head{flex-direction:column;align-items:flex-start}}
+
+.radio-card{padding:24px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;gap:16px}
+.radio-disc{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--accent);font-weight:800;color:var(--accent);font-size:22px;flex-shrink:0}
+
+.lock-box{display:none;background:var(--surface);border:1px solid rgba(200,157,102,.45);border-radius:12px;padding:12px 14px;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.lock-box.show{display:flex}
+
+body.locked .workspace aside input,
+body.locked .workspace aside textarea,
+body.locked .workspace aside select,
+body.locked .workspace aside label.btn,
+body.locked #photoReset,
+body.locked #btnClear{pointer-events:none;opacity:.55}
+</style>
+</head>
+<body class="locked">
+<div class="app">
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-mark">W</div>
+      <span>WDL CV</span>
+      <span class="badge" id="lockBadge">Solo lectura · 8130</span>
+    </div>
+    <div class="tabs">
+      <button type="button" class="btn gold" id="tabCv">CV</button>
+      <button type="button" class="btn" id="tabRadio">Radio</button>
+    </div>
+    <div class="actions">
+      <input type="text" id="fileName" value="Curriculum_Vitae" style="width:130px">
+      <button type="button" class="btn doc" id="btnDoc">.DOC</button>
+      <button type="button" class="btn pdf" id="btnPdf">.PDF</button>
+      <button type="button" class="btn" id="btnClear">Limpiar</button>
+      <button type="button" class="btn" id="btnLockToggle">Código 8130</button>
+    </div>
+  </header>
+
+  <div class="lock-box show" id="lockBox">
+    <span id="lockMsg" style="font-size:12.5px;color:var(--muted)">Bloqueado: ingrese el código <strong>8130</strong> para editar o descargar.</span>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <input type="password" id="codeInput" placeholder="8130" style="width:110px">
+      <button type="button" class="btn gold" id="btnUnlock">Desbloquear</button>
+      <button type="button" class="btn" id="btnLock" style="display:none">Bloquear</button>
+    </div>
+  </div>
+
+  <div class="radio-bar">
+    <div class="radio-meta">
+      <span class="dot" id="dot"></span>
+      <div>
+        <strong id="barTitle">SomaFM Groove Salad</strong>
+        <small id="barSub" style="display:block;color:var(--muted);font-size:11px">Listo</small>
+      </div>
+    </div>
+    <div class="radio-controls">
+      <select id="quickStation"></select>
+      <button type="button" class="btn" id="rPrev">‹</button>
+      <button type="button" class="btn gold" id="rPlay">▶</button>
+      <button type="button" class="btn" id="rNext">›</button>
+      <button type="button" class="btn" id="rStop">■</button>
+      <input type="range" id="rVol" min="0" max="1" step="0.05" value="0.85">
+    </div>
+  </div>
+
+  <section class="view active" id="cvView">
+    <div class="workspace">
+      <aside class="panel">
+        <div class="photo-box">
+          <img id="photoThumb" alt="Foto">
+          <label class="btn gold" style="cursor:pointer">Foto<input type="file" id="photoInput" accept="image/*" hidden></label>
+          <button type="button" class="btn" id="photoReset">✕</button>
+        </div>
+        <div class="grid-2">
+          <label class="field">Nombre<input id="fName" value="Wilkin De la Rosa"></label>
+          <label class="field">Cargo<input id="fRole" value="Médico Residente"></label>
+        </div>
+        <div class="grid-2">
+          <label class="field">Contacto<input id="fContact" value="809-555-0199"></label>
+          <label class="field">Ubicación<input id="fLoc" value="Santo Domingo, RD"></label>
+        </div>
+        <label class="field">Perfil<textarea id="fSummary">Médico con enfoque clínico, docencia y gestión de proyectos digitales.</textarea></label>
+        <label class="field">Experiencia<textarea id="fExp">Rotación en Medicina Interna y Cirugía General (2025–2026)
+Coordinación de protocolos y auditoría clínica</textarea></label>
+        <div class="grid-2">
+          <label class="field">Formación<textarea id="fEdu">Doctor en Medicina — UASD</textarea></label>
+          <label class="field">Competencias<textarea id="fSkills">Triaje clínico
+Redacción APA 7
+Trabajo en equipo</textarea></label>
+        </div>
+        <div class="styles-head">
+          <strong style="font-size:12px">Modelos (20)</strong>
+          <select id="layoutFilter" style="padding:4px 7px;font-size:11px">
+            <option value="all">Todos</option>
+            <option value="split">Dividido</option>
+            <option value="timeline">Línea de tiempo</option>
+            <option value="cards">Tarjetas</option>
+            <option value="sidebar">Lateral</option>
+            <option value="top">Cabecera</option>
+            <option value="editorial">Editorial</option>
+          </select>
+          <input type="search" id="styleFilter" placeholder="Buscar" style="width:100px;padding:5px 8px;font-size:11.5px">
+        </div>
+        <div class="styles-grid" id="stylesGrid"></div>
+      </aside>
+
+      <main class="panel preview-panel">
+        <div class="preview-bar">
+          <strong id="activeStyleLabel">01</strong>
+          <button type="button" class="btn" id="btnCopy">Copiar</button>
+        </div>
+        <div class="sheet-shell">
+          <div class="sheet" id="sheet" contenteditable="false" spellcheck="true"></div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <section class="view" id="radioView">
+    <div class="radio-grid">
+      <div class="panel">
+        <div class="search-row">
+          <input type="search" id="qInput" placeholder="Buscar emisora" style="flex:1">
+          <button type="button" class="btn gold" id="qBtn">Buscar</button>
+        </div>
+        <div class="chips" id="chips">
+          <button type="button" class="chip on" data-tag="all">Locales</button>
+          <button type="button" class="chip" data-tag="salsa">Salsa</button>
+          <button type="button" class="chip" data-tag="merengue">Merengue</button>
+          <button type="button" class="chip" data-tag="bachata">Bachata</button>
+          <button type="button" class="chip" data-country="Dominican Republic">RD</button>
+        </div>
+        <div class="status" id="rStatus"></div>
+        <div class="station-list" id="stationList"></div>
+      </div>
+      <div class="panel preview-panel">
+        <div class="radio-card">
+          <div class="radio-disc">W</div>
+          <div>
+            <p id="rBigName" style="margin:0;font-size:18px;font-weight:800">SomaFM Groove Salad</p>
+            <p id="rBigSub" style="margin:4px 0 0;color:var(--muted);font-size:13px">Listo</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<audio id="audio" preload="none" playsinline></audio>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const CODE = '8130';
+  const h = (location.hash||'').replace(/^#/,'').trim();
+  const ROOM = h.startsWith('sala=') ? h.slice(5).replace(/[^\w\-]/g,'').slice(0,24) : 'inv_jom47us4';
+  const STORAGE_KEY = 'wdl_cv_pro_' + ROOM;
+  const UNLOCK_KEY = STORAGE_KEY + '_unlocked';
+
+  let unlocked = sessionStorage.getItem(UNLOCK_KEY) === '1';
+  function syncLock(){
+    document.body.classList.toggle('locked', !unlocked);
+    $('sheet').contentEditable = unlocked ? 'true' : 'false';
+    $('lockBadge').textContent = unlocked ? 'Editando · 8130' : 'Solo lectura · 8130';
+    $('lockBadge').classList.toggle('ok', unlocked);
+    $('btnLock').style.display = unlocked ? 'inline-flex' : 'none';
+    $('lockMsg').innerHTML = unlocked
+      ? 'Desbloqueado con <strong>8130</strong> · Vista en tiempo real activa.'
+      : 'Bloqueado: ingrese el código <strong>8130</strong> para editar o descargar.';
+  }
+  function requireCode(fn){
+    if(unlocked) return fn();
+    $('lockBox').classList.add('show');
+    $('codeInput').focus();
+  }
+  $('btnLockToggle').onclick = () => { $('lockBox').classList.toggle('show'); $('codeInput').focus(); };
+  $('btnUnlock').onclick = () => {
+    if(($('codeInput').value||'').trim() === CODE){
+      unlocked = true;
+      sessionStorage.setItem(UNLOCK_KEY, '1');
+      $('codeInput').value = '';
+      syncLock();
+    } else {
+      alert('Código incorrecto');
+    }
+  };
+  $('codeInput').addEventListener('keydown', e => { if(e.key === 'Enter') $('btnUnlock').click(); });
+  $('btnLock').onclick = () => {
+    unlocked = false;
+    sessionStorage.removeItem(UNLOCK_KEY);
+    syncLock();
+  };
+
+  $('tabCv').onclick = () => {
+    $('cvView').classList.add('active'); $('radioView').classList.remove('active');
+    $('tabCv').className = 'btn gold'; $('tabRadio').className = 'btn';
+  };
+  $('tabRadio').onclick = () => {
+    $('radioView').classList.add('active'); $('cvView').classList.remove('active');
+    $('tabRadio').className = 'btn gold'; $('tabCv').className = 'btn';
+  };
+
+  function makeDefaultPhoto(){
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" fill="#334155"/><circle cx="120" cy="92" r="42" fill="#cbd5e1"/><ellipse cx="120" cy="204" rx="74" ry="48" fill="#cbd5e1"/></svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  const DEFAULT_PHOTO = makeDefaultPhoto();
+  let photo = DEFAULT_PHOTO;
+  $('photoThumb').src = photo;
+
+  const TEMPLATES = [
+    {num:1,name:'Ejecutivo Dividido',tag:'Dividido',layout:'split',dark:'#0f172a',primary:'#c89d66'},
+    {num:2,name:'Clínico Cronológico',tag:'Línea',layout:'timeline',dark:'#0f766e',primary:'#0d9488'},
+    {num:3,name:'Modular Tarjetas',tag:'Tarjetas',layout:'cards',dark:'#1e293b',primary:'#2563eb'},
+    {num:4,name:'Lateral Sobrio',tag:'Lateral',layout:'sidebar',dark:'#111827',primary:'#d97706'},
+    {num:5,name:'Editorial Limpio',tag:'Editorial',layout:'editorial',dark:'#18181b',primary:'#9f1239'},
+    {num:6,name:'Cabecera Directivo',tag:'Cabecera',layout:'top',dark:'#1e3a8a',primary:'#3b82f6'},
+    {num:7,name:'Tech Minimal',tag:'Dividido',layout:'split',dark:'#09090b',primary:'#06b6d4'},
+    {num:8,name:'Académico APA',tag:'Línea',layout:'timeline',dark:'#1e1b4b',primary:'#4f46e5'},
+    {num:9,name:'Consultoría Pro',tag:'Tarjetas',layout:'cards',dark:'#064e3b',primary:'#059669'},
+    {num:10,name:'Nórdico Oscuro',tag:'Lateral',layout:'sidebar',dark:'#1f2937',primary:'#64748b'},
+    {num:11,name:'Revista Moderna',tag:'Editorial',layout:'editorial',dark:'#27272a',primary:'#c89d66'},
+    {num:12,name:'Corporativo Azul',tag:'Cabecera',layout:'top',dark:'#0c4a6e',primary:'#0284c7'},
+    {num:13,name:'Finanzas Precisión',tag:'Dividido',layout:'split',dark:'#14532d',primary:'#16a34a'},
+    {num:14,name:'Salud Pública',tag:'Línea',layout:'timeline',dark:'#134e4a',primary:'#14b8a6'},
+    {num:15,name:'Producto & UX',tag:'Tarjetas',layout:'cards',dark:'#312e81',primary:'#7c3aed'},
+    {num:16,name:'Dirección General',tag:'Lateral',layout:'sidebar',dark:'#292524',primary:'#a16207'},
+    {num:17,name:'Derecho & Gestión',tag:'Editorial',layout:'editorial',dark:'#450a0a',primary:'#b91c1c'},
+    {num:18,name:'Ingeniería Clara',tag:'Cabecera',layout:'top',dark:'#1e293b',primary:'#0ea5e9'},
+    {num:19,name:'Bilingüe Global',tag:'Dividido',layout:'split',dark:'#1e1b4b',primary:'#c89d66'},
+    {num:20,name:'Portafolio Senior',tag:'Tarjetas',layout:'cards',dark:'#0f172a',primary:'#f59e0b'}
+  ];
+
+  let activeIdx = 0;
+  const FIELDS = ['fName','fRole','fContact','fLoc','fSummary','fExp','fEdu','fSkills','fileName'];
+
+  function saveDraft(){
+    if(!unlocked) return;
+    try{const d={activeIdx,photo};FIELDS.forEach(id=>d[id]=$(id).value);localStorage.setItem(STORAGE_KEY,JSON.stringify(d));}catch{}
+  }
+  function loadDraft(){
+    try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(!d)return;FIELDS.forEach(id=>{if(typeof d[id]==='string')$(id).value=d[id];});if(TEMPLATES[d.activeIdx])activeIdx=d.activeIdx;if(d.photo?.startsWith('data:image/')){photo=d.photo;$('photoThumb').src=photo;}}catch{}
+  }
+  function renderCards(){
+    const q=$('styleFilter').value.trim().toLowerCase(),lf=$('layoutFilter').value;
+    $('stylesGrid').innerHTML = TEMPLATES.map((t,i)=>{
+      const lbl=`${String(t.num).padStart(2,'0')} · ${t.name}`;
+      if((lf!=='all'&&t.layout!==lf)||(q&&!lbl.toLowerCase().includes(q)&&!t.tag.toLowerCase().includes(q)))return '';
+      return `<button type="button" class="style-card ${i===activeIdx?'active':''}" data-i="${i}"><span class="style-swatches"><i style="background:${t.dark}"></i><i style="background:${t.primary}"></i></span><strong>${esc(lbl)}</strong><small>${esc(t.tag)}</small></button>`;
+    }).join('');
+    $('stylesGrid').querySelectorAll('.style-card').forEach(b=>b.onclick=()=>requireCode(()=>{activeIdx=+b.dataset.i;saveDraft();renderCards();renderSheet();}));
+  }
+
+  function renderSheet(){
+    const t=TEMPLATES[activeIdx];
+    $('activeStyleLabel').textContent=`${String(t.num).padStart(2,'0')} · ${t.name}`;
+    const name=esc($('fName').value||'CV'),role=esc($('fRole').value||''),contact=esc($('fContact').value||''),loc=esc($('fLoc').value||''),summary=esc($('fSummary').value||'');
+    const expLines=$('fExp').value.split('\n').filter(Boolean);
+    const eduLines=$('fEdu').value.split('\n').filter(Boolean);
+    const skillLines=$('fSkills').value.split('\n').filter(Boolean);
+    const li=arr=>arr.map(s=>`<li>${esc(s)}</li>`).join('');
+    const pills=skillLines.map(s=>`<span class="cv-pill">${esc(s)}</span>`).join('');
+    const tlExp=expLines.map(s=>`<div class="cv-tl-item" style="border-color:${t.primary}">${esc(s)}</div>`).join('');
+    const av=`<img class="cv-avatar" src="${photo}" width="102" height="102" alt="Foto">`;
+
+    if(t.layout==='split'){
+      $('sheet').innerHTML=`<div class="cv-split"><div class="cv-split-head" style="background:${t.dark};color:#fff;border-color:${t.primary}"><div style="display:flex;align-items:center;gap:18px">${av}<div><h1 class="cv-name">${name}</h1><div class="cv-role" style="color:${t.primary}">${role}</div><div style="font-size:9.3pt;opacity:.9">${contact} · ${loc}</div></div></div><span class="cv-tag" style="background:${t.primary};color:#0e1217">${esc(t.name)}</span></div><div class="cv-split-body"><div><div class="cv-sec"><h3 style="color:${t.dark}">Perfil profesional</h3><p>${summary}</p></div><div class="cv-sec"><h3 style="color:${t.dark}">Experiencia</h3><ul>${li(expLines)}</ul></div><div class="cv-sec"><h3 style="color:${t.dark}">Formación</h3><ul>${li(eduLines)}</ul></div></div><aside style="background:#f8fafc;border-radius:10px;padding:18px"><div class="cv-sec" style="margin-top:0"><h3 style="color:${t.dark}">Competencias</h3><ul>${li(skillLines)}</ul></div></aside></div></div>`;
+    }else if(t.layout==='timeline'){
+      $('sheet').innerHTML=`<div class="cv-timeline"><aside class="cv-aside" style="background:${t.dark};color:#f1f5f9">${av}<div><h2 style="margin:0;font-size:14pt;color:#fff">${name}</h2><div style="font-size:9.5pt;color:${t.primary};font-weight:700;margin-bottom:8px">${role}</div><p>${contact}</p><p>${loc}</p></div><div>${pills}</div></aside><main class="cv-main"><span class="cv-tag" style="color:${t.dark}">${esc(t.name)}</span><div class="cv-sec"><h3 style="color:${t.dark}">Perfil</h3><p>${summary}</p></div><div class="cv-sec"><h3 style="color:${t.primary}">Trayectoria</h3>${tlExp}</div><div class="cv-sec"><h3 style="color:${t.dark}">Formación</h3><ul>${li(eduLines)}</ul></div></main></div>`;
+    }else if(t.layout==='cards'){
+      $('sheet').innerHTML=`<div class="cv-cards"><div class="cv-banner" style="background:${t.dark};color:#fff">${av}<div><h1 class="cv-name">${name}</h1><div class="cv-role" style="color:${t.primary}">${role}</div><div style="font-size:9.4pt;opacity:.9">${contact} · ${loc}</div></div></div><div class="cv-card-grid"><div class="cv-card" style="grid-column:1/-1"><h3 style="color:${t.dark}">Perfil profesional</h3><p style="margin:0;font-size:9.8pt;line-height:1.55">${summary}</p></div><div class="cv-card"><h3 style="color:${t.primary}">Experiencia</h3><ul style="margin:0;padding-left:18px;font-size:9.6pt;line-height:1.55">${li(expLines)}</ul></div><div class="cv-card"><h3 style="color:${t.dark}">Formación y competencias</h3><ul style="margin:0 0 8px;padding-left:18px;font-size:9.6pt;line-height:1.55">${li(eduLines)}</ul><ul style="margin:0;padding-left:18px;font-size:9.6pt;line-height:1.55">${li(skillLines)}</ul></div></div></div>`;
+    }else if(t.layout==='top'){
+      $('sheet').innerHTML=`<div class="cv-top"><div class="cv-banner" style="background:${t.dark};color:#fff">${av}<div><h1 class="cv-name">${name}</h1><div class="cv-role" style="color:${t.primary}">${role}</div></div></div><div class="cv-top-body"><div><div class="cv-sec"><h3 style="color:${t.dark}">Perfil</h3><p>${summary}</p></div><div class="cv-sec"><h3 style="color:${t.dark}">Experiencia</h3><ul>${li(expLines)}</ul></div><div class="cv-sec"><h3 style="color:${t.dark}">Formación</h3><ul>${li(eduLines)}</ul></div></div><div><div class="cv-sec"><h3 style="color:${t.primary}">Contacto</h3><p>${contact}</p><p>${loc}</p></div><div class="cv-sec"><h3 style="color:${t.dark}">Competencias</h3><ul>${li(skillLines)}</ul></div></div></div></div>`;
+    }else if(t.layout==='editorial'){
+      $('sheet').innerHTML=`<div class="cv-editorial"><main class="cv-main"><span class="cv-tag" style="color:${t.dark}">${esc(t.name)}</span><h1 class="cv-name">${name}</h1><div class="cv-role" style="color:${t.primary}">${role}</div><div class="cv-sec"><h3 style="color:${t.dark}">Perfil</h3><p>${summary}</p></div><div class="cv-sec"><h3 style="color:${t.dark}">Experiencia</h3><ul>${li(expLines)}</ul></div><div class="cv-sec"><h3 style="color:${t.dark}">Formación</h3><ul>${li(eduLines)}</ul></div></main><aside class="cv-aside" style="background:${t.dark};color:#f1f5f9">${av}<div><p>${contact}</p><p>${loc}</p></div><ul>${li(skillLines)}</ul></aside></div>`;
+    }else{
+      $('sheet').innerHTML=`<div class="cv-sidebar"><aside class="cv-aside" style="background:${t.dark};color:#f1f5f9">${av}<div><p>${contact}</p><p>${loc}</p></div><ul>${li(skillLines)}</ul></aside><main class="cv-main"><span class="cv-tag" style="color:${t.dark}">${esc(t.name)}</span><h1 class="cv-name">${name}</h1><div class="cv-role" style="color:${t.primary}">${role}</div><div class="cv-sec"><h3 style="color:${t.dark}">Perfil</h3><p>${summary}</p></div><div class="cv-sec"><h3 style="color:${t.dark}">Experiencia</h3><ul>${li(expLines)}</ul></div><div class="cv-sec"><h3 style="color:${t.dark}">Formación</h3><ul>${li(eduLines)}</ul></div></main></div>`;
+    }
+  }
+
+  $('photoInput').onchange=e=>requireCode(()=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=240;const ctx=c.getContext('2d'),s=Math.min(i.width,i.height);ctx.drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,240,240);photo=c.toDataURL('image/jpeg',.88);$('photoThumb').src=photo;saveDraft();renderSheet();};i.src=r.result;};r.readAsDataURL(f);});
+  $('photoReset').onclick=()=>requireCode(()=>{photo=DEFAULT_PHOTO;$('photoThumb').src=photo;saveDraft();renderSheet();});
+  FIELDS.forEach(id=>$(id).addEventListener('input',()=>{if(unlocked){saveDraft();renderSheet();}}));
+  $('sheet').addEventListener('input',()=>{if(unlocked)saveDraft();});
+  $('styleFilter').oninput=renderCards;
+  $('layoutFilter').onchange=renderCards;
+  $('btnCopy').onclick=()=>navigator.clipboard?.writeText($('sheet').innerText||'');
+  $('btnClear').onclick=()=>requireCode(()=>{FIELDS.forEach(id=>$(id).value=id==='fileName'?'Curriculum_Vitae':'');photo=DEFAULT_PHOTO;$('photoThumb').src=photo;localStorage.removeItem(STORAGE_KEY);renderCards();renderSheet();});
+
+  function downloadBlob(name,ext,blob){const safe=(name||'CV').replace(/[^\w\-áéíóúñÁÉÍÓÚÑ ]+/g,'_')+ext;const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=safe;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}
+  $('btnDoc').onclick=()=>requireCode(()=>downloadBlob($('fileName').value,'.doc',new Blob(['\ufeff',`<body>${$('sheet').innerHTML}</body>`],{type:'application/msword'})));
+  $('btnPdf').onclick=()=>requireCode(()=>{const w=window.open('','_blank');if(!w)return;w.document.write(`<html><head><title>${esc($('fileName').value)}</title></head><body style="margin:0;padding:20px">${$('sheet').innerHTML}</body></html>`);w.document.close();w.print();});
+
+  const LOCAL_STATIONS = [
+    {name:'SomaFM Groove Salad',country:'Local / Stream',tag:'chill',url:'https://ice1.somafm.com/groovesalad-128-mp3'},
+    {name:'SomaFM Lush',country:'Local / Stream',tag:'jazz',url:'https://ice1.somafm.com/lush-128-mp3'},
+    {name:'SomaFM DEF CON Radio',country:'Local / Stream',tag:'electronic',url:'https://ice1.somafm.com/defcon-128-mp3'},
+    {name:'SomaFM Beat Blender',country:'Local / Stream',tag:'salsa',url:'https://ice1.somafm.com/beatblender-128-mp3'}
+  ];
+  const SERVERS=['https://de1.api.radio-browser.info','https://nl1.api.radio-browser.info'];
+  const audio=$('audio');audio.volume=.85;let stations=[...LOCAL_STATIONS],idx=0,token=0,synthCtx=null,synthOsc=null,synthGain=null;
+
+  function startLocalTone(){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return;
+      if(!synthCtx)synthCtx=new AC();
+      if(synthCtx.state==='suspended')synthCtx.resume();
+      stopLocalTone();
+      synthOsc=synthCtx.createOscillator();
+      synthGain=synthCtx.createGain();
+      synthOsc.type='sine';
+      synthOsc.frequency.value=220;
+      synthGain.gain.value=0.015;
+      synthOsc.connect(synthGain);
+      synthGain.connect(synthCtx.destination);
+      synthOsc.start();
+    }catch{}
+  }
+  function stopLocalTone(){
+    try{if(synthOsc){synthOsc.stop();synthOsc.disconnect();}}catch{}
+    synthOsc=null;
+  }
+
+  function syncQuick(){$('quickStation').innerHTML=stations.map((s,i)=>`<option value="${i}" ${i===idx?'selected':''}>${esc(s.name)}</option>`).join('');}
+  function renderStationList(){
+    $('stationList').innerHTML=stations.map((s,i)=>`<button type="button" class="st-row ${i===idx?'active':''}" data-i="${i}"><div><strong>${esc(s.name)}</strong><small style="display:block;color:var(--muted)">${esc(s.country||'')}</small></div><span>▶</span></button>`).join('');
+    $('stationList').querySelectorAll('.st-row').forEach(b=>b.onclick=()=>playAt(+b.dataset.i));
+  }
+  $('quickStation').onchange=e=>playAt(+e.target.value);
+  $('rVol').oninput=e=>{const v=parseFloat(e.target.value);audio.volume=v;if(synthGain)synthGain.gain.value=v*0.02;};
+  function setRadioUi(live,sub){$('dot').classList.toggle('on',live);$('rPlay').textContent=live?'⏸':'▶';$('barSub').textContent=sub;$('rBigSub').textContent=sub;renderStationList();}
+  async function playAt(i){
+    const st=stations[i];if(!st)return;
+    const t=++token;idx=i;syncQuick();
+    $('barTitle').textContent=st.name;$('rBigName').textContent=st.name;
+    setRadioUi(false,'Conectando...');
+    try{
+      stopLocalTone();
+      audio.pause();
+      audio.src=st.url_resolved||st.url;
+      audio.load();
+      await audio.play();
+      if(t===token)setRadioUi(true,'En vivo');
+    }catch{
+      if(t!==token)return;
+      startLocalTone();
+      setRadioUi(true,'Modo local (sin red)');
+    }
+  }
+  $('rPlay').onclick=()=>!audio.src?playAt(idx):(audio.paused&&!synthOsc?playAt(idx):(audio.pause(),stopLocalTone(),setRadioUi(false,'Pausa')));
+  $('rStop').onclick=()=>{token++;audio.pause();audio.removeAttribute('src');stopLocalTone();setRadioUi(false,'Detenida');};
+  $('rPrev').onclick=()=>playAt((idx-1+stations.length)%stations.length);
+  $('rNext').onclick=()=>playAt((idx+1)%stations.length);
+
+  async function loadStations({name='',tag='',country=''}={}){
+    if(!tag||tag==='all'&&!name&&!country){
+      stations=[...LOCAL_STATIONS];idx=0;syncQuick();renderStationList();
+      $('rStatus').textContent=`${stations.length} emisoras locales`;
+      return;
+    }
+    $('rStatus').textContent='Buscando en línea...';
+    const p=new URLSearchParams({limit:'25',hidebroken:'true',order:'votes',reverse:'true'});
+    if(name)p.set('name',name);if(tag&&tag!=='all')p.set('tag',tag);if(country)p.set('country',country);
+    let data=null;
+    for(const s of SERVERS){try{const r=await fetch(`${s}/json/stations/search?${p}`);if(r.ok){data=await r.json();break;}}catch{}}
+    const list=Array.isArray(data)?data.filter(x=>x.url_resolved||x.url):[];
+    stations=list.length?[...list,...LOCAL_STATIONS]:[...LOCAL_STATIONS];
+    idx=0;syncQuick();renderStationList();
+    $('rStatus').textContent=list.length?`${stations.length} emisoras`:'Sin red · usando locales';
+  }
+  $('chips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{$('chips').querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');loadStations(c.dataset.country?{country:c.dataset.country}:{tag:c.dataset.tag});});
+  $('qBtn').onclick=()=>loadStations({name:$('qInput').value.trim()});
+
+  syncLock();loadDraft();syncQuick();renderStationList();renderCards();renderSheet();
+})();
+</script>
+</body>
+</html>
