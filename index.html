@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>WDL CV</title>
+<style>
+:root{
+  --bg:#090d12;--surface:#121822;--surface-2:#192230;--line:rgba(255,255,255,.16);
+  --ink:#eef2f6;--muted:#94a3b8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100dvh;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,system-ui,-apple-system,sans-serif}
+.app{width:100%;max-width:1440px;margin:0 auto;padding:10px 14px calc(106px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+
+.top{position:sticky;top:6px;z-index:20;background:rgba(18,24,34,.98);backdrop-filter:blur(8px);border:1px solid rgba(34,211,238,.4);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px}
+.mark{width:38px;height:38px;border-radius:12px;border:1px solid #22d3ee;background:linear-gradient(135deg,#0891b2,#2563eb);display:grid;place-items:center;cursor:pointer;user-select:none;font-weight:900;color:#fff}
+.pill{padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;background:rgba(56,189,248,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.55);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill.owner{background:rgba(245,158,11,.2);color:#fcd34d;border-color:#f59e0b}
+.pill.locked{background:rgba(244,63,94,.2);color:#fda4af;border-color:#f43f5e}
+
+.giant-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.giant-btn{min-height:56px;padding:8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.2);color:#fff;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;touch-action:manipulation}
+.giant-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.giant-btn[data-view="stepData"]{background:linear-gradient(135deg,#06b6d4,#0284c7)}
+.giant-btn[data-view="stepPreview"]{background:linear-gradient(135deg,#10b981,#059669)}
+.giant-btn[data-view="radioSection"]{background:linear-gradient(135deg,#f59e0b,#ea580c)}
+.giant-btn.on{outline:3px solid #fff;transform:translateY(-1px)}
+.giant-btn:active{transform:scale(.97)}
+
+.desktop-actions{display:none;gap:8px;align-items:center;flex-wrap:wrap}
+@media(min-width:920px){
+  .app{padding-bottom:24px}
+  .top{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .brand-row{flex:1;min-width:220px}
+  .giant-nav{grid-template-columns:repeat(2,minmax(120px,1fr))}
+  .giant-btn[data-view="stepPreview"]{display:none}
+  .desktop-actions{display:flex}
+  .bottom-bar{display:none}
+}
+
+.btn{min-height:42px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:#1e293b;color:#fff;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;touch-action:manipulation}
+.btn:active{transform:scale(.97)}
+.btn.save{background:linear-gradient(135deg,#10b981,#059669);border-color:#34d399}
+.btn.link{background:linear-gradient(135deg,#8b5cf6,#6366f1);border-color:#c4b5fd}
+.btn.doc{background:linear-gradient(135deg,#2563eb,#06b6d4);border-color:#67e8f9}
+.btn.pdf{background:linear-gradient(135deg,#f43f5e,#ea580c);border-color:#fda4af}
+.btn.pay{background:linear-gradient(135deg,#f59e0b,#eab308);border-color:#fde047;color:#090d12}
+.btn.danger{background:linear-gradient(135deg,#e11d48,#be123c);border-color:#fda4af}
+.btn.ghost{background:linear-gradient(135deg,#334155,#1e293b)}
+
+.notice{background:var(--surface);border:1px solid rgba(245,158,11,.45);border-radius:14px;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
+.notice.blocked{border-color:rgba(244,63,94,.7);background:rgba(159,18,57,.14)}
+
+.owner-box{display:none;background:var(--surface);border:1px solid rgba(34,211,238,.5);border-radius:14px;padding:10px 12px;flex-direction:column;gap:8px}
+body.is-owner .notice{display:none}
+body.is-owner .owner-box.open{display:flex}
+.owner-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+body.token-locked .cv-col input,
+body.token-locked .cv-col textarea,
+body.token-locked .cv-col select,
+body.token-locked .cv-col label.btn,
+body.token-locked .style-strip,
+body.token-locked #photoReset,
+body.token-locked #btnSave,
+body.token-locked #btnLink,
+body.token-locked #dDoc,
+body.token-locked #dPdf,
+body.token-locked #bDoc,
+body.token-locked #bPdf{pointer-events:none;opacity:.45}
+
+.style-strip{background:var(--surface);border:1px solid rgba(139,92,246,.45);border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;overflow:hidden}
+.style-strip select{width:auto;min-width:155px;padding:8px 10px;font-size:13px;font-weight:700;border-color:rgba(139,92,246,.55);background:#0f1622}
+.style-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;flex:1;scrollbar-width:thin}
+.style-pills::-webkit-scrollbar{height:5px}
+.style-pills::-webkit-scrollbar-thumb{background:#334155;border-radius:999px}
+.s-pill{flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.s-pill i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.s-pill.on{border-color:#22d3ee;background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(6,182,212,.35));color:#fff}
+
+.cv-layout{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:920px){
+  .cv-layout{grid-template-columns:minmax(350px,430px) minmax(0,1fr);align-items:start}
+  .preview-sticky{position:sticky;top:98px}
+}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px;display:none;flex-direction:column;gap:11px}
+.card.active{display:flex}
+@media(min-width:920px){
+  .cv-col .card{display:flex}
+  .preview-card{display:flex!important}
+}
+.preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.live-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(16,185,129,.16);color:#34d399;border:1px solid rgba(16,185,129,.45)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#34d399}
+
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:600px){.row-2{grid-template-columns:1fr}}
+label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px 11px;color:var(--ink);font-size:15px;font-family:inherit;outline:none}
+textarea{min-height:76px;resize:vertical;line-height:1.4}
+
+.photo{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.photo img{width:50px;height:50px;border-radius:50%;object-fit:cover;background:#334155;flex-shrink:0}
+
+.sheet-wrap{background:#06090d;border:1px solid var(--line);border-radius:14px;padding:10px;overflow:hidden;max-height:78dvh;overflow-y:auto}
+.sheet{width:100%;background:#fff;color:#18202c;border-radius:8px;overflow:hidden;word-break:break-word}
+.cv-head{padding:22px;display:flex;align-items:center;gap:16px;border-bottom:4px solid currentColor}
+@media(max-width:600px){.cv-head{flex-direction:column;align-items:flex-start}}
+.cv-avatar{width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#475569;flex-shrink:0}
+.cv-body{padding:22px;display:grid;gap:14px}
+.cv-sec h3{margin:0 0 6px;font-size:10pt;text-transform:uppercase;letter-spacing:.08em;border-bottom:2px solid currentColor;padding-bottom:3px}
+.cv-sec p,.cv-sec li{margin:0 0 4px;font-size:10pt;line-height:1.5}
+.cv-sec ul{margin:0;padding-left:18px}
+
+.radio-box{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.stations{display:grid;gap:6px;max-height:360px;overflow-y:auto}
+.st{width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px 12px;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.st.on{border-color:#f59e0b;background:rgba(245,158,11,.14)}
+
+.install-box{display:none;background:var(--surface-2);border:1px solid rgba(34,211,238,.45);border-radius:14px;padding:12px 14px;flex-direction:column;gap:8px}
+.install-box.open{display:flex}
+.install-row{display:flex;gap:8px;flex-wrap:wrap}
+.install-row input{flex:1;min-width:200px;font-size:13px}
+
+.bottom-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(12,17,24,.98);backdrop-filter:blur(10px);border-top:1px solid rgba(34,211,238,.35);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bottom-bar button{min-height:54px;border-radius:13px;border:1px solid rgba(255,255,255,.22);color:#fff;font-size:12px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;touch-action:manipulation}
+.bottom-bar #bPreview{background:linear-gradient(135deg,#0ea5e9,#2563eb)}
+.bottom-bar #bDoc{background:linear-gradient(135deg,#10b981,#059669)}
+.bottom-bar #bPdf{background:linear-gradient(135deg,#f43f5e,#e11d48)}
+.bottom-bar #bInstall{background:linear-gradient(135deg,#f59e0b,#d97706);color:#090d12}
+.msg{font-size:12px;color:#38bdf8;min-height:15px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand-row">
+      <div class="brand">
+        <div class="mark" id="brandMark" title="Acceso privado">W</div>
+        <span>WDL CV</span>
+        <span class="pill" id="tokenPill">50 TOK · 2/2</span>
+      </div>
+      <button type="button" class="btn ghost" id="btnOwnerToggle" style="min-height:36px">Código</button>
+    </div>
+
+    <nav class="giant-nav">
+      <button type="button" class="giant-btn on" data-view="stepData">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        DATOS
+      </button>
+      <button type="button" class="giant-btn" data-view="stepPreview">
+        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        VISTA PREVIA
+      </button>
+      <button type="button" class="giant-btn" data-view="radioSection">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"/><path d="M12 8V4"/><path d="M6 6l12-4"/></svg>
+        RADIO
+      </button>
+    </nav>
+
+    <div class="desktop-actions">
+      <button type="button" class="btn doc" id="dDoc">Bajar .DOC</button>
+      <button type="button" class="btn pdf" id="dPdf">Bajar .PDF</button>
+      <button type="button" class="btn pay" id="dInstall">Instalar</button>
+    </div>
+  </header>
+
+  <div class="notice" id="guestNotice">
+    <span id="guestText">Precio: <strong>$25</strong> · Cuenta <strong>816504716</strong> · <strong>50 tokens</strong> (2 intentos de 25)</span>
+    <button type="button" class="btn pay" id="btnConfirmPay" style="min-height:34px">Pagar $25 (50 tok)</button>
+  </div>
+
+  <div class="owner-box" id="ownerBox">
+    <span style="font-size:12.5px;color:var(--muted)">Control privado (<strong>$25 · 50 tok / 2 intentos</strong>) · Cuenta <strong>816504716</strong></span>
+    <div class="owner-row">
+      <input type="password" id="ownerCode" placeholder="Código 8130" style="width:125px">
+      <button type="button" class="btn doc" id="btnOwnerEnter">Entrar</button>
+      <button type="button" class="btn ghost" id="btnOwnerExit">Salir</button>
+    </div>
+    <div class="owner-row">
+      <input type="number" id="customTokens" min="0" max="500" step="25" value="50" style="width:92px" title="Tokens">
+      <button type="button" class="btn save" id="btnSetTokens">Aplicar tokens</button>
+      <button type="button" class="btn danger" id="btnBlockNow">Bloquear</button>
+    </div>
+  </div>
+
+  <div class="install-box" id="installBox">
+    <strong style="font-size:13px">Enlace de la aplicación para instalar</strong>
+    <div class="install-row">
+      <input type="text" id="appInstallUrl" readonly>
+      <button type="button" class="btn link" id="btnCopyInstallUrl">Copiar enlace</button>
+      <button type="button" class="btn doc" id="btnTriggerInstall">Instalar app</button>
+    </div>
+  </div>
+
+  <div class="style-strip" id="styleStrip">
+    <select id="styleSelect" title="Elegir estilo"></select>
+    <div class="style-pills" id="stylePills"></div>
+  </div>
+
+  <div class="cv-layout" id="cvWorkspace">
+    <div class="cv-col">
+      <section class="card active" id="stepData">
+        <div class="photo">
+          <img id="photoThumb" alt="Foto">
+          <label class="btn doc" style="flex:1;cursor:pointer">Subir foto<input type="file" id="photoInput" accept="image/*" hidden></label>
+          <button type="button" class="btn ghost" id="photoReset">Quitar</button>
+        </div>
+        <div class="row-2">
+          <label>Nombre<input id="fName" value="Wilkin De la Rosa"></label>
+          <label>Cargo<input id="fRole" value="Médico Residente"></label>
+        </div>
+        <div class="row-2">
+          <label>Teléfono / Correo<input id="fContact" value="809-555-0199"></label>
+          <label>Ciudad<input id="fLoc" value="Santo Domingo, RD"></label>
+        </div>
+        <label>Perfil profesional<textarea id="fSummary">Médico con enfoque clínico, docencia y gestión de proyectos digitales.</textarea></label>
+        <label>Experiencia (una por línea)<textarea id="fExp">Rotación en Medicina Interna y Cirugía General (2025–2026)
+Coordinación de protocolos y auditoría clínica</textarea></label>
+        <div class="row-2">
+          <label>Formación<textarea id="fEdu">Doctor en Medicina — UASD</textarea></label>
+          <label>Competencias<textarea id="fSkills">Triaje clínico
+Redacción APA 7</textarea></label>
+        </div>
+      </section>
+    </div>
+
+    <div class="preview-sticky">
+      <section class="card preview-card" id="stepPreview">
+        <div class="preview-head">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="live-tag"><i class="live-dot"></i>EN VIVO</span>
+            <strong id="styleBadge" style="font-size:13px">01 · Ejecutivo</strong>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn save" id="btnSave" style="min-height:36px">Guardar (-25)</button>
+            <button type="button" class="btn link" id="btnLink" style="min-height:36px">Link CV (-25)</button>
+          </div>
+        </div>
+        <input type="text" id="fileName" value="Curriculum_Vitae" placeholder="Nombre del archivo">
+        <div class="msg" id="msg"></div>
+        <div class="sheet-wrap">
+          <div class="sheet" id="sheet"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" id="radioSection">
+    <div class="radio-box">
+      <div>
+        <strong id="rTitle">Buscando emisoras...</strong>
+        <small id="rSub" style="display:block;color:var(--muted)">Escaneo automático</small>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <select id="quickStation" style="width:auto;max-width:190px;padding:8px 10px;font-size:13px"></select>
+        <button type="button" class="btn ghost" id="rPrev">‹</button>
+        <button type="button" class="btn save" id="rPlay">▶</button>
+        <button type="button" class="btn ghost" id="rNext">›</button>
+      </div>
+    </div>
+    <div class="stations" id="stationList"></div>
+  </section>
+</div>
+
+<nav class="bottom-bar">
+  <button type="button" id="bPreview">Vista previa</button>
+  <button type="button" id="bDoc">Bajar .DOC</button>
+  <button type="button" id="bPdf">Bajar .PDF</button>
+  <button type="button" id="bInstall">Instalar</button>
+</nav>
+
+<audio id="audio" preload="none" playsinline></audio>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const CODE='8130', ACCT='816504716', PRICE='$25', TOKEN_MAX=50, TOKEN_COST=25;
+  const OWNER_KEY='wdl_owner_8130', TOKEN_KEY='wdl_tokens_50_v1', SAVED_KEY='wdl_cv_saved_list_v1';
+
+  const params = new URLSearchParams(location.search);
+  let isOwner = params.get('owner')===CODE || localStorage.getItem(OWNER_KEY)==='1';
+  if(params.get('owner')===CODE){localStorage.setItem(OWNER_KEY,'1');isOwner=true;}
+
+  function getTokens(){
+    const raw = localStorage.getItem(TOKEN_KEY);
+    if(raw === null) return TOKEN_MAX;
+    const n = parseInt(raw, 10);
+    return Number.isFinite(n) ? Math.max(0, n) : TOKEN_MAX;
+  }
+  function setTokens(n){
+    localStorage.setItem(TOKEN_KEY, String(Math.max(0, n)));
+    updateTokenUI();
+  }
+  function startPaid(){
+    setTokens(TOKEN_MAX);
+    navigator.clipboard?.writeText(ACCT).catch(()=>{});
+    $('msg').textContent = `Pago de ${PRICE} registrado (cuenta ${ACCT}). 50 tokens (2 intentos) listos.`;
+  }
+  function consumeTokens(actionLabel){
+    if(isOwner) return true;
+    const cur = getTokens();
+    if(cur < TOKEN_COST){
+      $('msg').textContent = `Sin intentos (0/2). Paga ${PRICE} (cuenta ${ACCT}) para recargar 50 tokens.`;
+      return false;
+    }
+    const left = cur - TOKEN_COST;
+    setTokens(left);
+    $('msg').textContent = `${actionLabel}: -${TOKEN_COST} tokens. Quedan ${left} (${Math.floor(left/TOKEN_COST)}/2 intentos).`;
+    return true;
+  }
+  function updateTokenUI(){
+    document.body.classList.toggle('is-owner', isOwner);
+    const pill = $('tokenPill'), notice = $('guestNotice');
+    if(isOwner){
+      document.body.classList.remove('token-locked');
+      pill.textContent = '∞ TOK';
+      pill.className = 'pill owner';
+      return;
+    }
+    const tok = getTokens();
+    const attempts = Math.floor(tok / TOKEN_COST);
+    const locked = tok < TOKEN_COST;
+    document.body.classList.toggle('token-locked', locked);
+    notice.classList.toggle('blocked', locked);
+    pill.textContent = `${tok} TOK · ${attempts}/2`;
+    pill.className = locked ? 'pill locked' : 'pill';
+    $('guestText').innerHTML = locked
+      ? `Sin intentos · Precio: <strong>${PRICE}</strong> · Cuenta <strong>${ACCT}</strong> (0/2)`
+      : `Precio: <strong>${PRICE}</strong> · Cuenta <strong>${ACCT}</strong> · <strong>${tok} tokens</strong> (${attempts}/2 intentos)`;
+  }
+  function tryOwner(val){
+    if((val||'').trim()===CODE){localStorage.setItem(OWNER_KEY,'1');isOwner=true;$('ownerBox').classList.add('open');updateTokenUI();$('msg').textContent='Acceso privado activo.';return true;}
+    return false;
+  }
+
+  let taps=0,tTimer=null;
+  $('brandMark').onclick=()=>{taps++;clearTimeout(tTimer);tTimer=setTimeout(()=>taps=0,1400);if(taps>=5){taps=0;const p=prompt('Código privado:');if(p!==null&&!tryOwner(p))$('msg').textContent=`Precio ${PRICE} · Cuenta ${ACCT}.`;}};
+  $('btnOwnerToggle').onclick=()=>$('ownerBox').classList.toggle('open');
+  $('btnOwnerEnter').onclick=()=>{if(tryOwner($('ownerCode').value))$('ownerCode').value='';};
+  $('btnOwnerExit').onclick=()=>{localStorage.removeItem(OWNER_KEY);isOwner=false;$('ownerBox').classList.remove('open');updateTokenUI();};
+  $('btnSetTokens').onclick=()=>{const tok=Math.max(0,Math.min(500,parseInt($('customTokens').value||String(TOKEN_MAX),10)));setTokens(tok);$('msg').textContent=`Tokens asignados: ${tok}.`;};
+  $('btnBlockNow').onclick=()=>{setTokens(0);$('msg').textContent='Intentos bloqueados (0 tokens).';};
+  $('btnConfirmPay').onclick=startPaid;
+
+  function showView(id){
+    document.querySelectorAll('.giant-btn').forEach(b=>b.classList.toggle('on',b.dataset.view===id));
+    if(id==='radioSection'){
+      $('cvWorkspace').style.display='none'; $('styleStrip').style.display='none'; $('radioSection').classList.add('active');
+      if(!autoLoaded)loadStations({country:'Dominican Republic'});
+    }else{
+      $('radioSection').classList.remove('active'); $('styleStrip').style.display='flex'; $('cvWorkspace').style.display='grid';
+      if(window.innerWidth < 920){
+        $('stepData').classList.toggle('active',id==='stepData'); $('stepPreview').classList.toggle('active',id==='stepPreview');
+      }else{
+        $('stepData').classList.add('active'); $('stepPreview').classList.add('active');
+      }
+      renderSheet();
+    }
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  document.querySelectorAll('.giant-btn').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+  $('bPreview').onclick=()=>showView('stepPreview');
+
+  const appUrl = `${location.origin}${location.pathname}`;
+  $('appInstallUrl').value = appUrl;
+  let deferredPrompt=null;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+  const toggleInstall=()=>{ $('installBox').classList.toggle('open'); navigator.clipboard?.writeText(appUrl).catch(()=>{}); };
+  $('bInstall').onclick=toggleInstall; $('dInstall').onclick=toggleInstall;
+  $('btnCopyInstallUrl').onclick=()=>{navigator.clipboard?.writeText(appUrl).catch(()=>{});$('msg').textContent='Enlace de instalación copiado.';};
+  $('btnTriggerInstall').onclick=async()=>{
+    if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;}
+    else{navigator.clipboard?.writeText(appUrl).catch(()=>{});$('msg').textContent='Enlace copiado. Ábrelo en Chrome/Safari para instalar.';}
+  };
+
+  const DEFAULT_PHOTO='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#334155"/><circle cx="100" cy="78" r="35" fill="#cbd5e1"/><ellipse cx="100" cy="170" rx="62" ry="40" fill="#cbd5e1"/></svg>');
+  let photo=DEFAULT_PHOTO;$('photoThumb').src=photo;
+  $('photoInput').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{photo=r.result;$('photoThumb').src=photo;renderSheet();};r.readAsDataURL(f);};
+  $('photoReset').onclick=()=>{photo=DEFAULT_PHOTO;$('photoThumb').src=photo;renderSheet();};
+
+  const TEMPLATES=[
+    {n:1,name:'Ejecutivo',d:'#0f172a',p:'#c89d66'},{n:2,name:'Clínico',d:'#0f766e',p:'#0d9488'},
+    {n:3,name:'Tarjetas',d:'#1e293b',p:'#2563eb'},{n:4,name:'Lateral',d:'#111827',p:'#d97706'},
+    {n:5,name:'Editorial',d:'#18181b',p:'#9f1239'},{n:6,name:'Cabecera',d:'#1e3a8a',p:'#3b82f6'},
+    {n:7,name:'Tech',d:'#09090b',p:'#06b6d4'},{n:8,name:'APA',d:'#1e1b4b',p:'#4f46e5'},
+    {n:9,name:'Consultor',d:'#064e3b',p:'#059669'},{n:10,name:'Nórdico',d:'#1f2937',p:'#64748b'},
+    {n:11,name:'Revista',d:'#27272a',p:'#c89d66'},{n:12,name:'Azul Pro',d:'#0c4a6e',p:'#0284c7'},
+    {n:13,name:'Finanzas',d:'#14532d',p:'#16a34a'},{n:14,name:'Salud',d:'#134e4a',p:'#14b8a6'},
+    {n:15,name:'UX',d:'#312e81',p:'#7c3aed'},{n:16,name:'Dirección',d:'#292524',p:'#a16207'},
+    {n:17,name:'Legal',d:'#450a0a',p:'#b91c1c'},{n:18,name:'Ingeniería',d:'#1e293b',p:'#0ea5e9'},
+    {n:19,name:'Global',d:'#1e1b4b',p:'#c89d66'},{n:20,name:'Senior',d:'#0f172a',p:'#f59e0b'}
+  ];
+  let activeIdx=0;
+  const FIELDS=['fName','fRole','fContact','fLoc','fSummary','fExp','fEdu','fSkills','fileName'];
+
+  function renderStyles(){
+    $('styleSelect').innerHTML=TEMPLATES.map((t,i)=>`<option value="${i}" ${i===activeIdx?'selected':''}>${String(t.n).padStart(2,'0')} · ${t.name}</option>`).join('');
+    $('stylePills').innerHTML=TEMPLATES.map((t,i)=>`<button type="button" class="s-pill ${i===activeIdx?'on':''}" data-i="${i}"><i style="background:${t.p}"></i>${t.name}</button>`).join('');
+    $('stylePills').querySelectorAll('.s-pill').forEach(b=>b.onclick=()=>{activeIdx=+b.dataset.i;renderStyles();renderSheet();});
+  }
+  $('styleSelect').onchange=e=>{activeIdx=+e.target.value;renderStyles();renderSheet();};
+
+  function renderSheet(){
+    const t=TEMPLATES[activeIdx];
+    $('styleBadge').textContent=`${String(t.n).padStart(2,'0')} · ${t.name}`;
+    const li=id=>$(id).value.split('\n').filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('');
+    $('sheet').innerHTML=`<div class="cv-head" style="background:${t.d};color:#fff;border-color:${t.p}"><img class="cv-avatar" src="${photo}" alt="Foto"><div><h2 style="margin:0;font-size:18pt">${esc($('fName').value||'CV')}</h2><div style="color:${t.p};font-weight:700">${esc($('fRole').value||'')}</div><small>${esc($('fContact').value||'')} · ${esc($('fLoc').value||'')}</small></div></div><div class="cv-body"><div class="cv-sec"><h3 style="color:${t.d}">Perfil</h3><p>${esc($('fSummary').value||'')}</p></div><div class="cv-sec"><h3 style="color:${t.d}">Experiencia</h3><ul>${li('fExp')}</ul></div><div class="cv-sec"><h3 style="color:${t.d}">Formación</h3><ul>${li('fEdu')}</ul></div><div class="cv-sec"><h3 style="color:${t.d}">Competencias</h3><ul>${li('fSkills')}</ul></div></div>`;
+  }
+  FIELDS.forEach(id=>$(id).addEventListener('input',renderSheet));
+
+  function payload(){const o={activeIdx};FIELDS.forEach(id=>o[id]=$(id).value);return o;}
+  $('btnSave').onclick=()=>{
+    if(!consumeTokens('Guardar CV')) return;
+    const list=JSON.parse(localStorage.getItem(SAVED_KEY)||'[]');
+    list.unshift({name:$('fileName').value||'CV',data:payload()});
+    localStorage.setItem(SAVED_KEY,JSON.stringify(list.slice(0,15)));
+  };
+  $('btnLink').onclick=()=>{
+    if(!consumeTokens('Enlace CV')) return;
+    const b=btoa(unescape(encodeURIComponent(JSON.stringify(payload()))));
+    const u=`${appUrl}#cv=${encodeURIComponent(b)}`;
+    history.replaceState(null,'',`#cv=${encodeURIComponent(b)}`);
+    navigator.clipboard?.writeText(u).catch(()=>{});
+  };
+
+  function dlDoc(){
+    if(!consumeTokens('Descargar .DOC')) return;
+    const blob=new Blob(['\ufeff',`<body>${$('sheet').innerHTML}</body>`],{type:'application/msword'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=($('fileName').value||'CV')+'.doc';a.click();
+  }
+  function dlPdf(){
+    if(!consumeTokens('Descargar .PDF')) return;
+    renderSheet();const w=window.open('','_blank');if(!w)return;
+    w.document.write(`<html><body style="margin:0;padding:16px">${$('sheet').innerHTML}</body></html>`);w.document.close();w.print();
+  }
+  $('bDoc').onclick=dlDoc; $('dDoc').onclick=dlDoc;
+  $('bPdf').onclick=dlPdf; $('dPdf').onclick=dlPdf;
+
+  const LOCAL=[{name:'SomaFM Groove Salad',url:'https://ice1.somafm.com/groovesalad-128-mp3'}];
+  const audio=$('audio');let stations=[...LOCAL],idx=0,autoLoaded=false;
+  function renderStations(){
+    $('quickStation').innerHTML=stations.map((s,i)=>`<option value="${i}" ${i===idx?'selected':''}>${esc(s.name)}</option>`).join('');
+    $('stationList').innerHTML=stations.map((s,i)=>`<button type="button" class="st ${i===idx?'on':''}" data-i="${i}"><span>${esc(s.name)}</span><span>▶</span></button>`).join('');
+    $('stationList').querySelectorAll('.st').forEach(b=>b.onclick=()=>playAt(+b.dataset.i));
+  }
+  async function playAt(i){idx=i;const s=stations[i];if(!s)return;$('rTitle').textContent=s.name;$('rSub').textContent='Conectando...';renderStations();try{audio.src=s.url_resolved||s.url;await audio.play();$('rPlay').textContent='⏸';$('rSub').textContent='En vivo';}catch{$('rSub').textContent='Sin señal';}}
+  $('quickStation').onchange=e=>playAt(+e.target.value);
+  $('rPlay').onclick=()=>audio.paused?playAt(idx):(audio.pause(),$('rPlay').textContent='▶',$('rSub').textContent='Pausa');
+  $('rPrev').onclick=()=>playAt((idx-1+stations.length)%stations.length);
+  $('rNext').onclick=()=>playAt((idx+1)%stations.length);
+  async function loadStations({country=''}={}){
+    autoLoaded=true;$('rSub').textContent='Buscando emisoras...';
+    try{const r=await fetch(`https://de1.api.radio-browser.info/json/stations/search?limit=20&hidebroken=true&country=${encodeURIComponent(country)}`);const d=await r.json();if(Array.isArray(d)&&d.length)stations=[...d,...LOCAL];}catch{}
+    idx=0;$('rTitle').textContent=stations[0].name;$('rSub').textContent='Listas';renderStations();
+  }
+
+  try{const h=location.hash||'';const i=h.indexOf('cv=');if(i!==-1){const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h.slice(i+3))))));FIELDS.forEach(id=>{if(typeof o[id]==='string')$(id).value=o[id];});if(TEMPLATES[o.activeIdx])activeIdx=o.activeIdx;}}catch{}
+  if(localStorage.getItem(TOKEN_KEY)===null && !isOwner) setTokens(TOKEN_MAX);
+  updateTokenUI();
+  renderStyles();renderSheet();renderStations();
+  window.addEventListener('resize',()=>{if(window.innerWidth>=920 && !$('radioSection').classList.contains('active')){$('stepData').classList.add('active');$('stepPreview').classList.add('active');}});
+})();
+</script>
+</body>
+</html>
